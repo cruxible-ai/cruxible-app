@@ -28586,9 +28586,20 @@
           },
           "file": {
             "type": "string",
-            "pattern": "^[^#]+#.+$",
+            "pattern": "^[^#]+(?:#.+)?$",
             "title": "File",
             "description": "PATH#ANCHOR: a workspace file and text found once in it; the write catalogues the file if it is not yet."
+          },
+          "lines": {
+            "items": {
+              "type": "integer"
+            },
+            "type": [
+              "integer",
+              "array"
+            ],
+            "title": "Lines",
+            "description": "Line N, or [START, END], of PATH."
           },
           "observation": {
             "anyOf": [
@@ -30015,6 +30026,31 @@
         ],
         "title": "GetChangeSetReason",
         "description": "Why this revision was proposed: the rationale of the change set that accepted it.\n\nA write's ``because`` (with any per-retire note), or an authored change\nset's rationale, read from the exact admission the accepted generation\npublished. Provenance, not evidence. Over ``GET_REASON_MAX_CHARS`` it is\ncut (``truncated``); ``get <proposal>`` reads it whole."
+      },
+      "GetCitedSection": {
+        "properties": {
+          "file": {
+            "type": "string",
+            "title": "File",
+            "description": "The cited file's catalog name."
+          },
+          "section": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Section",
+            "description": "The cited heading path."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "file",
+          "section"
+        ],
+        "title": "GetCitedSection",
+        "description": "One workspace section a Subject's live Claims cite: a pointer, never its prose."
       },
       "GetClaimCard": {
         "properties": {
@@ -34486,6 +34522,26 @@
               }
             ],
             "title": "Notes Total"
+          },
+          "cited": {
+            "items": {
+              "$ref": "#/components/schemas/GetCitedSection"
+            },
+            "type": "array",
+            "title": "Cited",
+            "default": []
+          },
+          "cited_total": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Cited Total"
           },
           "next": {
             "items": {

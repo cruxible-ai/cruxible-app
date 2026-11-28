@@ -8324,6 +8324,11 @@ export interface components {
              * @description PATH#ANCHOR: a workspace file and text found once in it; the write catalogues the file if it is not yet.
              */
             file: string;
+            /**
+             * Lines
+             * @description Line N, or [START, END], of PATH.
+             */
+            lines?: number | number[];
             /** @description Filled by the client that read the file; leave it out. */
             observation?: components["schemas"]["WorkingSelectionObservation"] | null;
         };
@@ -8960,6 +8965,22 @@ export interface components {
             truncated?: boolean;
             /** Proposal */
             proposal: string;
+        };
+        /**
+         * GetCitedSection
+         * @description One workspace section a Subject's live Claims cite: a pointer, never its prose.
+         */
+        GetCitedSection: {
+            /**
+             * File
+             * @description The cited file's catalog name.
+             */
+            file: string;
+            /**
+             * Section
+             * @description The cited heading path.
+             */
+            section: string[];
         };
         /** GetClaimCard */
         GetClaimCard: {
@@ -10712,6 +10733,13 @@ export interface components {
             notes?: components["schemas"]["GetNoteLink"][];
             /** Notes Total */
             notes_total?: number | null;
+            /**
+             * Cited
+             * @default []
+             */
+            cited?: components["schemas"]["GetCitedSection"][];
+            /** Cited Total */
+            cited_total?: number | null;
             /**
              * Next
              * @default []
