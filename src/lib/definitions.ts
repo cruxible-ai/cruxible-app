@@ -188,7 +188,8 @@ export function stepView(step: ProcedureStep, index: number): StepView {
     view.query = step.query ?? null;
     if (step.claim_type) view.claimTypes = [step.claim_type];
   } else if ("claims" in step) {
-    view.claimTypes = [...new Set(step.claims.map((claim) => claim.type))];
+    const allClaims = [...(step.claims ?? []), ...(step.groups ?? []).flatMap((g) => g.claims)];
+    view.claimTypes = [...new Set(allClaims.map((claim) => claim.type))];
   } else if ("emit" in step) {
     view.contracts = [step.emit];
   } else if ("invoke" in step) {

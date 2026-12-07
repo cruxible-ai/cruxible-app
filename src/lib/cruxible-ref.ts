@@ -60,6 +60,8 @@ const TYPED_PREFIXES: Readonly<Record<string, GetRefKind>> = {
   ProcedureRuntimePolicy: "procedure_runtime_policy",
   Provider: "provider",
   Runbook: "runbook",
+  Source: "source",
+  SourceRegistration: "source",
   Note: "note",
 };
 
@@ -82,6 +84,7 @@ export const DISPLAY_PREFIX: Readonly<Record<NamedRefKind, string>> = {
   contract: "Contract",
   capability: "Capability",
   runbook: "Runbook",
+  source: "Source",
   note: "Note",
 };
 

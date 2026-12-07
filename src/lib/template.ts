@@ -254,8 +254,12 @@ export function callOutputs(
 export function createdKinds(step: ProcedureStep): string[] {
   if (!("claims" in step)) return [];
   const out: string[] = [];
-  if (step.subject.create === "if_absent") out.push(step.subject.kind);
-  for (const claim of step.claims) {
+  const subjects = [...(step.subject ? [step.subject] : []), ...(step.groups ?? []).map((g) => g.subject)];
+  for (const subj of subjects) {
+    if (subj.create === "if_absent" && !out.includes(subj.kind)) out.push(subj.kind);
+  }
+  const allClaims = [...(step.claims ?? []), ...(step.groups ?? []).flatMap((g) => g.claims)];
+  for (const claim of allClaims) {
     const target = valueTarget(claim.value);
     if (target?.create && !out.includes(target.kind)) out.push(target.kind);
   }

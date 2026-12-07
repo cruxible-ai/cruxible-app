@@ -3975,6 +3975,493 @@
         }
       }
     },
+    "/api/v1/{instance_id}/uploads/{upload_id}/complete-cas": {
+      "post": {
+        "tags": [
+          "state"
+        ],
+        "summary": "Capture Upload Complete Cas",
+        "operationId": "capture_upload_complete_cas_api_v1__instance_id__uploads__upload_id__complete_cas_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            }
+          },
+          {
+            "name": "upload_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Upload Id"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/CasObjectResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/{instance_id}/sources": {
+      "get": {
+        "tags": [
+          "state"
+        ],
+        "summary": "List Sources",
+        "operationId": "list_sources_api_v1__instance_id__sources_get",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            }
+          },
+          {
+            "name": "source_class",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "enum": [
+                    "workspace",
+                    "remote",
+                    "snapshot"
+                  ],
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Class"
+            }
+          },
+          {
+            "name": "include_retired",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Retired"
+            }
+          },
+          {
+            "name": "cited_only",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Cited Only"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Id"
+            }
+          },
+          {
+            "name": "source_ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "array",
+                  "items": {
+                    "type": "string"
+                  },
+                  "maxItems": 500
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Source Ids"
+            }
+          },
+          {
+            "name": "root",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Root"
+            }
+          },
+          {
+            "name": "path",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Path"
+            }
+          },
+          {
+            "name": "after",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "After"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "integer",
+              "maximum": 500,
+              "minimum": 1,
+              "default": 200,
+              "title": "Limit"
+            }
+          },
+          {
+            "name": "at",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "At"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceListResponse"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/v1/{instance_id}/sources/{source_id}/admit-capture": {
+      "post": {
+        "tags": [
+          "state"
+        ],
+        "summary": "Admit Source Capture",
+        "operationId": "admit_source_capture_api_v1__instance_id__sources__source_id__admit_capture_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            }
+          },
+          {
+            "name": "source_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Source Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/SourceCaptureAdmissionRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/SourceCaptureAdmissionResult"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/{instance_id}/documents/proposals": {
       "post": {
         "tags": [
@@ -4856,6 +5343,16 @@
               "title": "Vocabulary At"
             },
             "description": "The Git OID a workspace's vocabulary file was exported at; the answer's vocabulary_file then says how many definitions it is behind."
+          },
+          {
+            "name": "full_ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Full Ids"
+            }
           }
         ],
         "responses": {
@@ -5985,6 +6482,23 @@
             }
           }
         ],
+        "requestBody": {
+          "content": {
+            "application/json": {
+              "schema": {
+                "anyOf": [
+                  {
+                    "$ref": "#/components/schemas/ActivateProposalRequest"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "title": "Req"
+              }
+            }
+          }
+        },
         "responses": {
           "200": {
             "description": "Successful Response",
@@ -9623,6 +10137,119 @@
         }
       }
     },
+    "/api/v1/{instance_id}/repin": {
+      "post": {
+        "tags": [
+          "state"
+        ],
+        "summary": "Repin",
+        "description": "Re-pin stale based-on Claims onto current upstream versions.",
+        "operationId": "repin_api_v1__instance_id__repin_post",
+        "parameters": [
+          {
+            "name": "instance_id",
+            "in": "path",
+            "required": true,
+            "schema": {
+              "type": "string",
+              "title": "Instance Id"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RepinRequest"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successful Response",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/RepinOutcome"
+                }
+              }
+            }
+          },
+          "400": {
+            "description": "Bad request error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "401": {
+            "description": "Authentication error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "403": {
+            "description": "Permission error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "404": {
+            "description": "Not found error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "409": {
+            "description": "Conflict error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "422": {
+            "description": "Validation error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          },
+          "500": {
+            "description": "Internal server error envelope",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/ErrorResponse"
+                }
+              }
+            }
+          }
+        }
+      }
+    },
     "/api/v1/{instance_id}/claims/backings": {
       "post": {
         "tags": [
@@ -13173,13 +13800,20 @@
           },
           "subjects": {
             "items": {
-              "type": "string",
-              "description": "kind/id (or kind/alias, kind/key; '@' optional)."
+              "anyOf": [
+                {
+                  "type": "string",
+                  "description": "kind/id (or kind/alias, kind/key; '@' optional)."
+                },
+                {
+                  "$ref": "#/components/schemas/CreatedSubject"
+                }
+              ]
             },
             "type": "array",
             "maxItems": 64,
             "title": "Subjects",
-            "description": "Subjects the section is about (kind/id); default: the write's subject.",
+            "description": "Subjects the section is about (kind/id or {created: label}); default: the write's subject.",
             "default": []
           },
           "unlink": {
@@ -13598,6 +14232,25 @@
         "title": "ActionTarget",
         "description": "Fire one internal action; the worker that owns it follows its fires."
       },
+      "ActivateProposalRequest": {
+        "properties": {
+          "workspace_observation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Observation"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "ActivateProposalRequest"
+      },
       "ActivationReceipt": {
         "properties": {
           "tag": {
@@ -13692,13 +14345,12 @@
           "value": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "$ref": "#/components/schemas/CreatedSubject"
@@ -13744,6 +14396,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SectionEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotEvidence"
                   }
                 ],
                 "discriminator": {
@@ -13753,9 +14408,46 @@
                     "contract": "#/components/schemas/ContractEvidence",
                     "file": "#/components/schemas/FileEvidence",
                     "section": "#/components/schemas/SectionEvidence",
-                    "self": "#/components/schemas/SelfEvidence"
+                    "self": "#/components/schemas/SelfEvidence",
+                    "snapshot": "#/components/schemas/SnapshotEvidence"
                   }
                 }
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SelfEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CaptureEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContractEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SectionEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SnapshotEvidence"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "capture": "#/components/schemas/CaptureEvidence",
+                      "contract": "#/components/schemas/ContractEvidence",
+                      "file": "#/components/schemas/FileEvidence",
+                      "section": "#/components/schemas/SectionEvidence",
+                      "self": "#/components/schemas/SelfEvidence",
+                      "snapshot": "#/components/schemas/SnapshotEvidence"
+                    }
+                  }
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -14136,6 +14828,14 @@
           },
           "review": {
             "$ref": "#/components/schemas/ProposalReview"
+          },
+          "required_workspace_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Workspace Sources",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -14170,6 +14870,18 @@
               }
             ],
             "title": "Reviewed Candidate Digest"
+          },
+          "workspace_observation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Observation"
           }
         },
         "additionalProperties": false,
@@ -14434,6 +15146,18 @@
               }
             ],
             "title": "Reviewed Candidate Digest"
+          },
+          "workspace_observation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Observation"
           }
         },
         "additionalProperties": false,
@@ -15262,6 +15986,9 @@
                 "$ref": "#/components/schemas/RunbookAuthoringPayload"
               },
               {
+                "$ref": "#/components/schemas/SourceAuthoringPayload"
+              },
+              {
                 "$ref": "#/components/schemas/SubjectKindAuthoringPayload"
               },
               {
@@ -15286,6 +16013,7 @@
                 "cruxible-procedure-authoring-payload-v5": "#/components/schemas/ProcedureAuthoringPayload",
                 "cruxible-procedure-mandate-authoring-payload-v3": "#/components/schemas/ProcedureMandateAuthoringPayload",
                 "cruxible-runbook-authoring-payload-v1": "#/components/schemas/RunbookAuthoringPayload",
+                "cruxible-source-authoring-payload-v1": "#/components/schemas/SourceAuthoringPayload",
                 "cruxible-subject-kind-authoring-payload-v2": "#/components/schemas/SubjectKindAuthoringPayload",
                 "playbill-approval-policy-authoring-payload-v1": "#/components/schemas/ApprovalPolicyAuthoringPayload",
                 "playbill-capture-contract-authoring-payload-v1": "#/components/schemas/CaptureContractAuthoringPayload",
@@ -15504,6 +16232,9 @@
                 "$ref": "#/components/schemas/ProcedureMandateInput"
               },
               {
+                "$ref": "#/components/schemas/CaptureContractInput"
+              },
+              {
                 "$ref": "#/components/schemas/LineInput"
               },
               {
@@ -15511,6 +16242,9 @@
               },
               {
                 "$ref": "#/components/schemas/RunbookInput"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
               },
               {
                 "$ref": "#/components/schemas/SubjectKindInput"
@@ -15531,6 +16265,7 @@
               "mapping": {
                 "approval_policy": "#/components/schemas/ApprovalPolicyInput",
                 "capability": "#/components/schemas/CapabilityInput",
+                "capture_contract": "#/components/schemas/CaptureContractInput",
                 "change_set": "#/components/schemas/ChangeSetInput",
                 "claim": "#/components/schemas/ClaimInput",
                 "contract": "#/components/schemas/ContractInput",
@@ -15540,6 +16275,7 @@
                 "procedure_runtime_policy": "#/components/schemas/ProcedureRuntimePolicyInput",
                 "query_definition": "#/components/schemas/QueryDefinitionInput",
                 "runbook": "#/components/schemas/RunbookInput",
+                "source": "#/components/schemas/SourceInput",
                 "subject": "#/components/schemas/SubjectInput",
                 "subject_kind": "#/components/schemas/SubjectKindInput",
                 "subject_succession": "#/components/schemas/SubjectSuccessionInput",
@@ -15601,6 +16337,9 @@
                 "$ref": "#/components/schemas/ProcedureMandateInput"
               },
               {
+                "$ref": "#/components/schemas/CaptureContractInput"
+              },
+              {
                 "$ref": "#/components/schemas/LineInput"
               },
               {
@@ -15608,6 +16347,9 @@
               },
               {
                 "$ref": "#/components/schemas/RunbookInput"
+              },
+              {
+                "$ref": "#/components/schemas/SourceInput"
               },
               {
                 "$ref": "#/components/schemas/SubjectKindInput"
@@ -15628,6 +16370,7 @@
               "mapping": {
                 "approval_policy": "#/components/schemas/ApprovalPolicyInput",
                 "capability": "#/components/schemas/CapabilityInput",
+                "capture_contract": "#/components/schemas/CaptureContractInput",
                 "change_set": "#/components/schemas/ChangeSetInput",
                 "claim": "#/components/schemas/ClaimInput",
                 "contract": "#/components/schemas/ContractInput",
@@ -15637,6 +16380,7 @@
                 "procedure_runtime_policy": "#/components/schemas/ProcedureRuntimePolicyInput",
                 "query_definition": "#/components/schemas/QueryDefinitionInput",
                 "runbook": "#/components/schemas/RunbookInput",
+                "source": "#/components/schemas/SourceInput",
                 "subject": "#/components/schemas/SubjectInput",
                 "subject_kind": "#/components/schemas/SubjectKindInput",
                 "subject_succession": "#/components/schemas/SubjectSuccessionInput",
@@ -15728,6 +16472,9 @@
                 "$ref": "#/components/schemas/RunbookAuthoringPayload"
               },
               {
+                "$ref": "#/components/schemas/SourceAuthoringPayload"
+              },
+              {
                 "$ref": "#/components/schemas/SubjectKindAuthoringPayload"
               },
               {
@@ -15752,6 +16499,7 @@
                 "cruxible-procedure-authoring-payload-v5": "#/components/schemas/ProcedureAuthoringPayload",
                 "cruxible-procedure-mandate-authoring-payload-v3": "#/components/schemas/ProcedureMandateAuthoringPayload",
                 "cruxible-runbook-authoring-payload-v1": "#/components/schemas/RunbookAuthoringPayload",
+                "cruxible-source-authoring-payload-v1": "#/components/schemas/SourceAuthoringPayload",
                 "cruxible-subject-kind-authoring-payload-v2": "#/components/schemas/SubjectKindAuthoringPayload",
                 "playbill-approval-policy-authoring-payload-v1": "#/components/schemas/ApprovalPolicyAuthoringPayload",
                 "playbill-capture-contract-authoring-payload-v1": "#/components/schemas/CaptureContractAuthoringPayload",
@@ -16587,7 +17335,7 @@
               }
             ],
             "title": "File",
-            "description": "With section: a catalogued workspace file (path or files.yaml name)."
+            "description": "A governed source_id or repo-relative workspace file path (alone for file-level citations, or with section)."
           },
           "section": {
             "anyOf": [
@@ -16646,6 +17394,11 @@
             ],
             "title": "Surface",
             "default": "mcp"
+          },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -16710,6 +17463,237 @@
           "links"
         ],
         "title": "BacklinksResult"
+      },
+      "BlastRadius": {
+        "properties": {
+          "roots": {
+            "items": {
+              "$ref": "#/components/schemas/BlastRadiusRoot"
+            },
+            "type": "array",
+            "title": "Roots",
+            "default": []
+          },
+          "dependents": {
+            "items": {
+              "$ref": "#/components/schemas/BlastRadiusDependent"
+            },
+            "type": "array",
+            "title": "Dependents",
+            "default": []
+          },
+          "direct_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Direct Count",
+            "default": 0
+          },
+          "transitive_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Transitive Count",
+            "default": 0
+          },
+          "affected_subjects": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Subjects",
+            "default": []
+          },
+          "affected_subject_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Affected Subject Count",
+            "default": 0
+          },
+          "max_depth_reached": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Max Depth Reached",
+            "default": 0
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          },
+          "truncated_reason": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "node_limit",
+                  "depth_limit",
+                  "root_limit",
+                  "scan_limit"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Truncated Reason"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "BlastRadius",
+        "description": "Bounded transitive downstream impact of changing or inspecting one or more premise Claims."
+      },
+      "BlastRadiusDependent": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "predicate": {
+            "type": "string",
+            "title": "Predicate"
+          },
+          "qualifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualifier"
+          },
+          "role": {
+            "type": "string",
+            "title": "Role"
+          },
+          "depth": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Depth"
+          },
+          "via": {
+            "type": "string",
+            "title": "Via",
+            "description": "Immediate upstream Claim ID in the BFS dependency path."
+          },
+          "root": {
+            "type": "string",
+            "title": "Root",
+            "description": "Root premise Claim ID that reaches this dependent."
+          },
+          "edge_kind": {
+            "type": "string",
+            "enum": [
+              "based_on",
+              "backing_input"
+            ],
+            "title": "Edge Kind"
+          },
+          "pinned_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Pinned Digest"
+          },
+          "already_stale": {
+            "type": "boolean",
+            "title": "Already Stale",
+            "description": "True when this dependent's pinned digest already lags its upstream Claim's accepted digest.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim",
+          "subject",
+          "field",
+          "predicate",
+          "role",
+          "depth",
+          "via",
+          "root",
+          "edge_kind"
+        ],
+        "title": "BlastRadiusDependent",
+        "description": "One live downstream Claim pinned directly or transitively to a premise Claim."
+      },
+      "BlastRadiusRoot": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "predicate": {
+            "type": "string",
+            "title": "Predicate"
+          },
+          "qualifier": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Qualifier"
+          },
+          "trigger": {
+            "type": "string",
+            "enum": [
+              "revised",
+              "retired",
+              "contended",
+              "inspected"
+            ],
+            "title": "Trigger"
+          },
+          "revision": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Revision"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim",
+          "subject",
+          "field",
+          "predicate",
+          "trigger"
+        ],
+        "title": "BlastRadiusRoot",
+        "description": "One premise Claim whose revision, retirement, contention, or inspection starts the walk."
       },
       "BlockDeclareRequest": {
         "properties": {
@@ -18090,7 +19074,10 @@
               },
               {
                 "type": "string",
-                "const": "coordinator_self_source"
+                "enum": [
+                  "coordinator_self_source",
+                  "snapshot_source"
+                ]
               }
             ],
             "title": "Shape"
@@ -18280,6 +19267,37 @@
           "source_subject_mapping_digest"
         ],
         "title": "CaptureContractComponents"
+      },
+      "CaptureContractInput": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "capture_contract",
+            "title": "Kind"
+          },
+          "capture_contract": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CaptureContract"
+              },
+              {
+                "$ref": "#/components/schemas/NamedCaptureContract"
+              },
+              {
+                "$ref": "#/components/schemas/CaptureContractInputRecord"
+              }
+            ],
+            "title": "Capture Contract"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "capture_contract"
+        ],
+        "title": "CaptureContractInput",
+        "description": "One CaptureContract authored in a change set or as a standalone input.\n\nAccepts either ``{\"kind\": \"capture_contract\", \"capture_contract\": {...}}``\nor flat ``CaptureContractInputRecord`` fields beside ``\"kind\": \"capture_contract\"``."
       },
       "CaptureContractInputRecord": {
         "properties": {
@@ -19709,6 +20727,16 @@
             "type": "string",
             "title": "Filename",
             "description": "The name the file is staged under, and the path the acquire Procedure's workspace.file read receives."
+          },
+          "target": {
+            "type": "string",
+            "enum": [
+              "procedure",
+              "cas"
+            ],
+            "title": "Target",
+            "description": "procedure: run an acquire Procedure; cas: store verified bytes in CAS.",
+            "default": "procedure"
           }
         },
         "additionalProperties": false,
@@ -19951,6 +20979,7 @@
                   "effect_widened",
                   "endpoints_widened",
                   "may_truncate_widened",
+                  "secrets_widened",
                   "judgment_claim_type",
                   "subject_creation",
                   "condition_coupling",
@@ -20131,6 +21160,7 @@
               "add",
               "retire",
               "rebind",
+              "repin",
               "about"
             ],
             "title": "Op"
@@ -20410,6 +21440,9 @@
                   "$ref": "#/components/schemas/RunbookAuthoringPayload"
                 },
                 {
+                  "$ref": "#/components/schemas/SourceAuthoringPayload"
+                },
+                {
                   "$ref": "#/components/schemas/SubjectKindAuthoringPayload"
                 },
                 {
@@ -20433,6 +21466,7 @@
                   "cruxible-procedure-authoring-payload-v5": "#/components/schemas/ProcedureAuthoringPayload",
                   "cruxible-procedure-mandate-authoring-payload-v3": "#/components/schemas/ProcedureMandateAuthoringPayload",
                   "cruxible-runbook-authoring-payload-v1": "#/components/schemas/RunbookAuthoringPayload",
+                  "cruxible-source-authoring-payload-v1": "#/components/schemas/SourceAuthoringPayload",
                   "cruxible-subject-creation-authoring-payload-v1": "#/components/schemas/SubjectCreationAuthoringPayload",
                   "cruxible-subject-kind-authoring-payload-v2": "#/components/schemas/SubjectKindAuthoringPayload",
                   "playbill-approval-policy-authoring-payload-v1": "#/components/schemas/ApprovalPolicyAuthoringPayload",
@@ -20514,6 +21548,9 @@
                   "$ref": "#/components/schemas/ProcedureMandateInput"
                 },
                 {
+                  "$ref": "#/components/schemas/CaptureContractInput"
+                },
+                {
                   "$ref": "#/components/schemas/LineInput"
                 },
                 {
@@ -20521,6 +21558,9 @@
                 },
                 {
                   "$ref": "#/components/schemas/RunbookInput"
+                },
+                {
+                  "$ref": "#/components/schemas/SourceInput"
                 },
                 {
                   "$ref": "#/components/schemas/SubjectKindInput"
@@ -20540,6 +21580,7 @@
                 "mapping": {
                   "approval_policy": "#/components/schemas/ApprovalPolicyInput",
                   "capability": "#/components/schemas/CapabilityInput",
+                  "capture_contract": "#/components/schemas/CaptureContractInput",
                   "claim": "#/components/schemas/ClaimInput",
                   "claim_retirement": "#/components/schemas/ClaimRetirementInput",
                   "claim_type": "#/components/schemas/ClaimTypeInput",
@@ -20551,6 +21592,7 @@
                   "procedure_runtime_policy": "#/components/schemas/ProcedureRuntimePolicyInput",
                   "query_definition": "#/components/schemas/QueryDefinitionInput",
                   "runbook": "#/components/schemas/RunbookInput",
+                  "source": "#/components/schemas/SourceInput",
                   "subject": "#/components/schemas/SubjectInput",
                   "subject_kind": "#/components/schemas/SubjectKindInput",
                   "subject_succession": "#/components/schemas/SubjectSuccessionInput",
@@ -20582,6 +21624,56 @@
           "members"
         ],
         "title": "ChangeSetInput"
+      },
+      "CitationsRetainedWarning": {
+        "properties": {
+          "code": {
+            "type": "string",
+            "const": "cruxible.write.citations_retained",
+            "title": "Code",
+            "default": "cruxible.write.citations_retained"
+          },
+          "change": {
+            "type": "integer",
+            "title": "Change"
+          },
+          "claim": {
+            "type": "string",
+            "title": "Claim",
+            "description": "The Claim whose earlier citations were kept."
+          },
+          "retained_citations": {
+            "items": {
+              "type": "string",
+              "pattern": "^(?:sha256:)?[0-9a-f]{12,64}$"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Retained Citations",
+            "description": "12-hex IDs of predecessor citations retained alongside the new evidence."
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "repair": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Repair",
+            "description": "The rebind call to replace a retained citation instead of accumulating."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "change",
+          "claim",
+          "retained_citations",
+          "message",
+          "repair"
+        ],
+        "title": "CitationsRetainedWarning",
+        "description": "A same-value write added evidence while keeping earlier citations on the Claim.\n\nSame-value restatements accumulate evidence instead of replacing earlier\ncitations. ``retained_citations`` lists the 12-hex IDs of the predecessor\ncitations still attached alongside the new evidence; ``repair`` names the\n``rebind`` call that replaces a retained citation instead of accumulating."
       },
       "ClaimAdmissionPolicy": {
         "properties": {
@@ -20835,7 +21927,7 @@
           },
           "claim_id": {
             "type": "string",
-            "maxLength": 128,
+            "maxLength": 512,
             "minLength": 1,
             "title": "Claim Id"
           },
@@ -20869,6 +21961,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SectionEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotEvidence"
                   }
                 ],
                 "discriminator": {
@@ -20878,7 +21973,8 @@
                     "contract": "#/components/schemas/ContractEvidence",
                     "file": "#/components/schemas/FileEvidence",
                     "section": "#/components/schemas/SectionEvidence",
-                    "self": "#/components/schemas/SelfEvidence"
+                    "self": "#/components/schemas/SelfEvidence",
+                    "snapshot": "#/components/schemas/SnapshotEvidence"
                   }
                 }
               },
@@ -21111,21 +22207,55 @@
                 "$ref": "#/components/schemas/WorkingSelectionObservation"
               },
               {
+                "$ref": "#/components/schemas/SnapshotSelectionObservation"
+              },
+              {
                 "$ref": "#/components/schemas/SelfSourceBody"
               },
               {
                 "$ref": "#/components/schemas/ExistingCaptureCitationSource"
+              },
+              {
+                "$ref": "#/components/schemas/InheritedBackingSource"
               }
             ],
             "title": "Source",
             "discriminator": {
               "propertyName": "tag",
               "mapping": {
+                "cruxible-inherited-backing-source-v1": "#/components/schemas/InheritedBackingSource",
+                "cruxible-snapshot-selection-observation-v1": "#/components/schemas/SnapshotSelectionObservation",
                 "playbill-existing-capture-citation-source-v1": "#/components/schemas/ExistingCaptureCitationSource",
                 "playbill-self-source-body-v1": "#/components/schemas/SelfSourceBody",
                 "playbill-working-selection-observation-v1": "#/components/schemas/WorkingSelectionObservation"
               }
             }
+          },
+          "additional_sources": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WorkingSelectionObservation"
+                },
+                {
+                  "$ref": "#/components/schemas/SnapshotSelectionObservation"
+                },
+                {
+                  "$ref": "#/components/schemas/ExistingCaptureCitationSource"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "tag",
+                "mapping": {
+                  "cruxible-snapshot-selection-observation-v1": "#/components/schemas/SnapshotSelectionObservation",
+                  "playbill-existing-capture-citation-source-v1": "#/components/schemas/ExistingCaptureCitationSource",
+                  "playbill-working-selection-observation-v1": "#/components/schemas/WorkingSelectionObservation"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Additional Sources",
+            "default": []
           },
           "citation_role": {
             "anyOf": [
@@ -21957,7 +23087,7 @@
         "properties": {
           "claim": {
             "type": "string",
-            "pattern": "^CLM-[0-9a-f]{32}$",
+            "pattern": "^CLM-[0-9a-f]{12}(?:[0-9a-f]{20})?$",
             "title": "Claim"
           },
           "subject": {
@@ -23926,7 +25056,7 @@
           "predicate"
         ],
         "title": "ClaimTypeInputRecord",
-        "description": "One ClaimType, as authored: state what differs from the defaults.\n\nA new ClaimType states ``predicate`` and ``cardinality``. The predicate's\nprefix before its last dot supplies ``allowed_subject_kinds``; state it for\na multi-kind field. ``value`` declares a native Contract field type;\nomitted, it is ``string{max_len: 256}``. Subject-valued fields state\n``subject<K>`` or ``subject<K1 | K2>``. Prose belongs in Documents.\nEvery other field takes its default, written out in full in the stored ClaimType\n(``cruxible claim-type propose --template --expanded`` prints them):\n\n- ``permitted_roles``: ``[default_role]`` when one is stated, else\n  ``[normative]``.\n- ``evidence_admission_policy``: with ``evidence_requirement`` ``self`` (the\n  default) or ``none``, one own-words rule (``self``, contract\n  ``cruxible.coordinator-self-source-v1``) for every permitted role but\n  ``derivation``, which also admits workspace file and section citations;\n  plus, for ``evidence: [<contract>, ...]``, one rule admitting those shaped\n  contracts (derivationally for ``derivation``); with ``captured``, the\n  ``evidence`` rules only.\n- ``admission_policy``: no corroboration or freeze requirements.\n- ``resolution_policy``: supported, current Claims; ``only_contender``\n  (one) or ``all`` (many); a conflict leaves the field unresolved.\n- ``evidence_requirement``: ``captured`` for exactly ``[observation]``\n  (which requires a source or explicit evidence policy), otherwise ``self``.\n  ``revision_evidence``: ``replace``.\n- ``canonical_form``: ``[nfc, trim]`` for string literals, enum included;\n  state ``[]`` for no transforms. Other object types have no default form.\n\nAn edit (a predicate this instance already holds) follows JSON merge-patch\n(RFC 7396) against the accepted predecessor for every field but\n``predicate``: a field left out keeps the predecessor's value, so an\nunrelated edit never drops what the type means or how it is backed. An\nexplicit ``null`` clears a field that may be empty (``evidence_freshness``,\n``attestation_consequence_policy``,\n``unsure_hold_for``, ``description``, ``member_descriptions`` (``[]`` too),\n``default_role``, ``canonical_form``, ``inverse``); the others always have a value, so\nthey are named or left out, never ``null``. Durations (``evidence_freshness.stale_after``,\n``unsure_hold_for``) take ISO-8601 (``P30D``) or ``{microseconds: N}``.\nA rule names a contract by its public or stored name."
+        "description": "One ClaimType, as authored: state what differs from the defaults.\n\nA new ClaimType states ``predicate`` and ``cardinality``. The predicate's\nprefix before its last dot supplies ``allowed_subject_kinds``; state it for\na multi-kind field. ``value`` declares a native Contract field type;\nomitted, it is ``string`` (bounded by physical byte limit). Subject-valued fields state\n``subject<K>`` or ``subject<K1 | K2>``. Prose belongs in Documents.\nEvery other field takes its default, written out in full in the stored ClaimType\n(``cruxible claim-type propose --template --expanded`` prints them):\n\n- ``permitted_roles``: ``[default_role]`` when one is stated, else\n  ``[normative]``.\n- ``evidence_admission_policy``: with ``evidence_requirement`` ``self`` (the\n  default) or ``none``, one own-words rule (``self``, contract\n  ``cruxible.coordinator-self-source-v1``) for every permitted role but\n  ``derivation``, which also admits workspace file and section citations;\n  plus, for ``evidence: [<contract>, ...]``, one rule admitting those shaped\n  contracts (derivationally for ``derivation``); with ``captured``, the\n  ``evidence`` rules only.\n- ``admission_policy``: no corroboration or freeze requirements.\n- ``resolution_policy``: supported, current Claims; ``only_contender``\n  (one) or ``all`` (many); a conflict leaves the field unresolved.\n- ``evidence_requirement``: ``captured`` for exactly ``[observation]``\n  (which requires a source or explicit evidence policy), otherwise ``self``.\n  ``revision_evidence``: ``replace``.\n- ``canonical_form``: ``[nfc, trim]`` for string literals, enum included;\n  state ``[]`` for no transforms. Other object types have no default form.\n\nAn edit (a predicate this instance already holds) follows JSON merge-patch\n(RFC 7396) against the accepted predecessor for every field but\n``predicate``: a field left out keeps the predecessor's value, so an\nunrelated edit never drops what the type means or how it is backed. An\nexplicit ``null`` clears a field that may be empty (``evidence_freshness``,\n``attestation_consequence_policy``,\n``unsure_hold_for``, ``description``, ``member_descriptions`` (``[]`` too),\n``default_role``, ``canonical_form``, ``inverse``); the others always have a value, so\nthey are named or left out, never ``null``. Durations (``evidence_freshness.stale_after``,\n``unsure_hold_for``) take ISO-8601 (``P30D``) or ``{microseconds: N}``.\nA rule names a contract by its public or stored name."
       },
       "ClaimTypeLintWarning": {
         "properties": {
@@ -24796,6 +25926,12 @@
             "title": "Node Id"
           },
           "for_each": {
+            "anyOf": [
+              {},
+              {
+                "type": "null"
+              }
+            ],
             "title": "For Each"
           },
           "where": {
@@ -24859,25 +25995,48 @@
             "title": "Expect"
           },
           "subject": {
-            "$ref": "#/components/schemas/ClaimsSubject"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimsSubject"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "claims": {
-            "items": {
-              "$ref": "#/components/schemas/ClaimTemplate"
-            },
-            "type": "array",
-            "maxItems": 256,
-            "minItems": 1,
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ClaimTemplate"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Claims"
+          },
+          "groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ClaimsTargetGroup"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups"
           }
         },
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "node_id",
-          "for_each",
-          "subject",
-          "claims"
+          "node_id"
         ],
         "title": "ClaimsNode"
       },
@@ -25041,15 +26200,28 @@
             "title": "Next"
           },
           "claims": {
-            "items": {
-              "$ref": "#/components/schemas/ClaimTemplateSpec"
-            },
-            "type": "array",
-            "minItems": 1,
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ClaimTemplateSpec"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Claims"
           },
           "for_each": {
-            "$ref": "#/components/schemas/Ref"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "where": {
             "anyOf": [
@@ -25100,7 +26272,14 @@
             "title": "Where"
           },
           "subject": {
-            "$ref": "#/components/schemas/ClaimsSubjectSpec"
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimsSubjectSpec"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "expect": {
             "anyOf": [
@@ -25115,15 +26294,24 @@
               }
             ],
             "title": "Expect"
+          },
+          "groups": {
+            "anyOf": [
+              {
+                "items": {
+                  "$ref": "#/components/schemas/ClaimsTargetGroupSpec"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Groups"
           }
         },
         "additionalProperties": false,
         "type": "object",
-        "required": [
-          "claims",
-          "for_each",
-          "subject"
-        ],
         "title": "ClaimsStep"
       },
       "ClaimsSubject": {
@@ -25205,6 +26393,194 @@
           "key"
         ],
         "title": "ClaimsSubjectSpec"
+      },
+      "ClaimsTargetGroup": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "for_each": {
+            "title": "For Each"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Comparison"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Membership"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Presence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AllOf"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnyOf"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Not"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "op",
+                  "mapping": {
+                    "absent": "#/components/schemas/Presence",
+                    "all_of": "#/components/schemas/AllOf",
+                    "any_of": "#/components/schemas/AnyOf",
+                    "eq": "#/components/schemas/Comparison",
+                    "ge": "#/components/schemas/Comparison",
+                    "gt": "#/components/schemas/Comparison",
+                    "in": "#/components/schemas/Membership",
+                    "le": "#/components/schemas/Comparison",
+                    "lt": "#/components/schemas/Comparison",
+                    "ne": "#/components/schemas/Comparison",
+                    "not": "#/components/schemas/Not",
+                    "not_in": "#/components/schemas/Membership",
+                    "present": "#/components/schemas/Presence"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Where"
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimsExpectByEnd"
+              },
+              {},
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expect"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/ClaimsSubject"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimTemplate"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Claims"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "for_each",
+          "subject",
+          "claims"
+        ],
+        "title": "ClaimsTargetGroup",
+        "description": "One named target group inside a grouped-target ``ClaimsNode`` (graph format 9).\n\nEvery group keeps its own ``for_each``, ``where``, ``expect``, ``subject``,\nand ``claims`` templates, expanded together with sibling groups into one\natomic terminal delivery under one live ProcedureMandate."
+      },
+      "ClaimsTargetGroupSpec": {
+        "properties": {
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "claims": {
+            "items": {
+              "$ref": "#/components/schemas/ClaimTemplateSpec"
+            },
+            "type": "array",
+            "maxItems": 256,
+            "minItems": 1,
+            "title": "Claims"
+          },
+          "for_each": {
+            "$ref": "#/components/schemas/Ref"
+          },
+          "where": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/Comparison"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Membership"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Presence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AllOf"
+                  },
+                  {
+                    "$ref": "#/components/schemas/AnyOf"
+                  },
+                  {
+                    "$ref": "#/components/schemas/Not"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "op",
+                  "mapping": {
+                    "absent": "#/components/schemas/Presence",
+                    "all_of": "#/components/schemas/AllOf",
+                    "any_of": "#/components/schemas/AnyOf",
+                    "eq": "#/components/schemas/Comparison",
+                    "ge": "#/components/schemas/Comparison",
+                    "gt": "#/components/schemas/Comparison",
+                    "in": "#/components/schemas/Membership",
+                    "le": "#/components/schemas/Comparison",
+                    "lt": "#/components/schemas/Comparison",
+                    "ne": "#/components/schemas/Comparison",
+                    "not": "#/components/schemas/Not",
+                    "not_in": "#/components/schemas/Membership",
+                    "present": "#/components/schemas/Presence"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Where"
+          },
+          "subject": {
+            "$ref": "#/components/schemas/ClaimsSubjectSpec"
+          },
+          "expect": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ClaimsExpectBySpec"
+              },
+              {
+                "$ref": "#/components/schemas/Ref"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Expect"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "name",
+          "claims",
+          "for_each",
+          "subject"
+        ],
+        "title": "ClaimsTargetGroupSpec",
+        "description": "One named target group inside a grouped-target ``ClaimsStep`` (graph format 9)."
       },
       "Comparison": {
         "properties": {
@@ -26122,6 +27498,17 @@
             "type": "array",
             "title": "Claims",
             "default": []
+          },
+          "observation_receipt": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observation Receipt"
           }
         },
         "additionalProperties": false,
@@ -26291,6 +27678,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SectionEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotEvidence"
                   }
                 ],
                 "discriminator": {
@@ -26300,16 +27690,53 @@
                     "contract": "#/components/schemas/ContractEvidence",
                     "file": "#/components/schemas/FileEvidence",
                     "section": "#/components/schemas/SectionEvidence",
-                    "self": "#/components/schemas/SelfEvidence"
+                    "self": "#/components/schemas/SelfEvidence",
+                    "snapshot": "#/components/schemas/SnapshotEvidence"
                   }
                 }
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SelfEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CaptureEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContractEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SectionEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SnapshotEvidence"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "capture": "#/components/schemas/CaptureEvidence",
+                      "contract": "#/components/schemas/ContractEvidence",
+                      "file": "#/components/schemas/FileEvidence",
+                      "section": "#/components/schemas/SectionEvidence",
+                      "self": "#/components/schemas/SelfEvidence",
+                      "snapshot": "#/components/schemas/SnapshotEvidence"
+                    }
+                  }
+                },
+                "type": "array"
               },
               {
                 "type": "null"
               }
             ],
             "title": "Evidence",
-            "description": "What the key Claims cite, as a set's evidence: a section (one this write appends: its text is the author's own words), a file, a Capture, or self. Default: the write's `because`."
+            "description": "What the key Claims cite, as a set's evidence: a section (one this write appends: its text is the author's own words), a file, a Capture, or self, or a sequence of independent citations. Default: the write's `because`."
           }
         },
         "additionalProperties": false,
@@ -28601,6 +30028,11 @@
             "title": "Lines",
             "description": "Line N, or [START, END], of PATH."
           },
+          "whole": {
+            "type": "boolean",
+            "title": "Whole",
+            "description": "Cite the whole workspace file as exact bytes."
+          },
           "observation": {
             "anyOf": [
               {
@@ -29001,9 +30433,9 @@
         "properties": {
           "tag": {
             "type": "string",
-            "const": "playbill-floor-export-v6",
+            "const": "playbill-floor-export-v7",
             "title": "Tag",
-            "default": "playbill-floor-export-v6"
+            "default": "playbill-floor-export-v7"
           },
           "coordinate": {
             "$ref": "#/components/schemas/AcceptedCoordinate"
@@ -29029,7 +30461,7 @@
           "files"
         ],
         "title": "FloorExport",
-        "description": "The deterministic greppable floor as base64 bytes keyed by floor path.\n\n``manifest`` is the decoded root ``manifest.json``: it binds every file to\nthe accepted coordinate it was projected from. The service is\nfilesystem-free, so materializing the directory is the client's act."
+        "description": "The deterministic greppable floor as base64 bytes keyed by floor path.\n\n``manifest`` is the decoded compact root ``manifest.json``: it binds\n``checksums.json`` (every file's digest and ``changed_at``) and the\naccepted coordinate it was projected from. The service is filesystem-free,\nso materializing the directory is the client's act."
       },
       "FloorExportRequest": {
         "properties": {
@@ -29168,6 +30600,147 @@
           "frozen_predicates"
         ],
         "title": "FreezeRequirement"
+      },
+      "GateOutcome": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-gate-outcome-v1",
+            "title": "Tag",
+            "default": "cruxible-gate-outcome-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "no_changes",
+              "review_required",
+              "operational_failure"
+            ],
+            "title": "Status"
+          },
+          "cause": {
+            "type": "string",
+            "enum": [
+              "settled",
+              "no_changes",
+              "proposal_pending",
+              "outside_mandate_scope",
+              "declared_domain_refusal",
+              "policy_refusal",
+              "attention_required",
+              "halted",
+              "operational_failure"
+            ],
+            "title": "Cause"
+          },
+          "code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Code"
+          },
+          "message": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Message"
+          },
+          "affected_identities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Identities",
+            "default": []
+          },
+          "written_coordinate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written Coordinate"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "proposal_ids": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Proposal Ids",
+            "default": []
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair"
+          },
+          "retryable": {
+            "type": "boolean",
+            "title": "Retryable",
+            "default": false
+          },
+          "completed_steps": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Completed Steps"
+          },
+          "stopped_at_step": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Stopped At Step"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "cause"
+        ],
+        "title": "GateOutcome",
+        "description": "Single top-level structured outcome for a Line or Runbook gate run."
       },
       "GenerationAcceptedSchedule": {
         "properties": {
@@ -29408,6 +30981,12 @@
             "title": "Subject Suggestions",
             "description": "SDK-internal: suggest nearest Subject names when resolution fails. World sets false to bound absent Subject lookups to the identity indexes. Other kinds retain their ordinary suggestions.",
             "default": true
+          },
+          "allow_missing": {
+            "type": "boolean",
+            "title": "Allow Missing",
+            "description": "SDK-internal: when true, refs that fail resolution with cruxible.get.ref_not_found are returned in `missing` instead of failing the batch with HTTP 404.",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -29435,6 +31014,14 @@
             },
             "type": "array",
             "title": "Results"
+          },
+          "missing": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Missing",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -33326,6 +34913,7 @@
               "why",
               "history",
               "incoming",
+              "dependents",
               "pairs",
               "runs",
               "backlinks",
@@ -33423,6 +35011,11 @@
           "full_coordinate": {
             "type": "boolean",
             "title": "Full Coordinate",
+            "default": false
+          },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
             "default": false
           }
         },
@@ -33542,6 +35135,7 @@
               "contract",
               "capability",
               "runbook",
+              "source",
               "note"
             ],
             "title": "Kind"
@@ -33554,6 +35148,7 @@
               "why",
               "history",
               "incoming",
+              "dependents",
               "pairs",
               "runs",
               "backlinks",
@@ -33632,6 +35227,9 @@
                 "$ref": "#/components/schemas/GetRunbookCard"
               },
               {
+                "$ref": "#/components/schemas/GetSourceCard"
+              },
+              {
                 "$ref": "#/components/schemas/GetNoteCard"
               },
               {
@@ -33679,6 +35277,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/GetIncoming"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "dependents": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlastRadius"
               },
               {
                 "type": "null"
@@ -34453,6 +36061,168 @@
         ],
         "title": "GetRunbookStep",
         "description": "One step of a Runbook: its target and whether it can run now."
+      },
+      "GetSourceCard": {
+        "properties": {
+          "source": {
+            "type": "string",
+            "title": "Source"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_class": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "remote",
+              "snapshot"
+            ],
+            "title": "Source Class"
+          },
+          "observation": {
+            "type": "string",
+            "enum": [
+              "live",
+              "static"
+            ],
+            "title": "Observation"
+          },
+          "lifecycle": {
+            "type": "string",
+            "title": "Lifecycle"
+          },
+          "root": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Root"
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path"
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          },
+          "body_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Body Digest"
+          },
+          "byte_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Length"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "artifact_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Artifact Digest"
+          },
+          "next": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Next",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "source_id",
+          "source_class",
+          "observation",
+          "lifecycle"
+        ],
+        "title": "GetSourceCard",
+        "description": "One governed SourceRegistration (`sources/<source_id>.json`)."
       },
       "GetSubjectCard": {
         "properties": {
@@ -36607,6 +38377,65 @@
         ],
         "title": "InboxStep",
         "description": "Post typed items to the Line inbox: ``inbox`` names the item Contract, ``name@N``.\n\n``for_each`` references a list the run produced (each element posts one\nitem, read with ``item`` references); ``fields`` make the item;\n``dedupe_key`` names the fields that are an item's inbox identity."
+      },
+      "InheritedBackingPin": {
+        "properties": {
+          "claim_id": {
+            "type": "string",
+            "title": "Claim Id"
+          },
+          "artifact_digest": {
+            "type": "string",
+            "title": "Artifact Digest"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "value_unchanged",
+              "value_changed"
+            ],
+            "title": "Classification",
+            "default": "value_unchanged"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim_id",
+          "artifact_digest"
+        ],
+        "title": "InheritedBackingPin",
+        "description": "Exact upstream Claim digest and classification bound to a repin candidate."
+      },
+      "InheritedBackingSource": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-inherited-backing-source-v1",
+            "title": "Tag",
+            "default": "cruxible-inherited-backing-source-v1"
+          },
+          "expected_predecessor_digest": {
+            "type": "string",
+            "title": "Expected Predecessor Digest"
+          },
+          "expected_upstream_pins": {
+            "items": {
+              "$ref": "#/components/schemas/InheritedBackingPin"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Expected Upstream Pins"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "expected_predecessor_digest",
+          "expected_upstream_pins"
+        ],
+        "title": "InheritedBackingSource",
+        "description": "Preserve a revised Claim's complete backing, citations, and non-based-on pins.\n\nUsed only for governed repin revisions that update ``based_on`` pins on an\nexisting live Claim without manufacturing a Capture, re-observation, or\ncitation re-bind.\n\n``expected_predecessor_digest`` and ``expected_upstream_pins`` are required\nand bind the repin payload to the exact predecessor and every upstream Claim\ndigest and edge classification, so replanning after an upstream moves\nproduces a distinct candidate rather than colliding with a stale intent, and\nlowering refuses if any bound digest, target set, or classification diverges."
       },
       "InitBaseKit": {
         "properties": {
@@ -39573,6 +41402,28 @@
             "maxProperties": 256,
             "title": "Bindings"
           },
+          "secrets": {
+            "additionalProperties": {
+              "patternProperties": {
+                "^[a-z][a-z0-9_]{0,63}$": {
+                  "$ref": "#/components/schemas/LineSecretRef"
+                }
+              },
+              "propertyNames": {
+                "maxLength": 64,
+                "minLength": 1
+              },
+              "type": "object",
+              "maxProperties": 16
+            },
+            "propertyNames": {
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 256,
+            "title": "Secrets"
+          },
           "findings": {
             "$ref": "#/components/schemas/LineFindings"
           },
@@ -39786,6 +41637,59 @@
               }
             ],
             "title": "Refusal"
+          },
+          "obligation_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "proposal_open",
+                  "review_required",
+                  "failed",
+                  "settled",
+                  "no_changes",
+                  "reviewed",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligation State"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "written_coordinate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Written Coordinate"
+          },
+          "gate_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GateOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -39833,6 +41737,24 @@
             "title": "Retry",
             "description": "Explicitly retry one closed or blocked occurrence against the current Line version in the same epoch, while its Trigger still aims at the Line unchanged.",
             "default": false
+          },
+          "resolve": {
+            "type": "boolean",
+            "title": "Resolve",
+            "description": "Explicitly close one failed or review-required obligation as reviewed without running it again; requires occurrence_id and resolution_note.",
+            "default": false
+          },
+          "resolution_note": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolution Note",
+            "description": "Audit note explaining the reviewed disposition (required with resolve=True)."
           }
         },
         "additionalProperties": false,
@@ -40132,6 +42054,12 @@
             "title": "Dry Run",
             "description": "Report what the range makes eligible without enqueueing it (read-only).",
             "default": false
+          },
+          "backfill": {
+            "type": "boolean",
+            "title": "Backfill",
+            "description": "Include events and windows at or before the Trigger version's acceptance as a bounded explicit backfill (never enabled for automatic listening).",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -40293,6 +42221,29 @@
             "maxProperties": 256,
             "title": "Bindings",
             "description": "Slot -> 'provider[/build]#operation' (or 'provider[/build]'); an invoked child's slot is '<invoke node>.<slot>'. Omitted slots are fitted."
+          },
+          "secrets": {
+            "additionalProperties": {
+              "patternProperties": {
+                "^[a-z][a-z0-9_]{0,63}$": {
+                  "$ref": "#/components/schemas/LineSecretRef"
+                }
+              },
+              "propertyNames": {
+                "maxLength": 64,
+                "minLength": 1
+              },
+              "type": "object",
+              "maxProperties": 16
+            },
+            "propertyNames": {
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 256,
+            "title": "Secrets",
+            "description": "Per slot (or '<invoke node>.<slot>'), secret slot -> '<realm>/<name>' or {realm, name, resolver_kind?}. Names logical local custody only; never an epoch or secret material."
           },
           "findings": {
             "$ref": "#/components/schemas/LineFindings"
@@ -40486,6 +42437,41 @@
         "title": "LineRunRequest",
         "description": "One manual run of an accepted Line, now: never a Trigger's occurrence.\n\nThe run uses the Line's own inputs, budgets, authority ceiling and mandate\nand is recorded on its history. ``event`` is the retained Capture event a\nLine whose Procedure takes an event input runs on; one the enabled Line\nalready admitted refuses unless ``repeat`` says to run it again."
       },
+      "LineSecretRef": {
+        "properties": {
+          "realm": {
+            "type": "string",
+            "title": "Realm"
+          },
+          "name": {
+            "type": "string",
+            "title": "Name"
+          },
+          "resolver_kind": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "file",
+                  "environment"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Resolver Kind"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "realm",
+          "name"
+        ],
+        "title": "LineSecretRef",
+        "description": "Governed logical custody reference bound to one provider operation secret slot.\n\nNames only logical ``(realm, name)`` and optional ``resolver_kind`` \u2014 never an\nepoch or secret material. Local operator custody resolves the active epoch at run\nadmission so credential rotation never requires a governance proposal or demotes\nsettle Mandates."
+      },
       "LineTarget": {
         "properties": {
           "kind": {
@@ -40624,6 +42610,38 @@
               }
             ],
             "title": "Dispatch Status"
+          },
+          "obligation_state": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "pending",
+                  "proposal_open",
+                  "review_required",
+                  "failed",
+                  "settled",
+                  "no_changes",
+                  "reviewed",
+                  "closed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Obligation State"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
           }
         },
         "additionalProperties": false,
@@ -41496,7 +43514,10 @@
               },
               {
                 "type": "string",
-                "const": "coordinator_self_source"
+                "enum": [
+                  "coordinator_self_source",
+                  "snapshot_source"
+                ]
               }
             ],
             "title": "Shape"
@@ -42350,6 +44371,11 @@
               }
             ],
             "title": "Caller Tools"
+          },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -42523,6 +44549,13 @@
                 "type": "null"
               }
             ]
+          },
+          "unobserved_roots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Unobserved Roots"
           }
         },
         "additionalProperties": false,
@@ -42607,19 +44640,17 @@
           "none": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "type": "null"
               }
             ],
-            "title": "None",
             "description": "null, or the value (key) not held."
           }
         },
@@ -42726,12 +44757,21 @@
             "maxItems": 64,
             "title": "About",
             "default": []
+          },
+          "about_creations": {
+            "items": {
+              "$ref": "#/components/schemas/SemanticAddress"
+            },
+            "type": "array",
+            "maxItems": 64,
+            "title": "About Creations",
+            "default": []
           }
         },
         "additionalProperties": false,
         "type": "object",
         "title": "NoteAuthoringPayload",
-        "description": "Link one workspace section ``about`` Subjects, or unlink it (contracts/notes.py).\n\n``about`` is the note's complete Subject set after this change, sorted and\nunique; empty retires the note. ``source`` is the section the writer's\nadapter observed now (heading-path label required). Without one the change\nnames the ``note`` and only edits its links: they stay on the section bytes\nthe note already retains, so a deleted section can still be unlinked."
+        "description": "Link one workspace section ``about`` Subjects, or unlink it (contracts/notes.py).\n\n``about`` is the note's complete Subject set after this change, sorted and\nunique; empty retires the note when ``about_creations`` is also empty.\n``about_creations`` names Subjects created by sibling\n``SubjectCreationAuthoringPayload`` members of the same change set\n(``subject-creation-v1`` addresses), sorted and unique; lowering resolves\neach through the shared creation assignment and unions it into ``about``.\n``source`` is the section the writer's adapter observed now (heading-path\nlabel required). Without one the change names the ``note`` and only edits\nits links: they stay on the section bytes the note already retains, so a\ndeleted section can still be unlinked."
       },
       "NumberType": {
         "properties": {
@@ -42787,7 +44827,7 @@
               }
             ],
             "title": "Claim",
-            "description": "A Claim ID (CLM-... or Claim:CLM-...); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
+            "description": "A Claim reference (kind/id#field or CLM-<12+ hex>); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
           }
         },
         "additionalProperties": false,
@@ -47328,7 +49368,10 @@
         "properties": {
           "graph_format": {
             "type": "integer",
-            "const": 8,
+            "enum": [
+              8,
+              9
+            ],
             "title": "Graph Format",
             "default": 8
           },
@@ -49224,6 +51267,7 @@
               "budget_output_size",
               "budget_cost",
               "secret_bundle_too_large",
+              "secret_reference_invalid",
               "operation_refused",
               "provider_protocol_violation"
             ],
@@ -50882,6 +52926,29 @@
             "title": "Bindings",
             "description": "Slot -> 'provider[/build][#operation]'; an invoked child's slot is '<invoke node>.<slot>'. Omitted slots are fitted when the run is admitted."
           },
+          "secrets": {
+            "additionalProperties": {
+              "patternProperties": {
+                "^[a-z][a-z0-9_]{0,63}$": {
+                  "$ref": "#/components/schemas/LineSecretRef"
+                }
+              },
+              "propertyNames": {
+                "maxLength": 64,
+                "minLength": 1
+              },
+              "type": "object",
+              "maxProperties": 16
+            },
+            "propertyNames": {
+              "maxLength": 512,
+              "minLength": 1
+            },
+            "type": "object",
+            "maxProperties": 256,
+            "title": "Secrets",
+            "description": "Per slot (or '<invoke node>.<slot>'), secret slot -> '<realm>/<name>' or {realm, name, resolver_kind?}. Names logical local custody only; never an epoch or secret material."
+          },
           "acquisition": {
             "additionalProperties": {
               "$ref": "#/components/schemas/LineAcquisitionRule"
@@ -51186,6 +53253,16 @@
             "anyOf": [
               {
                 "$ref": "#/components/schemas/BodyRestricted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "gate_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GateOutcome"
               },
               {
                 "type": "null"
@@ -53798,6 +55875,16 @@
             "type": "array",
             "title": "Guidance"
           },
+          "blast_radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlastRadius"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "redactions": {
             "items": {
               "type": "string"
@@ -53921,6 +56008,20 @@
             "type": "array",
             "title": "Changes",
             "default": []
+          },
+          "citations": {
+            "additionalProperties": {
+              "$ref": "#/components/schemas/ReviewCitation"
+            },
+            "type": "object",
+            "title": "Citations"
+          },
+          "cited_texts": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Cited Texts"
           },
           "change_count": {
             "type": "integer",
@@ -54089,6 +56190,16 @@
             "type": "array",
             "title": "Guidance",
             "default": []
+          },
+          "blast_radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlastRadius"
+              },
+              {
+                "type": "null"
+              }
+            ]
           },
           "groups": {
             "items": {
@@ -54898,6 +57009,11 @@
             "type": "array",
             "title": "Move Only",
             "default": []
+          },
+          "offline": {
+            "type": "boolean",
+            "title": "Offline",
+            "default": false
           },
           "dry_run": {
             "anyOf": [
@@ -58778,6 +60894,11 @@
             ],
             "title": "Evaluation Time",
             "description": "ISO-8601 instant; the default is now."
+          },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -59613,8 +61734,10 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^(?:Claim:)?CLM-[0-9a-f]{32}$",
-                "description": "CLM-\u2026 (or Claim:CLM-\u2026)."
+                "description": "kind/id#field or CLM-\u2026"
+              },
+              {
+                "$ref": "#/components/schemas/SlotRef"
               },
               {
                 "type": "null"
@@ -59658,6 +61781,9 @@
               },
               {
                 "$ref": "#/components/schemas/CaptureEvidence"
+              },
+              {
+                "$ref": "#/components/schemas/SnapshotEvidence"
               }
             ],
             "title": "Evidence",
@@ -59666,7 +61792,8 @@
               "mapping": {
                 "capture": "#/components/schemas/CaptureEvidence",
                 "file": "#/components/schemas/FileEvidence",
-                "section": "#/components/schemas/SectionEvidence"
+                "section": "#/components/schemas/SectionEvidence",
+                "snapshot": "#/components/schemas/SnapshotEvidence"
               }
             }
           }
@@ -59783,6 +61910,38 @@
         ],
         "title": "RefusalType",
         "description": "One operation refusal code's typed body."
+      },
+      "RemoteSourceSpec": {
+        "properties": {
+          "source_class": {
+            "type": "string",
+            "const": "remote",
+            "title": "Source Class",
+            "default": "remote"
+          },
+          "uri": {
+            "type": "string",
+            "title": "Uri"
+          },
+          "provider": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Provider"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "uri"
+        ],
+        "title": "RemoteSourceSpec",
+        "description": "Remote provider/connector URI observed by local or hosted Providers/Lines."
       },
       "RepairAlternative": {
         "properties": {
@@ -60282,6 +62441,608 @@
         "title": "RepeatTransform",
         "description": "One bounded repeat attempt's closed transform."
       },
+      "RepinBlockedClaim": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Subject"
+          },
+          "field": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Field"
+          },
+          "predicate": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predicate"
+          },
+          "reason": {
+            "type": "string",
+            "enum": [
+              "value_changed",
+              "retired_or_unverified",
+              "upstream_blocked",
+              "claim_retired",
+              "derivation_unsupported",
+              "claim_contested",
+              "claim_evidence_stale",
+              "claim_not_supported",
+              "claim_referent_drifted",
+              "citation_drifted",
+              "evidence_unavailable",
+              "contradicting_evidence",
+              "successor_loses_support"
+            ],
+            "title": "Reason"
+          },
+          "classification": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "value_unchanged",
+                  "value_changed",
+                  "retired_or_unverified"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Classification"
+          },
+          "message": {
+            "type": "string",
+            "title": "Message"
+          },
+          "edges": {
+            "items": {
+              "$ref": "#/components/schemas/RepinEdgeReport"
+            },
+            "type": "array",
+            "title": "Edges",
+            "default": []
+          },
+          "blocked_by_claims": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Blocked By Claims",
+            "default": []
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim",
+          "reason",
+          "message"
+        ],
+        "title": "RepinBlockedClaim",
+        "description": "One Claim left untouched because at least one required edge or evidence check blocked."
+      },
+      "RepinChange": {
+        "properties": {
+          "op": {
+            "type": "string",
+            "const": "repin",
+            "title": "Op",
+            "default": "repin"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Targets",
+            "description": "Claim IDs (CLM-...), kind/id#field slots, or whole Subject refs (kind/id) to repin.",
+            "default": []
+          },
+          "all_stale": {
+            "type": "boolean",
+            "title": "All Stale",
+            "description": "Select all stale based-on Claims whose upstream changes are proven meaning-preserving.",
+            "default": false
+          },
+          "from_upstream": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Upstream",
+            "description": "Select stale based-on dependents of this upstream Claim ID or slot."
+          },
+          "allow_value_changed": {
+            "type": "boolean",
+            "title": "Allow Value Changed",
+            "description": "Allow repinning value_changed edges on explicitly named unambiguous Claim targets (never whole-Subject expansion, all_stale, or from_upstream).",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RepinChange",
+        "description": "Re-pin stale based-on Claim pins onto current upstream versions; the value stays."
+      },
+      "RepinClaimOutcome": {
+        "properties": {
+          "claim": {
+            "type": "string",
+            "title": "Claim"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "field": {
+            "type": "string",
+            "title": "Field"
+          },
+          "predicate": {
+            "type": "string",
+            "title": "Predicate"
+          },
+          "before_digest": {
+            "type": "string",
+            "title": "Before Digest"
+          },
+          "after_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "After Digest"
+          },
+          "verdict": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Verdict"
+          },
+          "based_on": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Based On",
+            "default": []
+          },
+          "repinned_edges": {
+            "items": {
+              "$ref": "#/components/schemas/RepinEdgeReport"
+            },
+            "type": "array",
+            "title": "Repinned Edges",
+            "default": []
+          },
+          "propagated": {
+            "type": "boolean",
+            "title": "Propagated",
+            "description": "True when pulled in via reverse based-on closure from a repinned parent.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "claim",
+          "subject",
+          "field",
+          "predicate",
+          "before_digest"
+        ],
+        "title": "RepinClaimOutcome",
+        "description": "One Claim repinned (or planned for repin) in topological closure order."
+      },
+      "RepinEdgeReport": {
+        "properties": {
+          "upstream_claim": {
+            "type": "string",
+            "title": "Upstream Claim"
+          },
+          "used_artifact_digest": {
+            "type": "string",
+            "title": "Used Artifact Digest"
+          },
+          "current_artifact_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Current Artifact Digest"
+          },
+          "classification": {
+            "type": "string",
+            "enum": [
+              "value_unchanged",
+              "value_changed",
+              "retired_or_unverified"
+            ],
+            "title": "Classification"
+          },
+          "reason": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason"
+          },
+          "stale": {
+            "type": "boolean",
+            "title": "Stale",
+            "default": true
+          },
+          "propagated": {
+            "type": "boolean",
+            "title": "Propagated",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "upstream_claim",
+          "used_artifact_digest",
+          "classification"
+        ],
+        "title": "RepinEdgeReport",
+        "description": "Classification of one based-on edge examined during repin planning."
+      },
+      "RepinOutcome": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-repin-outcome-v1",
+            "title": "Tag",
+            "default": "cruxible-repin-outcome-v1"
+          },
+          "status": {
+            "type": "string",
+            "enum": [
+              "accepted",
+              "unchanged",
+              "awaiting_approval",
+              "refused",
+              "would_accept",
+              "would_await_approval",
+              "would_refuse"
+            ],
+            "title": "Status"
+          },
+          "coordinate": {
+            "$ref": "#/components/schemas/GetCoordinate"
+          },
+          "base": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GetCoordinate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "accepted_coordinate": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcceptedCoordinate"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "repinned": {
+            "items": {
+              "$ref": "#/components/schemas/RepinClaimOutcome"
+            },
+            "type": "array",
+            "title": "Repinned",
+            "default": []
+          },
+          "blocked": {
+            "items": {
+              "$ref": "#/components/schemas/RepinBlockedClaim"
+            },
+            "type": "array",
+            "title": "Blocked",
+            "default": []
+          },
+          "closure": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Closure",
+            "description": "Exact deduplicated topological order of Claims repinned in this closure.",
+            "default": []
+          },
+          "summary": {
+            "$ref": "#/components/schemas/RepinSummary"
+          },
+          "proposal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WriteProposalRef"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "approval": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/ApprovalNeeded"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "refusal": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WriteRefusal"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "required_workspace_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Workspace Sources",
+            "description": "Affected workspace source IDs requiring a client workspace_observation before this repin can be evaluated and committed.",
+            "default": []
+          },
+          "hint": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Hint"
+          },
+          "next": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "status",
+          "coordinate"
+        ],
+        "title": "RepinOutcome",
+        "description": "The governed result of a repin operation (or dry-run preview)."
+      },
+      "RepinRequest": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-repin-request-v1",
+            "title": "Tag",
+            "default": "cruxible-repin-request-v1"
+          },
+          "targets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Targets",
+            "description": "Claim IDs (CLM-...), kind/id#field slots, or whole Subject refs (kind/id) to repin. With allow_value_changed=True, every target must name one unambiguous Claim.",
+            "default": []
+          },
+          "all_stale": {
+            "type": "boolean",
+            "title": "All Stale",
+            "description": "Select all stale based-on Claims whose upstream changes are proven meaning-preserving.",
+            "default": false
+          },
+          "from_upstream": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "From Upstream",
+            "description": "Select stale based-on dependents of this upstream Claim ID or slot."
+          },
+          "allow_value_changed": {
+            "type": "boolean",
+            "title": "Allow Value Changed",
+            "description": "Allow repinning value_changed edges on explicitly named unambiguous Claim targets (never whole-Subject expansion, all_stale, or from_upstream).",
+            "default": false
+          },
+          "because": {
+            "type": "string",
+            "minLength": 1,
+            "title": "Because",
+            "description": "Why: the change set and Claim revision rationale."
+          },
+          "dry_run": {
+            "type": "boolean",
+            "title": "Dry Run",
+            "description": "Run every check up to the commit and write nothing.",
+            "default": false
+          },
+          "accept": {
+            "type": "string",
+            "enum": [
+              "if_allowed",
+              "never"
+            ],
+            "title": "Accept",
+            "description": "if_allowed: accept in this call when policy lets you; never: only propose.",
+            "default": "if_allowed"
+          },
+          "at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/AcceptedCoordinate"
+              },
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "At",
+            "description": "The coordinate you read at (a git oid or a unique 12+ hex prefix). Refuses if any repin input moved since; default: the current head."
+          },
+          "surface": {
+            "type": "string",
+            "enum": [
+              "mcp",
+              "cli",
+              "sdk"
+            ],
+            "title": "Surface",
+            "default": "sdk"
+          },
+          "full_coordinate": {
+            "type": "boolean",
+            "title": "Full Coordinate",
+            "default": false
+          },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
+          },
+          "workspace_observation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Observation",
+            "description": "Client-side workspace citation observation (playbill-next-workspace-observation-v1) used to verify affected workspace file citations and detect anchor drift."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "because"
+        ],
+        "title": "RepinRequest",
+        "description": "Request to repin stale based-on Claim pins onto current upstream versions."
+      },
+      "RepinSummary": {
+        "properties": {
+          "repinned": {
+            "type": "integer",
+            "title": "Repinned",
+            "default": 0
+          },
+          "blocked": {
+            "type": "integer",
+            "title": "Blocked",
+            "default": 0
+          },
+          "value_unchanged": {
+            "type": "integer",
+            "title": "Value Unchanged",
+            "default": 0
+          },
+          "value_changed": {
+            "type": "integer",
+            "title": "Value Changed",
+            "default": 0
+          },
+          "retired_or_unverified": {
+            "type": "integer",
+            "title": "Retired Or Unverified",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "RepinSummary",
+        "description": "Counts of repinned Claims, blocked Claims, and edge classifications."
+      },
       "ReplaceSection": {
         "properties": {
           "op": {
@@ -60473,7 +63234,7 @@
               }
             ],
             "title": "Hypothesis",
-            "description": "A Claim ID (CLM-... or Claim:CLM-...); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
+            "description": "A Claim reference (kind/id#field or CLM-<12+ hex>); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
           },
           "observation": {
             "$ref": "#/components/schemas/PredictionObservationSelector-Input"
@@ -60593,7 +63354,7 @@
               }
             ],
             "title": "Hypothesis",
-            "description": "A Claim ID (CLM-... or Claim:CLM-...); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
+            "description": "A Claim reference (kind/id#field or CLM-<12+ hex>); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
           },
           "at": {
             "anyOf": [
@@ -60729,6 +63490,11 @@
                 "type": "null"
               }
             ]
+          },
+          "only_observed_sources": {
+            "type": "boolean",
+            "title": "Only Observed Sources",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -60842,8 +63608,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^(?:Claim:)?CLM-[0-9a-f]{32}$",
-                "description": "CLM-\u2026 (or Claim:CLM-\u2026)."
+                "description": "kind/id#field or CLM-\u2026"
               },
               {
                 "type": "string",
@@ -60882,29 +63647,12 @@
           "expect": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "integer"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
-                "type": "array"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "type": "null"
@@ -60982,6 +63730,11 @@
             "title": "Full Coordinate",
             "default": false
           },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
+          },
           "tag": {
             "type": "string",
             "const": "playbill-retire-request-v1",
@@ -60992,8 +63745,7 @@
             "anyOf": [
               {
                 "type": "string",
-                "pattern": "^(?:Claim:)?CLM-[0-9a-f]{32}$",
-                "description": "CLM-\u2026 (or Claim:CLM-\u2026)."
+                "description": "kind/id#field or CLM-\u2026"
               },
               {
                 "type": "string",
@@ -61018,29 +63770,12 @@
           "expect": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "integer"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
-                "type": "array"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "type": "null"
@@ -61188,6 +63923,14 @@
             "title": "Citations",
             "default": []
           },
+          "citation_refs": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Citation Refs",
+            "default": []
+          },
           "citations_more": {
             "type": "integer",
             "minimum": 0.0,
@@ -61306,6 +64049,17 @@
               }
             ],
             "title": "Text"
+          },
+          "text_ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Text Ref"
           },
           "text_truncated": {
             "type": "boolean",
@@ -61449,10 +64203,16 @@
                     "$ref": "#/components/schemas/ReviewLineDefinition"
                   },
                   {
+                    "$ref": "#/components/schemas/ReviewProcedureDefinition"
+                  },
+                  {
                     "$ref": "#/components/schemas/ReviewMandateDefinition"
                   },
                   {
                     "$ref": "#/components/schemas/ReviewRunbookDefinition"
+                  },
+                  {
+                    "$ref": "#/components/schemas/ReviewSourceDefinition"
                   },
                   {
                     "$ref": "#/components/schemas/ReviewTriggerDefinition"
@@ -61477,9 +64237,11 @@
                     "document": "#/components/schemas/ReviewDocumentDefinition",
                     "line": "#/components/schemas/ReviewLineDefinition",
                     "note": "#/components/schemas/ReviewNoteDefinition",
+                    "procedure": "#/components/schemas/ReviewProcedureDefinition",
                     "procedure-mandate": "#/components/schemas/ReviewMandateDefinition",
                     "provider": "#/components/schemas/ReviewProviderDefinition",
                     "runbook": "#/components/schemas/ReviewRunbookDefinition",
+                    "source": "#/components/schemas/ReviewSourceDefinition",
                     "trigger": "#/components/schemas/ReviewTriggerDefinition"
                   }
                 }
@@ -61623,6 +64385,13 @@
           "operation": {
             "type": "string",
             "title": "Operation"
+          },
+          "secrets": {
+            "additionalProperties": {
+              "type": "string"
+            },
+            "type": "object",
+            "title": "Secrets"
           }
         },
         "additionalProperties": false,
@@ -61633,7 +64402,7 @@
           "operation"
         ],
         "title": "ReviewLineBinding",
-        "description": "One Line slot: the provider build (``name/<12 hex>``) and operation it is bound to."
+        "description": "One Line slot: the provider build (``name/<12 hex>``), operation, and secret bindings."
       },
       "ReviewLineDefinition": {
         "properties": {
@@ -61870,6 +64639,109 @@
         "title": "ReviewNoteDefinition",
         "description": "A note as it would stand: the section, and the Subjects it is about."
       },
+      "ReviewProcedureDefinition": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "procedure",
+            "title": "Kind",
+            "default": "procedure"
+          },
+          "description": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Description"
+          },
+          "authority": {
+            "type": "string",
+            "title": "Authority"
+          },
+          "slots": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Slots",
+            "default": []
+          },
+          "emissions": {
+            "items": {
+              "$ref": "#/components/schemas/ReviewProcedureEmission"
+            },
+            "type": "array",
+            "title": "Emissions",
+            "default": []
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "authority"
+        ],
+        "title": "ReviewProcedureDefinition",
+        "description": "A Procedure as it would stand: its authority, slots, and emitted Claims."
+      },
+      "ReviewProcedureEmission": {
+        "properties": {
+          "subject_kind": {
+            "type": "string",
+            "title": "Subject Kind"
+          },
+          "create": {
+            "type": "string",
+            "title": "Create"
+          },
+          "keys": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Keys",
+            "default": []
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields",
+            "default": []
+          },
+          "evidence_captures": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Evidence Captures",
+            "default": []
+          },
+          "evidence_grade": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Evidence Grade"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subject_kind",
+          "create"
+        ],
+        "title": "ReviewProcedureEmission",
+        "description": "One target SubjectKind a Procedure's Claims terminal emits."
+      },
       "ReviewProviderDefinition": {
         "properties": {
           "kind": {
@@ -62014,6 +64886,14 @@
             "type": "array",
             "title": "Requires Extras",
             "default": []
+          },
+          "secrets": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Secrets",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -62100,6 +64980,13 @@
             "title": "Changes From",
             "default": 0
           },
+          "changes_limit": {
+            "type": "integer",
+            "maximum": 200.0,
+            "minimum": 1.0,
+            "title": "Changes Limit",
+            "default": 50
+          },
           "definitions_from": {
             "type": "integer",
             "minimum": 0.0,
@@ -62109,6 +64996,16 @@
           "groups": {
             "type": "boolean",
             "title": "Groups",
+            "default": true
+          },
+          "include_changes": {
+            "type": "boolean",
+            "title": "Include Changes",
+            "default": true
+          },
+          "include_blast_radius": {
+            "type": "boolean",
+            "title": "Include Blast Radius",
             "default": true
           },
           "include_body": {
@@ -62194,6 +65091,68 @@
           "steps"
         ],
         "title": "ReviewRunbookDefinition"
+      },
+      "ReviewSourceDefinition": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "source",
+            "title": "Kind",
+            "default": "source"
+          },
+          "source_class": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "remote",
+              "snapshot"
+            ],
+            "title": "Source Class"
+          },
+          "observation": {
+            "type": "string",
+            "enum": [
+              "live",
+              "static"
+            ],
+            "title": "Observation"
+          },
+          "locator": {
+            "type": "string",
+            "title": "Locator"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_class",
+          "observation",
+          "locator"
+        ],
+        "title": "ReviewSourceDefinition",
+        "description": "A governed SourceRegistration as it would stand."
       },
       "ReviewSummaryCounts": {
         "properties": {
@@ -63716,6 +66675,46 @@
             ],
             "title": "From Procedure"
           },
+          "accepted_git_oid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Git Oid"
+          },
+          "affected_identities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Identities",
+            "default": []
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair"
+          },
+          "gate_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GateOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "excluded": {
             "anyOf": [
               {
@@ -63954,6 +66953,16 @@
             "type": "array",
             "title": "Attention Steps",
             "default": []
+          },
+          "gate_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GateOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -64260,6 +67269,46 @@
               }
             ],
             "title": "From Procedure"
+          },
+          "accepted_git_oid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Git Oid"
+          },
+          "affected_identities": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Affected Identities",
+            "default": []
+          },
+          "repair": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Repair"
+          },
+          "gate_outcome": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/GateOutcome"
+              },
+              {
+                "type": "null"
+              }
+            ]
           }
         },
         "additionalProperties": false,
@@ -65193,13 +68242,12 @@
           "value": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "$ref": "#/components/schemas/CreatedSubject"
@@ -65245,6 +68293,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SectionEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotEvidence"
                   }
                 ],
                 "discriminator": {
@@ -65254,9 +68305,46 @@
                     "contract": "#/components/schemas/ContractEvidence",
                     "file": "#/components/schemas/FileEvidence",
                     "section": "#/components/schemas/SectionEvidence",
-                    "self": "#/components/schemas/SelfEvidence"
+                    "self": "#/components/schemas/SelfEvidence",
+                    "snapshot": "#/components/schemas/SnapshotEvidence"
                   }
                 }
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SelfEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CaptureEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContractEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SectionEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SnapshotEvidence"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "capture": "#/components/schemas/CaptureEvidence",
+                      "contract": "#/components/schemas/ContractEvidence",
+                      "file": "#/components/schemas/FileEvidence",
+                      "section": "#/components/schemas/SectionEvidence",
+                      "self": "#/components/schemas/SelfEvidence",
+                      "snapshot": "#/components/schemas/SnapshotEvidence"
+                    }
+                  }
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -65273,29 +68361,12 @@
           "expect": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "integer"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
-                "type": "array"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "type": "null"
@@ -65382,6 +68453,11 @@
             "title": "Full Coordinate",
             "default": false
           },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
+          },
           "tag": {
             "type": "string",
             "const": "playbill-set-request-v1",
@@ -65403,13 +68479,12 @@
           "value": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "$ref": "#/components/schemas/NoneValue"
@@ -65451,6 +68526,9 @@
                   },
                   {
                     "$ref": "#/components/schemas/SectionEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotEvidence"
                   }
                 ],
                 "discriminator": {
@@ -65460,9 +68538,46 @@
                     "contract": "#/components/schemas/ContractEvidence",
                     "file": "#/components/schemas/FileEvidence",
                     "section": "#/components/schemas/SectionEvidence",
-                    "self": "#/components/schemas/SelfEvidence"
+                    "self": "#/components/schemas/SelfEvidence",
+                    "snapshot": "#/components/schemas/SnapshotEvidence"
                   }
                 }
+              },
+              {
+                "items": {
+                  "oneOf": [
+                    {
+                      "$ref": "#/components/schemas/SelfEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/CaptureEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/FileEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/ContractEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SectionEvidence"
+                    },
+                    {
+                      "$ref": "#/components/schemas/SnapshotEvidence"
+                    }
+                  ],
+                  "discriminator": {
+                    "propertyName": "kind",
+                    "mapping": {
+                      "capture": "#/components/schemas/CaptureEvidence",
+                      "contract": "#/components/schemas/ContractEvidence",
+                      "file": "#/components/schemas/FileEvidence",
+                      "section": "#/components/schemas/SectionEvidence",
+                      "self": "#/components/schemas/SelfEvidence",
+                      "snapshot": "#/components/schemas/SnapshotEvidence"
+                    }
+                  }
+                },
+                "type": "array"
               },
               {
                 "type": "null"
@@ -65478,29 +68593,12 @@
           "expect": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
-              },
-              {
-                "items": {
-                  "anyOf": [
-                    {
-                      "type": "boolean"
-                    },
-                    {
-                      "type": "integer"
-                    },
-                    {
-                      "type": "string"
-                    }
-                  ]
-                },
-                "type": "array"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "type": "null"
@@ -65522,6 +68620,16 @@
               }
             ],
             "title": "Based On"
+          },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/WriteSourceRegistration"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Sources",
+            "description": "Governed Sources to register or reuse atomically with this write.",
+            "default": []
           }
         },
         "additionalProperties": false,
@@ -66166,19 +69274,17 @@
           "value": {
             "anyOf": [
               {
-                "type": "boolean"
-              },
-              {
-                "type": "integer"
-              },
-              {
-                "type": "string"
+                "type": [
+                  "boolean",
+                  "integer",
+                  "string",
+                  "array"
+                ]
               },
               {
                 "type": "null"
               }
-            ],
-            "title": "Value"
+            ]
           }
         },
         "additionalProperties": false,
@@ -66188,6 +69294,532 @@
         ],
         "title": "SlotRef",
         "description": "A Subject's field; value picks one of several live values."
+      },
+      "SnapshotEvidence": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "snapshot",
+            "title": "Kind",
+            "default": "snapshot"
+          },
+          "snapshot": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Snapshot",
+            "description": "Local path (PATH, PATH#ANCHOR, or PATH:START-END) to upload to CAS."
+          },
+          "source_id": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Id",
+            "description": "Existing registered snapshot source_id, or explicit slot name when ingesting."
+          },
+          "anchor": {
+            "anyOf": [
+              {
+                "type": "string",
+                "minLength": 1
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor"
+          },
+          "lines": {
+            "items": {
+              "type": "integer"
+            },
+            "type": [
+              "integer",
+              "array"
+            ],
+            "title": "Lines",
+            "description": "Line N, or [START, END], of a UTF-8 snapshot."
+          },
+          "section": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Section"
+          },
+          "whole": {
+            "type": "boolean",
+            "title": "Whole",
+            "default": false
+          },
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "default": false
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "observation": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SnapshotSelectionObservation"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Filled by the client after uploading to CAS; leave it out."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "title": "SnapshotEvidence",
+        "description": "Detached snapshot evidence stored in CAS and registered as a governed Source."
+      },
+      "SnapshotSelectionObservation": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-snapshot-selection-observation-v1",
+            "title": "Tag",
+            "default": "cruxible-snapshot-selection-observation-v1"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_content_digest": {
+            "type": "string",
+            "title": "Source Content Digest"
+          },
+          "source_byte_length": {
+            "type": "integer",
+            "maximum": 67108864.0,
+            "minimum": 1.0,
+            "title": "Source Byte Length"
+          },
+          "selected_bytes_digest": {
+            "type": "string",
+            "title": "Selected Bytes Digest"
+          },
+          "selector": {
+            "$ref": "#/components/schemas/SnapshotSelectionSelector"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_content_digest",
+          "source_byte_length",
+          "selected_bytes_digest",
+          "selector"
+        ],
+        "title": "SnapshotSelectionObservation",
+        "description": "Citation against a CAS-backed governed snapshot; carries digests, never raw body bytes."
+      },
+      "SnapshotSelectionSelector": {
+        "properties": {
+          "mode": {
+            "type": "string",
+            "enum": [
+              "whole",
+              "span"
+            ],
+            "title": "Mode"
+          },
+          "anchor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Anchor"
+          },
+          "section": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SectionSelector"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "start_byte": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Start Byte"
+          },
+          "end_byte": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "End Byte"
+          },
+          "observed_occurrence_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Occurrence Count"
+          },
+          "selected_occurrence": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Selected Occurrence"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "mode"
+        ],
+        "title": "SnapshotSelectionSelector",
+        "description": "How a citation addresses a CAS-backed snapshot: whole artifact or UTF-8 span."
+      },
+      "SnapshotSourceSpec": {
+        "properties": {
+          "source_class": {
+            "type": "string",
+            "const": "snapshot",
+            "title": "Source Class",
+            "default": "snapshot"
+          },
+          "body_digest": {
+            "type": "string",
+            "title": "Body Digest"
+          },
+          "byte_length": {
+            "type": "integer",
+            "maximum": 1073741824.0,
+            "minimum": 1.0,
+            "title": "Byte Length"
+          },
+          "label": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Label"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "body_digest",
+          "byte_length"
+        ],
+        "title": "SnapshotSourceSpec",
+        "description": "Detached point-in-time artifact stored in universal CAS."
+      },
+      "SourceAuthoringPayload": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-source-authoring-payload-v1",
+            "title": "Tag",
+            "default": "cruxible-source-authoring-payload-v1"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/WorkspaceSourceSpec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoteSourceSpec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotSourceSpec"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "source_class",
+                  "mapping": {
+                    "remote": "#/components/schemas/RemoteSourceSpec",
+                    "snapshot": "#/components/schemas/SnapshotSourceSpec",
+                    "workspace": "#/components/schemas/WorkspaceSourceSpec"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec"
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "default": false
+          },
+          "retire": {
+            "type": "boolean",
+            "title": "Retire",
+            "default": false
+          },
+          "predecessor_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id"
+        ],
+        "title": "SourceAuthoringPayload",
+        "description": "One governed SourceRegistration decision (`sources/<source_id>.json`)."
+      },
+      "SourceCaptureAdmissionRequest": {
+        "properties": {
+          "capture_contract": {
+            "type": "string",
+            "title": "Capture Contract"
+          },
+          "logical_source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Logical Source"
+          },
+          "content_base64": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Content Base64"
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At",
+            "description": "Reads ASSERTION TIME. Observation timestamp for the admitted Capture."
+          },
+          "uri": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Uri"
+          },
+          "workspace": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace"
+          },
+          "max_age": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/CanonicalDuration"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Reads VALIDITY WINDOW. Maximum permitted observation age."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "capture_contract"
+        ],
+        "title": "SourceCaptureAdmissionRequest",
+        "description": "Admit one verified external observation under a governed SourceRegistration."
+      },
+      "SourceCaptureAdmissionResult": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-source-capture-admission-v1",
+            "title": "Tag",
+            "default": "cruxible-source-capture-admission-v1"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "source_class": {
+            "type": "string",
+            "enum": [
+              "workspace",
+              "remote",
+              "snapshot"
+            ],
+            "title": "Source Class"
+          },
+          "source_digest": {
+            "type": "string",
+            "title": "Source Digest"
+          },
+          "capture_digest": {
+            "type": "string",
+            "title": "Capture Digest"
+          },
+          "capture_contract": {
+            "type": "string",
+            "title": "Capture Contract"
+          },
+          "capture_contract_digest": {
+            "type": "string",
+            "title": "Capture Contract Digest"
+          },
+          "logical_source": {
+            "type": "string",
+            "title": "Logical Source"
+          },
+          "byte_length": {
+            "type": "integer",
+            "title": "Byte Length"
+          },
+          "observed_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Observed At",
+            "description": "Reads ASSERTION TIME. Verified observation timestamp of the Capture."
+          },
+          "event": {
+            "$ref": "#/components/schemas/TriggerEventReference"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "source_class",
+          "source_digest",
+          "capture_digest",
+          "capture_contract",
+          "capture_contract_digest",
+          "logical_source",
+          "byte_length",
+          "observed_at",
+          "event"
+        ],
+        "title": "SourceCaptureAdmissionResult",
+        "description": "Result of admitting a governed SourceRegistration observation as a durable Capture."
       },
       "SourceDereferenceResult": {
         "properties": {
@@ -66304,6 +69936,160 @@
         ],
         "title": "SourceEffectiveTime"
       },
+      "SourceInput": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "source",
+            "title": "Kind"
+          },
+          "source_id": {
+            "type": "string",
+            "title": "Source Id",
+            "description": "Logical source identifier, e.g. 'doc-readme.md'."
+          },
+          "spec": {
+            "anyOf": [
+              {
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/WorkspaceSourceSpec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/RemoteSourceSpec"
+                  },
+                  {
+                    "$ref": "#/components/schemas/SnapshotSourceSpec"
+                  }
+                ],
+                "discriminator": {
+                  "propertyName": "source_class",
+                  "mapping": {
+                    "remote": "#/components/schemas/RemoteSourceSpec",
+                    "snapshot": "#/components/schemas/SnapshotSourceSpec",
+                    "workspace": "#/components/schemas/WorkspaceSourceSpec"
+                  }
+                }
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Spec",
+            "description": "Discriminated source spec (workspace, remote, snapshot); omit when retiring."
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "default": false
+          },
+          "retire": {
+            "type": "boolean",
+            "title": "Retire",
+            "default": false
+          },
+          "predecessor_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Predecessor Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "kind",
+          "source_id"
+        ],
+        "title": "SourceInput",
+        "description": "One governed evidence source (`sources/<source_id>.json`): workspace, remote, or snapshot."
+      },
+      "SourceListItem": {
+        "properties": {
+          "source": {
+            "$ref": "#/components/schemas/SourceRegistration"
+          },
+          "artifact_digest": {
+            "type": "string",
+            "title": "Artifact Digest"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "artifact_digest"
+        ],
+        "title": "SourceListItem",
+        "description": "One governed SourceRegistration returned by `GET /{instance_id}/sources`."
+      },
+      "SourceListResponse": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "cruxible-source-list-v1",
+            "title": "Tag",
+            "default": "cruxible-source-list-v1"
+          },
+          "git_oid": {
+            "type": "string",
+            "title": "Git Oid"
+          },
+          "items": {
+            "items": {
+              "$ref": "#/components/schemas/SourceListItem"
+            },
+            "type": "array",
+            "title": "Items",
+            "default": []
+          },
+          "next_cursor": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Next Cursor"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "git_oid"
+        ],
+        "title": "SourceListResponse",
+        "description": "Keyset-paged governed sources at one accepted coordinate."
+      },
       "SourceReadReceipt": {
         "properties": {
           "tag": {
@@ -66400,6 +70186,86 @@
         ],
         "title": "SourceReadReceipt",
         "description": "Daemon receipt independently attesting one bounded authorized file read."
+      },
+      "SourceRegistration": {
+        "properties": {
+          "artifact_format": {
+            "type": "string",
+            "const": "cruxible-source-v1",
+            "title": "Artifact Format",
+            "default": "cruxible-source-v1"
+          },
+          "identity": {
+            "$ref": "#/components/schemas/ArtifactIdentity"
+          },
+          "observation": {
+            "type": "string",
+            "enum": [
+              "live",
+              "static"
+            ],
+            "title": "Observation"
+          },
+          "spec": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceSourceSpec"
+              },
+              {
+                "$ref": "#/components/schemas/RemoteSourceSpec"
+              },
+              {
+                "$ref": "#/components/schemas/SnapshotSourceSpec"
+              }
+            ],
+            "title": "Spec",
+            "discriminator": {
+              "propertyName": "source_class",
+              "mapping": {
+                "remote": "#/components/schemas/RemoteSourceSpec",
+                "snapshot": "#/components/schemas/SnapshotSourceSpec",
+                "workspace": "#/components/schemas/WorkspaceSourceSpec"
+              }
+            }
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "lifecycle": {
+            "$ref": "#/components/schemas/ArtifactLifecycle",
+            "default": {
+              "state": "live"
+            }
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "identity",
+          "observation",
+          "spec"
+        ],
+        "title": "SourceRegistration",
+        "description": "One governed evidence source in the ledger (`sources/<source_id>.json`)."
       },
       "StateCoordinate": {
         "properties": {
@@ -66697,15 +70563,23 @@
                     "$ref": "#/components/schemas/WorkingSelectionObservation"
                   },
                   {
+                    "$ref": "#/components/schemas/SnapshotSelectionObservation"
+                  },
+                  {
                     "$ref": "#/components/schemas/SelfSourceBody"
                   },
                   {
                     "$ref": "#/components/schemas/ExistingCaptureCitationSource"
+                  },
+                  {
+                    "$ref": "#/components/schemas/InheritedBackingSource"
                   }
                 ],
                 "discriminator": {
                   "propertyName": "tag",
                   "mapping": {
+                    "cruxible-inherited-backing-source-v1": "#/components/schemas/InheritedBackingSource",
+                    "cruxible-snapshot-selection-observation-v1": "#/components/schemas/SnapshotSelectionObservation",
                     "playbill-existing-capture-citation-source-v1": "#/components/schemas/ExistingCaptureCitationSource",
                     "playbill-self-source-body-v1": "#/components/schemas/SelfSourceBody",
                     "playbill-working-selection-observation-v1": "#/components/schemas/WorkingSelectionObservation"
@@ -66717,6 +70591,32 @@
               }
             ],
             "title": "Source"
+          },
+          "additional_sources": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/WorkingSelectionObservation"
+                },
+                {
+                  "$ref": "#/components/schemas/SnapshotSelectionObservation"
+                },
+                {
+                  "$ref": "#/components/schemas/ExistingCaptureCitationSource"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "tag",
+                "mapping": {
+                  "cruxible-snapshot-selection-observation-v1": "#/components/schemas/SnapshotSelectionObservation",
+                  "playbill-existing-capture-citation-source-v1": "#/components/schemas/ExistingCaptureCitationSource",
+                  "playbill-working-selection-observation-v1": "#/components/schemas/WorkingSelectionObservation"
+                }
+              }
+            },
+            "type": "array",
+            "title": "Additional Sources",
+            "default": []
           },
           "citation_role": {
             "anyOf": [
@@ -67330,7 +71230,7 @@
               }
             ],
             "title": "Claim",
-            "description": "A Claim ID (CLM-... or Claim:CLM-...); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
+            "description": "A Claim reference (kind/id#field or CLM-<12+ hex>); the daemon resolves its accepted version. An exact ClaimVersionReference object is accepted as the advanced form."
           },
           "run_id": {
             "type": "string",
@@ -68515,6 +72415,11 @@
                 "type": "null"
               }
             ]
+          },
+          "whole": {
+            "type": "boolean",
+            "title": "Whole",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -68910,6 +72815,32 @@
         "title": "WorkspaceFloorWriteResult",
         "description": "A verified floor export materialized by the workspace writer."
       },
+      "WorkspaceSourceSpec": {
+        "properties": {
+          "source_class": {
+            "type": "string",
+            "const": "workspace",
+            "title": "Source Class",
+            "default": "workspace"
+          },
+          "root": {
+            "type": "string",
+            "title": "Root",
+            "default": "default"
+          },
+          "path": {
+            "type": "string",
+            "title": "Path"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "path"
+        ],
+        "title": "WorkspaceSourceSpec",
+        "description": "Portable workspace locator: a named root alias plus repo-relative POSIX path."
+      },
       "WriteOutcome": {
         "properties": {
           "tag": {
@@ -68938,6 +72869,19 @@
             "type": "array",
             "title": "Changes",
             "default": []
+          },
+          "definitions_applied": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Definitions Applied",
+            "description": "Number of definition members lowered atomically with this write."
           },
           "docs": {
             "items": {
@@ -69029,6 +72973,17 @@
               }
             ]
           },
+          "blast_radius": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BlastRadius"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "description": "Bounded transitive downstream Claims pinned to any Claim this write revises, retires, or contends with."
+          },
           "warnings": {
             "items": {
               "oneOf": [
@@ -69037,11 +72992,15 @@
                 },
                 {
                   "$ref": "#/components/schemas/NewerCaptureNotCitableWarning"
+                },
+                {
+                  "$ref": "#/components/schemas/CitationsRetainedWarning"
                 }
               ],
               "discriminator": {
                 "propertyName": "code",
                 "mapping": {
+                  "cruxible.write.citations_retained": "#/components/schemas/CitationsRetainedWarning",
                   "cruxible.write.newer_capture_not_citable": "#/components/schemas/NewerCaptureNotCitableWarning",
                   "cruxible.write.verdict_not_supported": "#/components/schemas/VerdictNotSupportedWarning"
                 }
@@ -69050,6 +73009,19 @@
             "type": "array",
             "title": "Warnings",
             "default": []
+          },
+          "retained_citations_omitted": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 1.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Retained Citations Omitted",
+            "description": "Count of additional cruxible.write.citations_retained warnings omitted after the first 5."
           },
           "refusal": {
             "anyOf": [
@@ -69060,6 +73032,15 @@
                 "type": "null"
               }
             ]
+          },
+          "required_workspace_sources": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Required Workspace Sources",
+            "description": "Workspace source IDs that must be observed and supplied in workspace_observation when this write includes repin changes affecting workspace-cited Claims.",
+            "default": []
           },
           "next": {
             "anyOf": [
@@ -69216,6 +73197,11 @@
             "title": "Full Coordinate",
             "default": false
           },
+          "full_ids": {
+            "type": "boolean",
+            "title": "Full Ids",
+            "default": false
+          },
           "tag": {
             "type": "string",
             "const": "playbill-write-request-v1",
@@ -69234,6 +73220,74 @@
             ],
             "title": "Subject",
             "description": "The Subject every change that names none is about; a change's own subject overrides it."
+          },
+          "definitions": {
+            "items": {
+              "oneOf": [
+                {
+                  "$ref": "#/components/schemas/ClaimTypeInput"
+                },
+                {
+                  "$ref": "#/components/schemas/ClaimTypeSuccessionInput"
+                },
+                {
+                  "$ref": "#/components/schemas/SubjectKindInput"
+                },
+                {
+                  "$ref": "#/components/schemas/ContractInput"
+                },
+                {
+                  "$ref": "#/components/schemas/CapabilityInput"
+                },
+                {
+                  "$ref": "#/components/schemas/CaptureContractInput"
+                },
+                {
+                  "$ref": "#/components/schemas/QueryDefinitionInput"
+                },
+                {
+                  "$ref": "#/components/schemas/ProcedureInput"
+                },
+                {
+                  "$ref": "#/components/schemas/LineInput"
+                },
+                {
+                  "$ref": "#/components/schemas/ProcedureMandateInput"
+                },
+                {
+                  "$ref": "#/components/schemas/TriggerInput"
+                },
+                {
+                  "$ref": "#/components/schemas/RunbookInput"
+                },
+                {
+                  "$ref": "#/components/schemas/SourceInput"
+                }
+              ],
+              "discriminator": {
+                "propertyName": "kind",
+                "mapping": {
+                  "capability": "#/components/schemas/CapabilityInput",
+                  "capture_contract": "#/components/schemas/CaptureContractInput",
+                  "claim_type": "#/components/schemas/ClaimTypeInput",
+                  "claim_type_succession": "#/components/schemas/ClaimTypeSuccessionInput",
+                  "contract": "#/components/schemas/ContractInput",
+                  "line": "#/components/schemas/LineInput",
+                  "procedure": "#/components/schemas/ProcedureInput",
+                  "procedure_mandate": "#/components/schemas/ProcedureMandateInput",
+                  "query_definition": "#/components/schemas/QueryDefinitionInput",
+                  "runbook": "#/components/schemas/RunbookInput",
+                  "source": "#/components/schemas/SourceInput",
+                  "subject_kind": "#/components/schemas/SubjectKindInput",
+                  "trigger": "#/components/schemas/TriggerInput"
+                }
+              }
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Definitions",
+            "description": "Schema and automation definitions (SubjectKind, ClaimType, Procedure, Line, ProcedureMandate, Trigger, etc.) authored atomically before value changes in the same proposal.",
+            "default": []
           },
           "changes": {
             "items": {
@@ -69254,6 +73308,9 @@
                   "$ref": "#/components/schemas/RebindChange"
                 },
                 {
+                  "$ref": "#/components/schemas/RepinChange"
+                },
+                {
                   "$ref": "#/components/schemas/AboutChange"
                 }
               ],
@@ -69264,6 +73321,7 @@
                   "add": "#/components/schemas/AddChange",
                   "create": "#/components/schemas/CreateChange",
                   "rebind": "#/components/schemas/RebindChange",
+                  "repin": "#/components/schemas/RepinChange",
                   "retire": "#/components/schemas/RetireChange",
                   "set": "#/components/schemas/SetChange"
                 }
@@ -69304,6 +73362,16 @@
             "title": "Docs",
             "default": []
           },
+          "sources": {
+            "items": {
+              "$ref": "#/components/schemas/WriteSourceRegistration"
+            },
+            "type": "array",
+            "maxItems": 500,
+            "title": "Sources",
+            "description": "Governed Sources to register or reuse atomically with this write.",
+            "default": []
+          },
           "doc_confirmations": {
             "items": {
               "type": "string",
@@ -69314,6 +73382,19 @@
             "title": "Doc Confirmations",
             "description": "Writer-side acknowledgement of edits whose local file CAS succeeded.",
             "default": []
+          },
+          "workspace_observation": {
+            "anyOf": [
+              {
+                "additionalProperties": true,
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Workspace Observation",
+            "description": "Client-side workspace citation observation (playbill-next-workspace-observation-v1) used to verify affected workspace citations for repin changes in this write."
           }
         },
         "additionalProperties": false,
@@ -69322,6 +73403,90 @@
           "because"
         ],
         "title": "WriteRequest"
+      },
+      "WriteSourceRegistration": {
+        "properties": {
+          "source_id": {
+            "type": "string",
+            "title": "Source Id"
+          },
+          "spec": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkspaceSourceSpec"
+              },
+              {
+                "$ref": "#/components/schemas/RemoteSourceSpec"
+              },
+              {
+                "$ref": "#/components/schemas/SnapshotSourceSpec"
+              }
+            ],
+            "title": "Spec",
+            "discriminator": {
+              "propertyName": "source_class",
+              "mapping": {
+                "remote": "#/components/schemas/RemoteSourceSpec",
+                "snapshot": "#/components/schemas/SnapshotSourceSpec",
+                "workspace": "#/components/schemas/WorkspaceSourceSpec"
+              }
+            }
+          },
+          "media_type": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Media Type"
+          },
+          "document_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Document Id"
+          },
+          "replace": {
+            "type": "boolean",
+            "title": "Replace",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source_id",
+          "spec"
+        ],
+        "title": "WriteSourceRegistration",
+        "description": "Register or reuse one governed Source atomically alongside a write's Claims."
+      },
+      "_ClaimValue": {
+        "anyOf": [
+          {
+            "type": "boolean"
+          },
+          {
+            "type": "integer"
+          },
+          {
+            "type": "string"
+          },
+          {
+            "items": {
+              "$ref": "#/components/schemas/_ClaimValue"
+            },
+            "type": "array"
+          }
+        ]
       }
     }
   }

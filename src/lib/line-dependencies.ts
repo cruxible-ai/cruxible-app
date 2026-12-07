@@ -141,7 +141,8 @@ export function lineDependencies({ specs, lines, queries, keys = new Map() }: De
     (specs.get(line.procedure)?.steps ?? []).forEach((step, index) => {
       if (!("claims" in step)) return;
       const at = { line: line.line, step: stepId(step, index) };
-      for (const type of new Set(step.claims.map((claim) => claim.type))) push(writers, type, at);
+      const allClaims = [...(step.claims ?? []), ...(step.groups ?? []).flatMap((g) => g.claims)];
+      for (const type of new Set(allClaims.map((claim) => claim.type))) push(writers, type, at);
       for (const kind of createdKinds(step)) push(creators, kind, at);
     });
   }

@@ -65,6 +65,7 @@ export type CardByKind = AssertEveryKind<{
   contract: Schemas["GetContractCard"];
   capability: Schemas["GetCapabilityCard"];
   runbook: Schemas["GetRunbookCard"];
+  source: Schemas["GetSourceCard"];
   note: Schemas["GetNoteCard"];
   /** A workspace file read (`file:<name>`) carries history or body, never a card. */
   file: null;

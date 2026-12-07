@@ -28,7 +28,11 @@ export function mandateContext(spec: ProcedureSpec | null | undefined): MandateC
   };
   for (const step of spec?.steps ?? []) {
     if (!("claims" in step)) continue;
-    const query = queryOf(step.expect) ?? queryOf(step.subject.within);
+    const query =
+      queryOf(step.expect) ??
+      queryOf(step.subject?.within) ??
+      (step.groups ?? []).map((g) => queryOf(g.expect) ?? queryOf(g.subject.within)).find(Boolean) ??
+      null;
     if (query) return { expectedQuery: query };
   }
   return { expectedQuery: null };

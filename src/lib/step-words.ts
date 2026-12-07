@@ -238,9 +238,12 @@ export function stepBrief(spec: ProcedureSpec, index: number, ctx: StepWordsCont
     ]);
   }
   if ("claims" in step) {
-    const types = [...new Set(step.claims.map((c) => c.type))];
+    const allClaims = [...(step.claims ?? []), ...(step.groups ?? []).flatMap((g) => g.claims)];
+    const types = [...new Set(allClaims.map((c) => c.type))];
     const what: Part[] = types.length === 1 ? [claimTypePart(types[0]!)] : [{ text: `${types.length} ClaimTypes`, title: types.join("\n") }];
-    return [...what, { text: " → " }, kindPart(step.subject.kind)];
+    const kinds = [...new Set([...(step.subject ? [step.subject.kind] : []), ...(step.groups ?? []).map((g) => g.subject.kind)])];
+    const target: Part[] = kinds.length === 1 ? [kindPart(kinds[0]!)] : list(kinds.map(kindPart));
+    return target.length ? [...what, { text: " → " }, ...target] : what;
   }
   if ("transform" in step) {
     const fields = step.kind === "shape" ? Object.keys(record(record(step.spec)?.fields) ?? {}) : [];
@@ -384,12 +387,15 @@ export function stepSections(spec: ProcedureSpec, index: number, ctx: StepWordsC
     add("Header", list(header.map((h) => code(h))));
     add("Duplicates", step.duplicates ? [{ text: step.duplicates.replaceAll("_", " ") }] : null);
   } else if ("claims" in step) {
+    const subjects = [...(step.subject ? [step.subject] : []), ...(step.groups ?? []).map((g) => g.subject)];
+    const allClaims = [...(step.claims ?? []), ...(step.groups ?? []).flatMap((g) => g.claims)];
+    const hasExpect = Boolean(step.expect || (step.groups ?? []).some((g) => g.expect));
     section("Writes on");
-    add("Subject", [kindPart(step.subject.kind)]);
+    add("Subject", list([...new Set(subjects.map((s) => s.kind))].map(kindPart)));
     add("At most", ctx.maxAuthority ? [{ text: ctx.maxAuthority }] : null);
     add("Creates", list(createdKinds(step).map(kindPart)));
     add("For each", refText(step.for_each));
-    add("Within", refText(step.subject.within));
+    add("Within", refText(step.subject?.within));
     add("Expect", refText(step.expect));
     // Each ClaimType with what fills it: the record field it takes (its path is in the CaptureContract's layout).
     const fromItem = (value: unknown): Part[] | null => {
@@ -419,16 +425,16 @@ export function stepSections(spec: ProcedureSpec, index: number, ctx: StepWordsC
       { header: "From" },
       {
         header: "If missing",
-        info: step.expect
+        info: hasExpect
           ? "When a complete read of the source no longer has a watched Subject's value."
           : "This step names no expected Subjects, so a value missing from the source changes nothing.",
       },
     ];
     current!.cells = [];
-    for (const claim of step.claims) {
+    for (const claim of allClaims) {
       const from = fromItem(claim.value) ?? fixed(claim.value);
       const since = fromItem((claim as { effective_from?: unknown }).effective_from);
-      const missing = step.expect ? WHEN_ABSENT[claim.when_absent ?? "surface"] ?? claim.when_absent ?? "flag for review" : "not checked";
+      const missing = hasExpect ? WHEN_ABSENT[claim.when_absent ?? "surface"] ?? claim.when_absent ?? "flag for review" : "not checked";
       current!.rows.push({ label: lastSegment(claim.type), name: true, ref: `ClaimType:${claim.type}`, title: claim.type, value: from });
       current!.cells.push([
         since ? [...from, { text: " · since " }, ...since] : from,

@@ -1,5 +1,5 @@
 {
-  "core_commit": "648f4440f5b8c77238115fd7bc5ea47f1c12a667",
-  "core_version": "0.6.2",
-  "sdk_contract_snapshot_digest": "sha256:52f69a111d8ff3ee06cbdc2714546aa9512369b56f9722ab9cf39088ddacf02f"
+  "core_commit": "4d9f3dce10962b20f580141d8ddd0ffe3ed08234",
+  "core_version": "0.7.0",
+  "sdk_contract_snapshot_digest": "sha256:ae18669eca2da23636c4388878166413aae8c015c07115fc932683e480c8c027"
 }
