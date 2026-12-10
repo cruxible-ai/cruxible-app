@@ -4145,6 +4145,16 @@
             }
           },
           {
+            "name": "include_unregistered_cited",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Unregistered Cited"
+            }
+          },
+          {
             "name": "source_id",
             "in": "query",
             "required": false,
@@ -9476,6 +9486,16 @@
               "type": "string",
               "title": "Instance Id"
             }
+          },
+          {
+            "name": "extended",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Extended"
+            }
           }
         ],
         "requestBody": {
@@ -9701,6 +9721,16 @@
             "schema": {
               "type": "string",
               "title": "Instance Id"
+            }
+          },
+          {
+            "name": "extended",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Extended"
             }
           }
         ],
@@ -14485,6 +14515,62 @@
         ],
         "title": "AddChange",
         "description": "Add a value to a many-valued field."
+      },
+      "AdditionalRebind": {
+        "properties": {
+          "source": {
+            "oneOf": [
+              {
+                "$ref": "#/components/schemas/WorkingSelectionObservation"
+              },
+              {
+                "$ref": "#/components/schemas/SnapshotSelectionObservation"
+              },
+              {
+                "$ref": "#/components/schemas/ExistingCaptureCitationSource"
+              },
+              {
+                "$ref": "#/components/schemas/SelfSourceBody"
+              }
+            ],
+            "title": "Source",
+            "discriminator": {
+              "propertyName": "tag",
+              "mapping": {
+                "cruxible-snapshot-selection-observation-v1": "#/components/schemas/SnapshotSelectionObservation",
+                "playbill-existing-capture-citation-source-v1": "#/components/schemas/ExistingCaptureCitationSource",
+                "playbill-self-source-body-v1": "#/components/schemas/SelfSourceBody",
+                "playbill-working-selection-observation-v1": "#/components/schemas/WorkingSelectionObservation"
+              }
+            }
+          },
+          "located_at": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/WorkingSelectionObservation"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "replaces_citations": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "minItems": 1,
+            "title": "Replaces Citations"
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "source",
+          "replaces_citations"
+        ],
+        "title": "AdditionalRebind",
+        "description": "A second replacement in one revision, bound to its own predecessor citations."
       },
       "AggregateSpec": {
         "properties": {
@@ -22322,6 +22408,14 @@
             "title": "Replaces Citations",
             "default": []
           },
+          "additional_rebinds": {
+            "items": {
+              "$ref": "#/components/schemas/AdditionalRebind"
+            },
+            "type": "array",
+            "title": "Additional Rebinds",
+            "default": []
+          },
           "procedure_evidence": {
             "anyOf": [
               {
@@ -22572,7 +22666,10 @@
           "capture_contract_families": {
             "items": {
               "type": "string",
-              "const": "workspace_file"
+              "enum": [
+                "workspace_file",
+                "procedure_output"
+              ]
             },
             "type": "array",
             "title": "Capture Contract Families",
@@ -23158,6 +23255,7 @@
             "type": "array",
             "title": "Revisable By Procedures",
             "default": [
+              "normative",
               "environment_binding",
               "observation",
               "derivation"
@@ -24246,6 +24344,7 @@
                 "derivation"
               ],
               "revisable_by_procedures": [
+                "normative",
                 "environment_binding",
                 "observation",
                 "derivation"
@@ -24746,6 +24845,7 @@
                 "derivation"
               ],
               "revisable_by_procedures": [
+                "normative",
                 "environment_binding",
                 "observation",
                 "derivation"
@@ -25662,6 +25762,7 @@
           "kind": {
             "type": "string",
             "enum": [
+              "item_held",
               "extract_refused",
               "duplicate_key",
               "incomplete_source",
@@ -25857,6 +25958,17 @@
             "minimum": 0.0,
             "title": "Record Count",
             "default": 0
+          },
+          "incoming_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incoming Role"
           },
           "held_value": {
             "$ref": "#/components/schemas/JsonValue"
@@ -26132,6 +26244,7 @@
             },
             "propertyNames": {
               "enum": [
+                "item_held",
                 "extract_refused",
                 "duplicate_key",
                 "incomplete_source",
@@ -31427,6 +31540,18 @@
             "title": "Capture",
             "description": "Capture handle, CAP- plus the digest's first 12 hex; get and read_capture accept it."
           },
+          "citation_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Id",
+            "description": "Per-Claim citation identity (sha256:...) accepted by rebind --citation (full digest or unique hex prefix)."
+          },
           "contract": {
             "type": "string",
             "title": "Contract",
@@ -32329,7 +32454,10 @@
           "families": {
             "items": {
               "type": "string",
-              "const": "workspace_file"
+              "enum": [
+                "workspace_file",
+                "procedure_output"
+              ]
             },
             "type": "array",
             "title": "Families",
@@ -34293,8 +34421,49 @@
             ],
             "title": "Receipt Digest"
           },
+          "counts": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/RunCounts"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
           "result": {
             "title": "Result"
+          },
+          "result_truncated": {
+            "type": "boolean",
+            "title": "Result Truncated",
+            "default": false
+          },
+          "outcomes_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcomes Count"
+          },
+          "outcomes_by_kind": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "integer"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcomes By Kind"
           },
           "outcomes": {
             "items": {
@@ -34344,6 +34513,14 @@
               }
             ],
             "title": "Terminal"
+          },
+          "terminal_egress_summary": {
+            "items": {
+              "$ref": "#/components/schemas/GetRunTerminalSummary"
+            },
+            "type": "array",
+            "title": "Terminal Egress Summary",
+            "default": []
           },
           "terminal_egress": {
             "items": {
@@ -35866,6 +36043,119 @@
         ],
         "title": "GetRunOutcome",
         "description": "One durable outcome a finished run recorded."
+      },
+      "GetRunTerminalSummary": {
+        "properties": {
+          "node_id": {
+            "type": "string",
+            "title": "Node Id"
+          },
+          "kind": {
+            "type": "string",
+            "enum": [
+              "claims",
+              "emit_capture",
+              "post_inbox"
+            ],
+            "title": "Kind"
+          },
+          "verdict": {
+            "type": "string",
+            "title": "Verdict"
+          },
+          "required_authority": {
+            "type": "string",
+            "title": "Required Authority"
+          },
+          "settle_outcome": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "settled",
+                  "proposed"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Settle Outcome"
+          },
+          "accepted_git_oid": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Accepted Git Oid"
+          },
+          "proposal_id": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Proposal Id"
+          },
+          "refusal_code": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Refusal Code"
+          },
+          "children_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Children Count",
+            "default": 0
+          },
+          "target_paths_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Target Paths Count",
+            "default": 0
+          },
+          "claims_same_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Claims Same Count",
+            "default": 0
+          },
+          "claims_diagnostics_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Claims Diagnostics Count",
+            "default": 0
+          },
+          "claims_diagnostics_truncated": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Claims Diagnostics Truncated",
+            "default": 0
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "node_id",
+          "kind",
+          "verdict",
+          "required_authority"
+        ],
+        "title": "GetRunTerminalSummary",
+        "description": "Compact summary of one terminal node's egress; ``detail=\"proof\"`` holds full children."
       },
       "GetRunTrigger": {
         "properties": {
@@ -42175,6 +42465,7 @@
             "items": {
               "type": "string",
               "enum": [
+                "item_held",
                 "extract_refused",
                 "duplicate_key",
                 "incomplete_source",
@@ -44556,6 +44847,25 @@
             },
             "type": "array",
             "title": "Unobserved Roots"
+          },
+          "observed_source_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed Source Ids"
+          },
+          "unobserved_sources_omitted": {
+            "type": "boolean",
+            "title": "Unobserved Sources Omitted",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -48766,7 +49076,7 @@
           "decided_at"
         ],
         "title": "PriorRefusalReceipt",
-        "description": "An earlier refusal of the same statement on the same evidence, as recorded.\n\n``claim_retired``: ``claim_id`` was retired by ``decided_by`` at ``decided_at``\nwith ``reason_code`` (its retirement reason, when attributed) and the\nretiring change's ``rationale``; ``proposal_id`` is that change's proposal\nwhen known. ``proposal_rejected``: a reviewer, ``decided_by``, rejected\n``proposal_id`` (which proposed ``claim_id``) at ``decided_at``, giving\n``rationale``; a rejection records no reason code. ``producer`` is the\nProcedure the prior Claim named, when it named one. Nothing here is a\nverdict on the new Claim."
+        "description": "An earlier refusal of the same statement on the same evidence, as recorded.\n\n``claim_retired``: ``claim_id`` was retired by ``decided_by`` at ``decided_at``\nwith ``reason_code`` (its retirement reason, when attributed) and the\nretiring change's ``rationale``; ``proposal_id`` is that change's proposal\nwhen known. ``proposal_rejected``: a reviewer, ``decided_by``, rejected\n``proposal_id`` (which proposed ``claim_id``) at ``decided_at``, giving\n``rationale`` and an optional ``reason_code``. ``producer`` is the\nProcedure the prior Claim named, when it named one. Nothing here is a\nverdict on the new Claim."
       },
       "ProcedureAdmissionMaterialManifest": {
         "properties": {
@@ -49971,14 +50281,28 @@
             "title": "Name"
           },
           "line_name": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Line Name"
           },
           "grants": {
-            "type": "string",
-            "enum": [
-              "propose",
-              "settle"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "propose",
+                  "settle"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Grants"
           },
@@ -50104,9 +50428,7 @@
         "additionalProperties": false,
         "type": "object",
         "required": [
-          "name",
-          "line_name",
-          "grants"
+          "name"
         ],
         "title": "ProcedureMandateAuthoringPayload",
         "description": "Decision-only grant input; lowering owns every exact digest it pins.\n\nThe validity window is exactly one of ``expires_at`` or ``expires`` (a\nspan such as ``90d``); ``valid_from`` omitted is the intent's timestamp.\nLowering stores both as concrete UTC instants."
@@ -50129,14 +50451,28 @@
             "title": "Name"
           },
           "line_name": {
-            "type": "string",
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
             "title": "Line Name"
           },
           "grants": {
-            "type": "string",
-            "enum": [
-              "propose",
-              "settle"
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "propose",
+                  "settle"
+                ]
+              },
+              {
+                "type": "null"
+              }
             ],
             "title": "Grants"
           },
@@ -50266,9 +50602,7 @@
         "type": "object",
         "required": [
           "kind",
-          "name",
-          "line_name",
-          "grants"
+          "name"
         ],
         "title": "ProcedureMandateInput",
         "description": "A propose grant, or a settle grant with its Claim scope and condition query.\n\n``line_name`` names the Line the grant authorizes (accepted, or defined in\nthe same set); lowering pins its exact digest, so changing the Line's\nProcedure version, parameters or bindings renews the grant. ``grants`` is\nthe verb the mandate delegates. A settle grant names the ClaimTypes (by\npredicate), per change kind the evidence bases that settle, an optional\n``value: {from, to}`` for enum and bool ClaimTypes, and an optional accepted\ncondition query (which may bind ``$target.value`` and ``$target.before``);\nlowering pins every exact digest. ``subjects: expected`` limits the grant\nto Subjects the Line's claims templates fence with ``within``.\n\n``scope: observations`` is one settle grant over the observations the Line\nwrites: lowering pins every ClaimType of the Procedure's claims templates\n(each must permit only the observation role), with creates and revises on\n``extracted`` and ``measured`` (plus ``derived`` with ``include_derived``)\nand the absence changes its ``when_absent`` templates make; the namespace\ndefaults to ``claims``."
@@ -55656,6 +55990,18 @@
             "minLength": 1,
             "title": "Reason"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
           "dry_run": {
             "anyOf": [
               {
@@ -55717,6 +56063,18 @@
           "reason": {
             "type": "string",
             "title": "Reason"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
           },
           "rejected_at": {
             "type": "string",
@@ -55911,6 +56269,13 @@
                 "type": "null"
               }
             ]
+          },
+          "rejection_reason_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rejection Reason Counts"
           },
           "prior_refusal_coverage": {
             "anyOf": [
@@ -56144,6 +56509,18 @@
             "title": "Prior Refusal Member Count",
             "default": 0
           },
+          "rejection_reason_counts": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Rejection Reason Counts"
+          },
+          "rejection_reason_counts_truncated": {
+            "type": "boolean",
+            "title": "Rejection Reason Counts Truncated",
+            "default": false
+          },
           "prior_refusal_coverage": {
             "anyOf": [
               {
@@ -56293,6 +56670,18 @@
             "minLength": 1,
             "title": "Reason"
           },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
+          },
           "dry_run": {
             "anyOf": [
               {
@@ -56354,6 +56743,18 @@
           "reason": {
             "type": "string",
             "title": "Reason"
+          },
+          "reason_code": {
+            "anyOf": [
+              {
+                "type": "string",
+                "pattern": "^[a-z][a-z0-9-]{0,63}$"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Reason Code"
           },
           "withdrawn_at": {
             "type": "string",
@@ -65684,6 +66085,13 @@
             "title": "Retired",
             "default": 0
           },
+          "held": {
+            "type": "integer",
+            "maximum": 9007199254740991.0,
+            "minimum": 0.0,
+            "title": "Held",
+            "default": 0
+          },
           "refused": {
             "type": "integer",
             "maximum": 9007199254740991.0,
@@ -65759,7 +66167,7 @@
           "needs_attention"
         ],
         "title": "RunCounts",
-        "description": "What one Line run did, in counts: the line a reader checks before \"succeeded\".\n\n``status`` says the run finished; this says what it achieved. ``written``\ncounts new, revising and inverse Claims across the run's claims terminals;\n``settled`` and ``proposed`` split them by how each terminal delivered\n(``proposed`` includes a change still waiting on the Line's open proposal).\n``unchanged`` counts re-observed and no-op restatements (a re-observation\nwhose record was refused included), ``retired`` the\nretirements. ``refused`` counts the items not written (every finding but\nan incomplete source), with ``top_refusals`` naming the most frequent codes\namong the findings the run kept. ``inbox`` counts the items this run posted\nto its Line's inbox; when the inbox could not be read it is the count the\nrun's journaled ``post_inbox`` summaries prove, or ``None`` when they prove\nnone (findings routed to the inbox are not journaled). It splits into\n``inbox_new``, the postings that made a new item, and ``inbox_seen_again``,\nthe re-sightings of an item already there (which keep its status and\ndecision); both are ``None`` when the split is unknown (the inbox could\nnot be read, or the counts were recorded before the split existed).\n``inbox_unposted`` counts the items an inbox cap left out of this run's\nposts. ``complete`` is false when the run recorded incompleteness, with\n``incomplete_reasons`` naming each node and kind. ``needs_attention`` is\ntrue when the run was incomplete, refused an item, posted a new inbox item,\nleft items out under an inbox cap (they may be new: nothing posted them),\nor posted to the inbox without a known split: an unreadable count never\nreads as nothing new. A run whose posts were all re-sightings does not\nneed attention for them."
+        "description": "What one Line run did, in counts: the line a reader checks before \"succeeded\".\n\n``status`` says the run finished; this says what it achieved. ``written``\ncounts new, revising and inverse Claims across the run's claims terminals;\n``settled`` and ``proposed`` split them by how each terminal delivered\n(``proposed`` includes a change still waiting on the Line's open proposal).\n``unchanged`` counts re-observed and no-op restatements (a re-observation\nwhose record was refused included), ``retired`` the\nretirements. ``held`` counts items the reducer set aside for review.\n``refused`` counts other skipped items except incomplete sources. ``top_refusals`` names\nthe most frequent codes the run kept. ``inbox`` counts the items this run posted\nto its Line's inbox; when the inbox could not be read it is the count the\nrun's journaled ``post_inbox`` summaries prove, or ``None`` when they prove\nnone (findings routed to the inbox are not journaled). It splits into\n``inbox_new``, the postings that made a new item, and ``inbox_seen_again``,\nthe re-sightings of an item already there (which keep its status and\ndecision); both are ``None`` when the split is unknown (the inbox could\nnot be read, or the counts were recorded before the split existed).\n``inbox_unposted`` counts the items an inbox cap left out of this run's\nposts. ``complete`` is false when the run recorded incompleteness, with\n``incomplete_reasons`` naming each node and kind. ``needs_attention`` is\ntrue when the run was incomplete, held or refused an item, posted a new inbox item,\nleft items out under an inbox cap (they may be new: nothing posted them),\nor posted to the inbox without a known split: an unreadable count never\nreads as nothing new. A run whose posts were all re-sightings does not\nneed attention for them."
       },
       "RunRefusalCount": {
         "properties": {
@@ -65772,6 +66180,39 @@
             "maximum": 9007199254740991.0,
             "minimum": 0.0,
             "title": "Count"
+          },
+          "target": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Target"
+          },
+          "held_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Held Role"
+          },
+          "incoming_role": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Incoming Role"
           }
         },
         "additionalProperties": false,
@@ -70080,6 +70521,20 @@
               }
             ],
             "title": "Next Cursor"
+          },
+          "unregistered_cited_ids": {
+            "anyOf": [
+              {
+                "items": {
+                  "type": "string"
+                },
+                "type": "array"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Unregistered Cited Ids"
           }
         },
         "additionalProperties": false,
@@ -72054,7 +72509,7 @@
           },
           "length": {
             "type": "integer",
-            "exclusiveMinimum": 500.0,
+            "exclusiveMinimum": 0.0,
             "title": "Length"
           },
           "read_whole": {

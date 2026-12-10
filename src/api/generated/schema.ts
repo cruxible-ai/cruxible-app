@@ -2348,6 +2348,17 @@ export interface components {
             /** Based On */
             based_on?: string[] | null;
         };
+        /**
+         * AdditionalRebind
+         * @description A second replacement in one revision, bound to its own predecessor citations.
+         */
+        AdditionalRebind: {
+            /** Source */
+            source: components["schemas"]["WorkingSelectionObservation"] | components["schemas"]["SnapshotSelectionObservation"] | components["schemas"]["ExistingCaptureCitationSource"] | components["schemas"]["SelfSourceBody"];
+            located_at?: components["schemas"]["WorkingSelectionObservation"] | null;
+            /** Replaces Citations */
+            replaces_citations: string[];
+        };
         /** AggregateSpec */
         AggregateSpec: {
             input: components["schemas"]["Template-Input"];
@@ -5576,6 +5587,11 @@ export interface components {
              * @default []
              */
             replaces_citations?: string[];
+            /**
+             * Additional Rebinds
+             * @default []
+             */
+            additional_rebinds?: components["schemas"]["AdditionalRebind"][];
             procedure_evidence?: components["schemas"]["ClaimEvidenceReceipt"] | null;
             /** Based On */
             based_on?: string[] | null;
@@ -5679,7 +5695,7 @@ export interface components {
              * Capture Contract Families
              * @default []
              */
-            capture_contract_families?: "workspace_file"[];
+            capture_contract_families?: ("workspace_file" | "procedure_output")[];
         };
         /** ClaimEvidenceFreshness */
         ClaimEvidenceFreshness: {
@@ -5909,6 +5925,7 @@ export interface components {
             /**
              * Revisable By Procedures
              * @default [
+             *       "normative",
              *       "environment_binding",
              *       "observation",
              *       "derivation"
@@ -6312,6 +6329,7 @@ export interface components {
              *         "derivation"
              *       ],
              *       "revisable_by_procedures": [
+             *         "normative",
              *         "environment_binding",
              *         "observation",
              *         "derivation"
@@ -6532,6 +6550,7 @@ export interface components {
              *         "derivation"
              *       ],
              *       "revisable_by_procedures": [
+             *         "normative",
              *         "environment_binding",
              *         "observation",
              *         "derivation"
@@ -6889,7 +6908,7 @@ export interface components {
              * Kind
              * @enum {string}
              */
-            kind: "extract_refused" | "duplicate_key" | "incomplete_source" | "held_disagrees" | "slot_contested" | "claim_not_in_source";
+            kind: "item_held" | "extract_refused" | "duplicate_key" | "incomplete_source" | "held_disagrees" | "slot_contested" | "claim_not_in_source";
             /** Target */
             target: string;
             /** Field */
@@ -6941,6 +6960,8 @@ export interface components {
              * @default 0
              */
             record_count?: number;
+            /** Incoming Role */
+            incoming_role?: string | null;
             held_value?: components["schemas"]["JsonValue"];
             incoming_value?: components["schemas"]["JsonValue"];
         };
@@ -9252,6 +9273,11 @@ export interface components {
              */
             capture: string;
             /**
+             * Citation Id
+             * @description Per-Claim citation identity (sha256:...) accepted by rebind --citation (full digest or unique hex prefix).
+             */
+            citation_id?: string | null;
+            /**
              * Contract
              * @description CaptureContract identity; never a digest.
              */
@@ -9627,7 +9653,7 @@ export interface components {
              * Families
              * @default []
              */
-            families?: "workspace_file"[];
+            families?: ("workspace_file" | "procedure_output")[];
             /**
              * Admission
              * @enum {string}
@@ -10500,8 +10526,20 @@ export interface components {
             actor?: string | null;
             /** Receipt Digest */
             receipt_digest?: string | null;
+            counts?: components["schemas"]["RunCounts"] | null;
             /** Result */
             result?: unknown;
+            /**
+             * Result Truncated
+             * @default false
+             */
+            result_truncated?: boolean;
+            /** Outcomes Count */
+            outcomes_count?: number | null;
+            /** Outcomes By Kind */
+            outcomes_by_kind?: {
+                [key: string]: number;
+            } | null;
             /**
              * Outcomes
              * @default []
@@ -10509,6 +10547,11 @@ export interface components {
             outcomes?: components["schemas"]["GetRunOutcome"][];
             /** Terminal */
             terminal?: (components["schemas"]["ProcedureAdmissionRefusal"] | components["schemas"]["ProcedureNodeRefusal"] | components["schemas"]["ProcedureOperationalFailure"] | components["schemas"]["ProcedureInternalFailure"] | components["schemas"]["ProcedureBudgetExhausted"] | components["schemas"]["ProcedureHaltTerminal"]) | null;
+            /**
+             * Terminal Egress Summary
+             * @default []
+             */
+            terminal_egress_summary?: components["schemas"]["GetRunTerminalSummary"][];
             /**
              * Terminal Egress
              * @default []
@@ -11000,6 +11043,56 @@ export interface components {
             /** Payload Digest */
             payload_digest: string;
             capture_event?: components["schemas"]["TriggerEventReference"] | null;
+        };
+        /**
+         * GetRunTerminalSummary
+         * @description Compact summary of one terminal node's egress; ``detail="proof"`` holds full children.
+         */
+        GetRunTerminalSummary: {
+            /** Node Id */
+            node_id: string;
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "claims" | "emit_capture" | "post_inbox";
+            /** Verdict */
+            verdict: string;
+            /** Required Authority */
+            required_authority: string;
+            /** Settle Outcome */
+            settle_outcome?: ("settled" | "proposed") | null;
+            /** Accepted Git Oid */
+            accepted_git_oid?: string | null;
+            /** Proposal Id */
+            proposal_id?: string | null;
+            /** Refusal Code */
+            refusal_code?: string | null;
+            /**
+             * Children Count
+             * @default 0
+             */
+            children_count?: number;
+            /**
+             * Target Paths Count
+             * @default 0
+             */
+            target_paths_count?: number;
+            /**
+             * Claims Same Count
+             * @default 0
+             */
+            claims_same_count?: number;
+            /**
+             * Claims Diagnostics Count
+             * @default 0
+             */
+            claims_diagnostics_count?: number;
+            /**
+             * Claims Diagnostics Truncated
+             * @default 0
+             */
+            claims_diagnostics_truncated?: number;
         };
         /**
          * GetRunTrigger
@@ -13749,7 +13842,7 @@ export interface components {
              * Inbox
              * @default []
              */
-            inbox?: ("extract_refused" | "duplicate_key" | "incomplete_source" | "held_disagrees" | "slot_contested" | "claim_not_in_source")[];
+            inbox?: ("item_held" | "extract_refused" | "duplicate_key" | "incomplete_source" | "held_disagrees" | "slot_contested" | "claim_not_in_source")[];
         };
         /**
          * LineInput
@@ -14680,6 +14773,13 @@ export interface components {
             prior_refusal_coverage?: components["schemas"]["PriorRefusalCoverage"] | null;
             /** Unobserved Roots */
             unobserved_roots?: string[];
+            /** Observed Source Ids */
+            observed_source_ids?: string[] | null;
+            /**
+             * Unobserved Sources Omitted
+             * @default false
+             */
+            unobserved_sources_omitted?: boolean;
         };
         /**
          * NoneClaimObject
@@ -16607,7 +16707,7 @@ export interface components {
          *     retiring change's ``rationale``; ``proposal_id`` is that change's proposal
          *     when known. ``proposal_rejected``: a reviewer, ``decided_by``, rejected
          *     ``proposal_id`` (which proposed ``claim_id``) at ``decided_at``, giving
-         *     ``rationale``; a rejection records no reason code. ``producer`` is the
+         *     ``rationale`` and an optional ``reason_code``. ``producer`` is the
          *     Procedure the prior Claim named, when it named one. Nothing here is a
          *     verdict on the new Claim.
          */
@@ -17169,12 +17269,9 @@ export interface components {
             /** Name */
             name: string;
             /** Line Name */
-            line_name: string;
-            /**
-             * Grants
-             * @enum {string}
-             */
-            grants: "propose" | "settle";
+            line_name?: string | null;
+            /** Grants */
+            grants?: ("propose" | "settle") | null;
             /**
              * Namespace
              * @default []
@@ -17253,12 +17350,9 @@ export interface components {
             /** Name */
             name: string;
             /** Line Name */
-            line_name: string;
-            /**
-             * Grants
-             * @enum {string}
-             */
-            grants: "propose" | "settle";
+            line_name?: string | null;
+            /** Grants */
+            grants?: ("propose" | "settle") | null;
             /**
              * Namespace
              * @default []
@@ -19432,6 +19526,8 @@ export interface components {
             tag?: "playbill-proposal-reject-request-v1";
             /** Reason */
             reason: string;
+            /** Reason Code */
+            reason_code?: string | null;
             /**
              * Dry Run
              * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
@@ -19463,6 +19559,8 @@ export interface components {
             actor_id: string;
             /** Reason */
             reason: string;
+            /** Reason Code */
+            reason_code?: string | null;
             /** Rejected At */
             rejected_at: string;
             /**
@@ -19539,6 +19637,10 @@ export interface components {
             redactions: string[];
             projection_advisory?: components["schemas"]["ProjectionAdvisory"] | null;
             projection_evidence?: components["schemas"]["ProjectionEvidence"] | null;
+            /** Rejection Reason Counts */
+            rejection_reason_counts?: {
+                [key: string]: number;
+            };
             prior_refusal_coverage?: components["schemas"]["PriorRefusalCoverage"] | null;
             compiler_upgrade?: components["schemas"]["CompilerUpgradeNotice"] | null;
             withheld?: components["schemas"]["BodyRestricted"] | null;
@@ -19638,6 +19740,15 @@ export interface components {
              * @default 0
              */
             prior_refusal_member_count?: number;
+            /** Rejection Reason Counts */
+            rejection_reason_counts?: {
+                [key: string]: number;
+            };
+            /**
+             * Rejection Reason Counts Truncated
+             * @default false
+             */
+            rejection_reason_counts_truncated?: boolean;
             prior_refusal_coverage?: components["schemas"]["PriorRefusalCoverage"] | null;
             /**
              * Projection Advisory
@@ -19688,6 +19799,8 @@ export interface components {
             tag?: "playbill-proposal-withdraw-request-v1";
             /** Reason */
             reason: string;
+            /** Reason Code */
+            reason_code?: string | null;
             /**
              * Dry Run
              * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
@@ -19719,6 +19832,8 @@ export interface components {
             actor_id: string;
             /** Reason */
             reason: string;
+            /** Reason Code */
+            reason_code?: string | null;
             /** Withdrawn At */
             withdrawn_at: string;
             /**
@@ -23669,9 +23784,9 @@ export interface components {
          *     (``proposed`` includes a change still waiting on the Line's open proposal).
          *     ``unchanged`` counts re-observed and no-op restatements (a re-observation
          *     whose record was refused included), ``retired`` the
-         *     retirements. ``refused`` counts the items not written (every finding but
-         *     an incomplete source), with ``top_refusals`` naming the most frequent codes
-         *     among the findings the run kept. ``inbox`` counts the items this run posted
+         *     retirements. ``held`` counts items the reducer set aside for review.
+         *     ``refused`` counts other skipped items except incomplete sources. ``top_refusals`` names
+         *     the most frequent codes the run kept. ``inbox`` counts the items this run posted
          *     to its Line's inbox; when the inbox could not be read it is the count the
          *     run's journaled ``post_inbox`` summaries prove, or ``None`` when they prove
          *     none (findings routed to the inbox are not journaled). It splits into
@@ -23682,7 +23797,7 @@ export interface components {
          *     ``inbox_unposted`` counts the items an inbox cap left out of this run's
          *     posts. ``complete`` is false when the run recorded incompleteness, with
          *     ``incomplete_reasons`` naming each node and kind. ``needs_attention`` is
-         *     true when the run was incomplete, refused an item, posted a new inbox item,
+         *     true when the run was incomplete, held or refused an item, posted a new inbox item,
          *     left items out under an inbox cap (they may be new: nothing posted them),
          *     or posted to the inbox without a known split: an unreadable count never
          *     reads as nothing new. A run whose posts were all re-sightings does not
@@ -23728,6 +23843,11 @@ export interface components {
              */
             retired?: number;
             /**
+             * Held
+             * @default 0
+             */
+            held?: number;
+            /**
              * Refused
              * @default 0
              */
@@ -23766,6 +23886,12 @@ export interface components {
             code: string;
             /** Count */
             count: number;
+            /** Target */
+            target?: string | null;
+            /** Held Role */
+            held_role?: string | null;
+            /** Incoming Role */
+            incoming_role?: string | null;
         };
         /**
          * RunRow
@@ -25377,6 +25503,8 @@ export interface components {
             items?: components["schemas"]["SourceListItem"][];
             /** Next Cursor */
             next_cursor?: string | null;
+            /** Unregistered Cited Ids */
+            unregistered_cited_ids?: string[] | null;
         };
         /**
          * SourceReadReceipt
@@ -30018,6 +30146,7 @@ export interface operations {
                 source_class?: ("workspace" | "remote" | "snapshot") | null;
                 include_retired?: boolean;
                 cited_only?: boolean;
+                include_unregistered_cited?: boolean;
                 source_id?: string | null;
                 source_ids?: string[] | null;
                 root?: string | null;
@@ -33770,7 +33899,9 @@ export interface operations {
     };
     get_by_ref_api_v1__instance_id__get_post: {
         parameters: {
-            query?: never;
+            query?: {
+                extended?: boolean;
+            };
             header?: never;
             path: {
                 instance_id: string;
@@ -33948,7 +34079,9 @@ export interface operations {
     };
     get_batch_api_v1__instance_id__get_batch_post: {
         parameters: {
-            query?: never;
+            query?: {
+                extended?: boolean;
+            };
             header?: never;
             path: {
                 instance_id: string;
