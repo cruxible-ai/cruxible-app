@@ -180,7 +180,7 @@ const bare = (value: string) => value.replace(/^[A-Za-z]+:/, "");
 
 /** Live settle grants: the Mandates that may settle at all. */
 export function settleMandates(mandates: readonly Mandate[]): Mandate[] {
-  return mandates.filter((m) => m.grants === "settle" && (m.state === "active" || m.state === "expiring"));
+  return mandates.filter((m) => m.grants === "settle" && m.state === "active");
 }
 
 /**

@@ -1,6 +1,7 @@
 import { afterEach, beforeAll, describe, expect, it } from "vitest";
 import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { vi } from "vitest";
+import pin from "../../api/pin.json";
 import { RECORDED } from "@/fixtures/handlers";
 import { renderApp } from "@/test/render";
 
@@ -275,7 +276,7 @@ describe("recorded reference world", () => {
     const m = await main();
     // versions: the daemon answers the build the console is pinned to
     const versions = within(await m.findByRole("table", { name: "Versions" }, SLOW));
-    expect(versions.getAllByText("0.7.2")).toHaveLength(2);
+    expect(versions.getAllByText(pin.core_version)).toHaveLength(2);
     expect(versions.getAllByText("Same")).toHaveLength(2);
     expect(versions.queryByText("Differs")).toBeNull();
     // the host

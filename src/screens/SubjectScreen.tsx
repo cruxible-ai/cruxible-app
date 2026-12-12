@@ -515,7 +515,8 @@ function ClaimDetail({
 }) {
   const evidence = useClaimEvidence(claimId);
   const revisions = useClaimRevisions(claimId);
-  const ev = evidence.data?.evidence ?? null;
+  const detail = evidence.data?.evidence;
+  const ev = detail && "attestations" in detail ? detail : null;
   const history = revisions.data?.history;
   const revisionRows: GetRevision[] = history?.kind === "revisions" ? history.revisions : [];
   const rationale = ev?.rationale ?? null;

@@ -332,7 +332,7 @@ async function recordSubject(ref: string) {
     const evidence = await call<GetResult>("post", `${P}/get`, { body: getBody({ ref: id, coordinate: C, detail: "evidence" }) });
     await call("post", `${P}/get`, { body: getBody({ ref: id, coordinate: C, detail: "history", limit: HISTORY_PAGE }) });
     // Attestations listed: the Claim's why read (cited Captures), then on expand their cards, proofs and own words.
-    if ((evidence?.evidence?.attestations ?? []).length > 0) {
+    if (evidence?.evidence && "attestations" in evidence.evidence && evidence.evidence.attestations.length > 0) {
       if (!attestationClaims.has(id)) await recordAttestationEvidence(id);
     }
   }

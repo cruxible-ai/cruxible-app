@@ -8408,6 +8408,8 @@ export interface components {
             tag: "playbill-existing-capture-citation-source-v1";
             /** Capture Digest */
             capture_digest: string;
+            /** Citation Role */
+            citation_role?: ("evidence" | "copy") | null;
         };
         /** ExistingCaptureInput */
         ExistingCaptureInput: {
@@ -9226,6 +9228,8 @@ export interface components {
             };
             /** Admitted By */
             admitted_by: string[];
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -9495,6 +9499,8 @@ export interface components {
             guidance?: components["schemas"]["GetGuidance"][];
             /** Guidance Total */
             guidance_total?: number | null;
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -10025,6 +10031,8 @@ export interface components {
              * @default 0
              */
             runs_total?: number;
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -10170,7 +10178,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "active" | "expiring" | "expired" | "not_yet_valid" | "suspended" | "retired";
+            state: "active" | "expired" | "not_yet_valid" | "suspended" | "retired";
             /**
              * Valid From
              * Format: date-time
@@ -10191,6 +10199,23 @@ export interface components {
              * @default []
              */
             scope?: components["schemas"]["MandateScope"][];
+            /**
+             * Scope Count
+             * @default 0
+             */
+            scope_count?: number;
+            /** Scope Defaults */
+            scope_defaults?: string | null;
+            /**
+             * Scope Overrides
+             * @default []
+             */
+            scope_overrides?: components["schemas"]["MandateScope"][];
+            /**
+             * Scope Truncated
+             * @default false
+             */
+            scope_truncated?: boolean;
             /** Subject Scope */
             subject_scope?: string[] | null;
             /** Subjects */
@@ -10206,6 +10231,8 @@ export interface components {
              * @default false
              */
             suspended?: boolean;
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -10464,6 +10491,17 @@ export interface components {
             guidance?: components["schemas"]["GetGuidance"][];
             /** Guidance Total */
             guidance_total?: number | null;
+            /** Node Count */
+            node_count?: number | null;
+            /** Outputs Count */
+            outputs_count?: number | null;
+            /**
+             * Output Kinds
+             * @default []
+             */
+            output_kinds?: string[];
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -10756,6 +10794,8 @@ export interface components {
              * @default []
              */
             params?: components["schemas"]["GetQueryParameter"][];
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -10871,7 +10911,8 @@ export interface components {
             detail: "summary" | "evidence" | "why" | "history" | "incoming" | "dependents" | "pairs" | "runs" | "backlinks" | "notes" | "proof" | "body";
             /** Card */
             card?: components["schemas"]["GetClaimCard"] | components["schemas"]["GetSubjectCard"] | components["schemas"]["GetClaimTypeCard"] | components["schemas"]["GetDocumentCard"] | components["schemas"]["GetProcedureCard"] | components["schemas"]["GetQueryCard"] | components["schemas"]["GetCaptureContractCard"] | components["schemas"]["GetTriggerCard"] | components["schemas"]["GetSubjectKindCard"] | components["schemas"]["GetProposalCard"] | components["schemas"]["GetLineCard"] | components["schemas"]["GetCaptureCard"] | components["schemas"]["GetResolutionContractCard"] | components["schemas"]["GetMandateCard"] | components["schemas"]["GetProcedureRunCard"] | components["schemas"]["GetPrincipalCard"] | components["schemas"]["GetApprovalPolicyCard"] | components["schemas"]["GetProcedureRuntimePolicyCard"] | components["schemas"]["GetProviderCard"] | components["schemas"]["GetContractCard"] | components["schemas"]["GetCapabilityCard"] | components["schemas"]["GetRunbookCard"] | components["schemas"]["GetSourceCard"] | components["schemas"]["GetNoteCard"] | null;
-            evidence?: components["schemas"]["GetEvidence"] | null;
+            /** Evidence */
+            evidence?: (components["schemas"]["GetEvidence"] | components["schemas"]["GetRunEvidence"] | components["schemas"]["GetSubjectEvidence"]) | null;
             /** History */
             history?: (components["schemas"]["GetHistory"] | components["schemas"]["GetSubjectHistory"]) | null;
             incoming?: components["schemas"]["GetIncoming"] | null;
@@ -10964,6 +11005,25 @@ export interface components {
             started_at: string;
         };
         /**
+         * GetRunEvidence
+         * @description Consumed source Captures for one ProcedureRun (``detail="evidence"``).
+         */
+        GetRunEvidence: {
+            /**
+             * Kind
+             * @default procedure_run
+             * @constant
+             */
+            kind?: "procedure_run";
+            /** Run */
+            run: string;
+            /** Procedure */
+            procedure: string;
+            /** Captures */
+            captures: components["schemas"]["GetRunSourceCapture"][];
+            withheld?: components["schemas"]["BodyRestricted"] | null;
+        };
+        /**
          * GetRunListMember
          * @description One member of a call's ``list<capture>`` output, as the run journaled it (D-R37 a).
          *
@@ -11043,6 +11103,64 @@ export interface components {
             /** Payload Digest */
             payload_digest: string;
             capture_event?: components["schemas"]["TriggerEventReference"] | null;
+        };
+        /**
+         * GetRunSourceCapture
+         * @description One Capture consumed by a ProcedureRun, without expanding the full proof envelope.
+         */
+        GetRunSourceCapture: {
+            /**
+             * Capture
+             * @description Capture handle (CAP-<12 hex>) or full sha256 digest when full_ids=True.
+             */
+            capture: string;
+            /**
+             * Digest
+             * @description Full sha256:<64 hex> Capture digest.
+             */
+            digest: string;
+            /**
+             * Contract
+             * @description CaptureContract identity; omitted when withheld or unavailable.
+             */
+            contract?: string | null;
+            /**
+             * Grade
+             * @description Epistemic grade of the CaptureContract; omitted when withheld or unavailable.
+             */
+            grade?: ("observed" | "derived") | null;
+            /**
+             * Source
+             * @description Logical source identity; omitted when withheld or unavailable.
+             */
+            source?: string | null;
+            /**
+             * Observed At
+             * @description When the Capture was observed; omitted when withheld or unavailable.
+             */
+            observed_at?: string | null;
+            /**
+             * Byte Length
+             * @description Committed byte length; omitted when withheld or unavailable.
+             */
+            byte_length?: number | null;
+            /**
+             * Path
+             * @description Relative workspace or source path when recorded; omitted when withheld.
+             */
+            path?: string | null;
+            /**
+             * Fields
+             * @description Node/field associations recorded by source_capture_association_groups.
+             * @default []
+             */
+            fields?: string[];
+            /**
+             * Withheld
+             * @description True when C14 BodyRestricted withheld this Capture's metadata and body.
+             * @default false
+             */
+            withheld?: boolean;
         };
         /**
          * GetRunTerminalSummary
@@ -11229,6 +11347,70 @@ export interface components {
              */
             next?: string[];
         };
+        /**
+         * GetSubjectCaptureEvidence
+         * @description One Capture cited by live Claims on a Subject, grouped with the fields it backs.
+         */
+        GetSubjectCaptureEvidence: {
+            /**
+             * Capture
+             * @description Capture handle (CAP-<12 hex>) or full sha256 digest when full_ids=True.
+             */
+            capture: string;
+            /**
+             * Digest
+             * @description Full sha256:<64 hex> Capture digest.
+             */
+            digest: string;
+            /**
+             * Origin
+             * @description Citation origin across live Claims on this Subject; omitted when withheld.
+             */
+            origin?: ("independent" | "self_source" | "legacy") | null;
+            /**
+             * Contract
+             * @description CaptureContract identity; omitted when withheld or unavailable.
+             */
+            contract?: string | null;
+            /**
+             * Source
+             * @description Logical source identity; omitted when withheld or unavailable.
+             */
+            source?: string | null;
+            /**
+             * Observed At
+             * @description When the Capture was observed; omitted when withheld or unavailable.
+             */
+            observed_at?: string | null;
+            /**
+             * Byte Length
+             * @description Committed byte length; omitted when withheld or unavailable.
+             */
+            byte_length?: number | null;
+            /**
+             * Path
+             * @description Relative workspace or source path when recorded; omitted when withheld.
+             */
+            path?: string | null;
+            /**
+             * Fields
+             * @description Short field names on this Subject whose live Claims cite this Capture.
+             * @default []
+             */
+            fields?: string[];
+            /**
+             * Claims
+             * @description Live Claim handles on this Subject citing this Capture.
+             * @default []
+             */
+            claims?: string[];
+            /**
+             * Withheld
+             * @description True when C14 BodyRestricted withheld this Capture's metadata and body.
+             * @default false
+             */
+            withheld?: boolean;
+        };
         /** GetSubjectCard */
         GetSubjectCard: {
             /** Subject */
@@ -11270,6 +11452,8 @@ export interface components {
             cited?: components["schemas"]["GetCitedSection"][];
             /** Cited Total */
             cited_total?: number | null;
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -11295,6 +11479,41 @@ export interface components {
              * @default []
              */
             nones?: components["schemas"]["GetNone"][];
+        };
+        /**
+         * GetSubjectEvidence
+         * @description Capture-grouped bounded evidence across a Subject's live Claims (``detail="evidence"``).
+         */
+        GetSubjectEvidence: {
+            /**
+             * Kind
+             * @default subject
+             * @constant
+             */
+            kind?: "subject";
+            /** Subject */
+            subject: string;
+            /**
+             * Captures
+             * @default []
+             */
+            captures?: components["schemas"]["GetSubjectCaptureEvidence"][];
+            /**
+             * Captures Total
+             * @default 0
+             */
+            captures_total?: number;
+            /**
+             * Claims Total
+             * @default 0
+             */
+            claims_total?: number;
+            /**
+             * Truncated
+             * @default false
+             */
+            truncated?: boolean;
+            withheld?: components["schemas"]["BodyRestricted"] | null;
         };
         /**
          * GetSubjectHistory
@@ -11358,6 +11577,8 @@ export interface components {
             live_subjects: number;
             /** Kit */
             kit?: string | null;
+            /** Floor Path */
+            floor_path?: string | null;
             /**
              * Next
              * @default []
@@ -12114,6 +12335,16 @@ export interface components {
              * @default []
              */
             source_capture_digests?: string[];
+            /**
+             * Source Capture Count
+             * @default 0
+             */
+            source_capture_count?: number;
+            /**
+             * Source Captures Truncated
+             * @default false
+             */
+            source_captures_truncated?: boolean;
         };
         /**
          * InboxStep
@@ -13970,6 +14201,12 @@ export interface components {
              * @default false
              */
             repeat?: boolean;
+            /**
+             * Compact
+             * @description Return a bounded summary over HTTP (collapsing raw outcomes, egress children, and oversized results) instead of streaming the full run receipt.
+             * @default false
+             */
+            compact?: boolean;
             /** Line */
             line: string;
             /** Occurrence Id */
@@ -14290,6 +14527,9 @@ export interface components {
          *     ``changes`` lists, per change kind, the evidence bases that settle
          *     (``{create: {basis: [extracted]}, retire: {basis: [absence]}}``); ``value``
          *     limits an enum or bool ClaimType's moves (``{from: [...], to: [...]}``).
+         *     Accepts ``binds`` as an alias for ``binding_subject_role`` and strips an
+         *     optional ``ClaimType:`` prefix on ``claim_type`` so read-card ``MandateScope``
+         *     entries round-trip cleanly into authoring payloads.
          */
         MandateScopeAuthoring: {
             /**
@@ -15822,7 +16062,7 @@ export interface components {
              * State
              * @enum {string}
              */
-            state: "active" | "expiring" | "expired" | "not_yet_valid" | "suspended" | "retired";
+            state: "active" | "expired" | "not_yet_valid" | "suspended" | "retired";
             /**
              * Expires At
              * Format: date-time
@@ -15833,6 +16073,18 @@ export interface components {
              * @default []
              */
             scope?: components["schemas"]["MandateScope"][];
+            /**
+             * Scope Count
+             * @default 0
+             */
+            scope_count?: number;
+            /** Scope Defaults */
+            scope_defaults?: string | null;
+            /**
+             * Scope Truncated
+             * @default false
+             */
+            scope_truncated?: boolean;
             /** Condition Query */
             condition_query?: string | null;
             /**
@@ -18538,6 +18790,19 @@ export interface components {
             counts?: components["schemas"]["RunCounts"] | null;
             withheld?: components["schemas"]["BodyRestricted"] | null;
             gate_outcome?: components["schemas"]["GateOutcome"] | null;
+            /** Outcomes Count */
+            outcomes_count?: number | null;
+            /** Outcomes By Kind */
+            outcomes_by_kind?: {
+                [key: string]: number;
+            };
+            /** Terminal Egress Summary */
+            terminal_egress_summary?: components["schemas"]["GetRunTerminalSummary"][];
+            /**
+             * Result Truncated
+             * @default false
+             */
+            result_truncated?: boolean;
         };
         /** ProcedureRuntimePolicy */
         ProcedureRuntimePolicy: {
@@ -18639,6 +18904,9 @@ export interface components {
             source_read_receipt?: components["schemas"]["SourceReadReceipt"] | null;
             /** Source Read Receipt Digest */
             source_read_receipt_digest?: string | null;
+            source_read_manifest?: components["schemas"]["SourceReadManifest"] | null;
+            /** Source Read Manifest Digest */
+            source_read_manifest_digest?: string | null;
             /** Invocation Receipt Digest */
             invocation_receipt_digest?: string | null;
             /** Capture Digest */
@@ -21015,6 +21283,11 @@ export interface components {
             /** Subject Kinds */
             subject_kinds: string[];
             subject_id?: components["schemas"]["QueryParameterRef"] | null;
+            /**
+             * Live Subjects Only
+             * @default false
+             */
+            live_subjects_only?: boolean;
         };
         /**
          * QueryEvaluationPolicy
@@ -22817,7 +23090,7 @@ export interface components {
             scan_budget?: components["schemas"]["CoverageScanBudget"] | null;
             /**
              * Only Observed Sources
-             * @default false
+             * @default true
              */
             only_observed_sources?: boolean;
         };
@@ -24862,6 +25135,12 @@ export interface components {
             expect?: (boolean | number | string | unknown[]) | null;
             /** Based On */
             based_on?: string[] | null;
+            /**
+             * Keep Citations
+             * @description Carry forward the revised live Claim's current non-self Captures (evidence/copy, excluding coordinator_self_source) alongside any new evidence.
+             * @default false
+             */
+            keep_citations?: boolean;
         };
         /** SetRequest */
         SetRequest: {
@@ -24938,6 +25217,12 @@ export interface components {
             expect?: (boolean | number | string | unknown[]) | null;
             /** Based On */
             based_on?: string[] | null;
+            /**
+             * Keep Citations
+             * @description Carry forward the revised live Claim's current non-self Captures (evidence/copy, excluding coordinator_self_source) alongside any new evidence.
+             * @default false
+             */
+            keep_citations?: boolean;
             /**
              * Sources
              * @description Governed Sources to register or reuse atomically with this write.
@@ -25505,6 +25790,49 @@ export interface components {
             next_cursor?: string | null;
             /** Unregistered Cited Ids */
             unregistered_cited_ids?: string[] | null;
+        };
+        /**
+         * SourceReadManifest
+         * @description Daemon receipt independently attesting one batched authorized glob read.
+         */
+        SourceReadManifest: {
+            /**
+             * Tag
+             * @default playbill-source-read-manifest-v1
+             * @constant
+             */
+            tag?: "playbill-source-read-manifest-v1";
+            /** Run Id */
+            run_id: string;
+            /** Admission Binding Digest */
+            admission_binding_digest: string;
+            /** Occurrence Path */
+            occurrence_path: string;
+            /** Logical Source */
+            logical_source: string;
+            /** Workspace Binding Digest */
+            workspace_binding_digest: string;
+            /** Glob */
+            glob: string;
+            /** Entries Digest */
+            entries_digest: string;
+            /** Entry Count */
+            entry_count: number;
+            /** Total Bytes */
+            total_bytes: number;
+            policy_coordinate: components["schemas"]["AcceptedCoordinate"];
+            /** Resolved Max Bytes */
+            resolved_max_bytes: number;
+            /** Derived Request Digest */
+            derived_request_digest: string;
+            /** Provider Input Digest */
+            provider_input_digest: string;
+            /**
+             * Read At
+             * Format: date-time
+             * @description Reads EVALUATION INSTANT.
+             */
+            read_at: string;
         };
         /**
          * SourceReadReceipt

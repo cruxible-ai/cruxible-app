@@ -29493,6 +29493,21 @@
           "capture_digest": {
             "type": "string",
             "title": "Capture Digest"
+          },
+          "citation_role": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "evidence",
+                  "copy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Role"
           }
         },
         "additionalProperties": false,
@@ -31453,6 +31468,17 @@
             "type": "array",
             "title": "Admitted By"
           },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
+          },
           "next": {
             "items": {
               "type": "string"
@@ -32075,6 +32101,17 @@
               }
             ],
             "title": "Guidance Total"
+          },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
           },
           "next": {
             "items": {
@@ -33349,6 +33386,17 @@
             "title": "Runs Total",
             "default": 0
           },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
+          },
           "next": {
             "items": {
               "type": "string"
@@ -33616,7 +33664,6 @@
             "type": "string",
             "enum": [
               "active",
-              "expiring",
               "expired",
               "not_yet_valid",
               "suspended",
@@ -33649,6 +33696,36 @@
             "type": "array",
             "title": "Scope",
             "default": []
+          },
+          "scope_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Scope Count",
+            "default": 0
+          },
+          "scope_defaults": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Defaults"
+          },
+          "scope_overrides": {
+            "items": {
+              "$ref": "#/components/schemas/MandateScope"
+            },
+            "type": "array",
+            "title": "Scope Overrides",
+            "default": []
+          },
+          "scope_truncated": {
+            "type": "boolean",
+            "title": "Scope Truncated",
+            "default": false
           },
           "subject_scope": {
             "anyOf": [
@@ -33698,6 +33775,17 @@
             "type": "boolean",
             "title": "Suspended",
             "default": false
+          },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
           },
           "next": {
             "items": {
@@ -34240,6 +34328,49 @@
               }
             ],
             "title": "Guidance Total"
+          },
+          "node_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Node Count"
+          },
+          "outputs_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outputs Count"
+          },
+          "output_kinds": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Output Kinds",
+            "default": []
+          },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
           },
           "next": {
             "items": {
@@ -35028,6 +35159,17 @@
             "title": "Params",
             "default": []
           },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
+          },
           "next": {
             "items": {
               "type": "string"
@@ -35418,12 +35560,23 @@
           "evidence": {
             "anyOf": [
               {
-                "$ref": "#/components/schemas/GetEvidence"
+                "oneOf": [
+                  {
+                    "$ref": "#/components/schemas/GetEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GetRunEvidence"
+                  },
+                  {
+                    "$ref": "#/components/schemas/GetSubjectEvidence"
+                  }
+                ]
               },
               {
                 "type": "null"
               }
-            ]
+            ],
+            "title": "Evidence"
           },
           "history": {
             "anyOf": [
@@ -35802,6 +35955,50 @@
         ],
         "title": "GetRunCurrentNode"
       },
+      "GetRunEvidence": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "procedure_run",
+            "title": "Kind",
+            "default": "procedure_run"
+          },
+          "run": {
+            "type": "string",
+            "title": "Run"
+          },
+          "procedure": {
+            "type": "string",
+            "title": "Procedure"
+          },
+          "captures": {
+            "items": {
+              "$ref": "#/components/schemas/GetRunSourceCapture"
+            },
+            "type": "array",
+            "title": "Captures"
+          },
+          "withheld": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BodyRestricted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run",
+          "procedure",
+          "captures"
+        ],
+        "title": "GetRunEvidence",
+        "description": "Consumed source Captures for one ProcedureRun (``detail=\"evidence\"``)."
+      },
       "GetRunListMember": {
         "properties": {
           "field": {
@@ -36043,6 +36240,120 @@
         ],
         "title": "GetRunOutcome",
         "description": "One durable outcome a finished run recorded."
+      },
+      "GetRunSourceCapture": {
+        "properties": {
+          "capture": {
+            "type": "string",
+            "title": "Capture",
+            "description": "Capture handle (CAP-<12 hex>) or full sha256 digest when full_ids=True."
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest",
+            "description": "Full sha256:<64 hex> Capture digest."
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract",
+            "description": "CaptureContract identity; omitted when withheld or unavailable."
+          },
+          "grade": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "observed",
+                  "derived"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Grade",
+            "description": "Epistemic grade of the CaptureContract; omitted when withheld or unavailable."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "Logical source identity; omitted when withheld or unavailable."
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At",
+            "description": "When the Capture was observed; omitted when withheld or unavailable."
+          },
+          "byte_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Length",
+            "description": "Committed byte length; omitted when withheld or unavailable."
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Relative workspace or source path when recorded; omitted when withheld."
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "Node/field associations recorded by source_capture_association_groups.",
+            "default": []
+          },
+          "withheld": {
+            "type": "boolean",
+            "title": "Withheld",
+            "description": "True when C14 BodyRestricted withheld this Capture's metadata and body.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "capture",
+          "digest"
+        ],
+        "title": "GetRunSourceCapture",
+        "description": "One Capture consumed by a ProcedureRun, without expanding the full proof envelope."
       },
       "GetRunTerminalSummary": {
         "properties": {
@@ -36514,6 +36825,130 @@
         "title": "GetSourceCard",
         "description": "One governed SourceRegistration (`sources/<source_id>.json`)."
       },
+      "GetSubjectCaptureEvidence": {
+        "properties": {
+          "capture": {
+            "type": "string",
+            "title": "Capture",
+            "description": "Capture handle (CAP-<12 hex>) or full sha256 digest when full_ids=True."
+          },
+          "digest": {
+            "type": "string",
+            "title": "Digest",
+            "description": "Full sha256:<64 hex> Capture digest."
+          },
+          "origin": {
+            "anyOf": [
+              {
+                "type": "string",
+                "enum": [
+                  "independent",
+                  "self_source",
+                  "legacy"
+                ]
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Origin",
+            "description": "Citation origin across live Claims on this Subject; omitted when withheld."
+          },
+          "contract": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Contract",
+            "description": "CaptureContract identity; omitted when withheld or unavailable."
+          },
+          "source": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source",
+            "description": "Logical source identity; omitted when withheld or unavailable."
+          },
+          "observed_at": {
+            "anyOf": [
+              {
+                "type": "string",
+                "format": "date-time"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Observed At",
+            "description": "When the Capture was observed; omitted when withheld or unavailable."
+          },
+          "byte_length": {
+            "anyOf": [
+              {
+                "type": "integer"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Byte Length",
+            "description": "Committed byte length; omitted when withheld or unavailable."
+          },
+          "path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Path",
+            "description": "Relative workspace or source path when recorded; omitted when withheld."
+          },
+          "fields": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Fields",
+            "description": "Short field names on this Subject whose live Claims cite this Capture.",
+            "default": []
+          },
+          "claims": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Claims",
+            "description": "Live Claim handles on this Subject citing this Capture.",
+            "default": []
+          },
+          "withheld": {
+            "type": "boolean",
+            "title": "Withheld",
+            "description": "True when C14 BodyRestricted withheld this Capture's metadata and body.",
+            "default": false
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "capture",
+          "digest"
+        ],
+        "title": "GetSubjectCaptureEvidence",
+        "description": "One Capture cited by live Claims on a Subject, grouped with the fields it backs."
+      },
       "GetSubjectCard": {
         "properties": {
           "subject": {
@@ -36603,6 +37038,17 @@
             ],
             "title": "Cited Total"
           },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
+          },
           "next": {
             "items": {
               "type": "string"
@@ -36689,6 +37135,62 @@
           "value"
         ],
         "title": "GetSubjectClaim"
+      },
+      "GetSubjectEvidence": {
+        "properties": {
+          "kind": {
+            "type": "string",
+            "const": "subject",
+            "title": "Kind",
+            "default": "subject"
+          },
+          "subject": {
+            "type": "string",
+            "title": "Subject"
+          },
+          "captures": {
+            "items": {
+              "$ref": "#/components/schemas/GetSubjectCaptureEvidence"
+            },
+            "type": "array",
+            "title": "Captures",
+            "default": []
+          },
+          "captures_total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Captures Total",
+            "default": 0
+          },
+          "claims_total": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Claims Total",
+            "default": 0
+          },
+          "truncated": {
+            "type": "boolean",
+            "title": "Truncated",
+            "default": false
+          },
+          "withheld": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/BodyRestricted"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "subject"
+        ],
+        "title": "GetSubjectEvidence",
+        "description": "Capture-grouped bounded evidence across a Subject's live Claims (``detail=\"evidence\"``)."
       },
       "GetSubjectHistory": {
         "properties": {
@@ -36834,6 +37336,17 @@
               }
             ],
             "title": "Kit"
+          },
+          "floor_path": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Floor Path"
           },
           "next": {
             "items": {
@@ -38580,6 +39093,17 @@
             "type": "array",
             "title": "Source Capture Digests",
             "default": []
+          },
+          "source_capture_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Source Capture Count",
+            "default": 0
+          },
+          "source_captures_truncated": {
+            "type": "boolean",
+            "title": "Source Captures Truncated",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -42678,6 +43202,12 @@
             "description": "Run on an event the enabled Line already admitted, deliberately again.",
             "default": false
           },
+          "compact": {
+            "type": "boolean",
+            "title": "Compact",
+            "description": "Return a bounded summary over HTTP (collapsing raw outcomes, egress children, and oversized results) instead of streaming the full run receipt.",
+            "default": false
+          },
           "line": {
             "type": "string",
             "title": "Line"
@@ -43523,7 +44053,7 @@
           "changes"
         ],
         "title": "MandateScopeAuthoring",
-        "description": "One ClaimType a settle grant covers, named by predicate; lowering pins its digest.\n\n``changes`` lists, per change kind, the evidence bases that settle\n(``{create: {basis: [extracted]}, retire: {basis: [absence]}}``); ``value``\nlimits an enum or bool ClaimType's moves (``{from: [...], to: [...]}``)."
+        "description": "One ClaimType a settle grant covers, named by predicate; lowering pins its digest.\n\n``changes`` lists, per change kind, the evidence bases that settle\n(``{create: {basis: [extracted]}, retire: {basis: [absence]}}``); ``value``\nlimits an enum or bool ClaimType's moves (``{from: [...], to: [...]}``).\nAccepts ``binds`` as an alias for ``binding_subject_role`` and strips an\noptional ``ClaimType:`` prefix on ``claim_type`` so read-card ``MandateScope``\nentries round-trip cleanly into authoring payloads."
       },
       "MandateValueCondition": {
         "properties": {
@@ -46778,7 +47308,6 @@
             "type": "string",
             "enum": [
               "active",
-              "expiring",
               "expired",
               "not_yet_valid",
               "suspended",
@@ -46798,6 +47327,28 @@
             "type": "array",
             "title": "Scope",
             "default": []
+          },
+          "scope_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Scope Count",
+            "default": 0
+          },
+          "scope_defaults": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Scope Defaults"
+          },
+          "scope_truncated": {
+            "type": "boolean",
+            "title": "Scope Truncated",
+            "default": false
           },
           "condition_query": {
             "anyOf": [
@@ -53602,6 +54153,37 @@
                 "type": "null"
               }
             ]
+          },
+          "outcomes_count": {
+            "anyOf": [
+              {
+                "type": "integer",
+                "minimum": 0.0
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Outcomes Count"
+          },
+          "outcomes_by_kind": {
+            "additionalProperties": {
+              "type": "integer"
+            },
+            "type": "object",
+            "title": "Outcomes By Kind"
+          },
+          "terminal_egress_summary": {
+            "items": {
+              "$ref": "#/components/schemas/GetRunTerminalSummary"
+            },
+            "type": "array",
+            "title": "Terminal Egress Summary"
+          },
+          "result_truncated": {
+            "type": "boolean",
+            "title": "Result Truncated",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -53853,6 +54435,27 @@
               }
             ],
             "title": "Source Read Receipt Digest"
+          },
+          "source_read_manifest": {
+            "anyOf": [
+              {
+                "$ref": "#/components/schemas/SourceReadManifest"
+              },
+              {
+                "type": "null"
+              }
+            ]
+          },
+          "source_read_manifest_digest": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Source Read Manifest Digest"
           },
           "invocation_receipt_digest": {
             "anyOf": [
@@ -59584,6 +60187,11 @@
                 "type": "null"
               }
             ]
+          },
+          "live_subjects_only": {
+            "type": "boolean",
+            "title": "Live Subjects Only",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -63895,7 +64503,7 @@
           "only_observed_sources": {
             "type": "boolean",
             "title": "Only Observed Sources",
-            "default": false
+            "default": true
           }
         },
         "additionalProperties": false,
@@ -68829,6 +69437,12 @@
               }
             ],
             "title": "Based On"
+          },
+          "keep_citations": {
+            "type": "boolean",
+            "title": "Keep Citations",
+            "description": "Carry forward the revised live Claim's current non-self Captures (evidence/copy, excluding coordinator_self_source) alongside any new evidence.",
+            "default": false
           }
         },
         "additionalProperties": false,
@@ -69061,6 +69675,12 @@
               }
             ],
             "title": "Based On"
+          },
+          "keep_citations": {
+            "type": "boolean",
+            "title": "Keep Citations",
+            "description": "Carry forward the revised live Claim's current non-self Captures (evidence/copy, excluding coordinator_self_source) alongside any new evidence.",
+            "default": false
           },
           "sources": {
             "items": {
@@ -70544,6 +71164,96 @@
         ],
         "title": "SourceListResponse",
         "description": "Keyset-paged governed sources at one accepted coordinate."
+      },
+      "SourceReadManifest": {
+        "properties": {
+          "tag": {
+            "type": "string",
+            "const": "playbill-source-read-manifest-v1",
+            "title": "Tag",
+            "default": "playbill-source-read-manifest-v1"
+          },
+          "run_id": {
+            "type": "string",
+            "title": "Run Id"
+          },
+          "admission_binding_digest": {
+            "type": "string",
+            "title": "Admission Binding Digest"
+          },
+          "occurrence_path": {
+            "type": "string",
+            "title": "Occurrence Path"
+          },
+          "logical_source": {
+            "type": "string",
+            "title": "Logical Source"
+          },
+          "workspace_binding_digest": {
+            "type": "string",
+            "title": "Workspace Binding Digest"
+          },
+          "glob": {
+            "type": "string",
+            "title": "Glob"
+          },
+          "entries_digest": {
+            "type": "string",
+            "title": "Entries Digest"
+          },
+          "entry_count": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Entry Count"
+          },
+          "total_bytes": {
+            "type": "integer",
+            "minimum": 0.0,
+            "title": "Total Bytes"
+          },
+          "policy_coordinate": {
+            "$ref": "#/components/schemas/AcceptedCoordinate"
+          },
+          "resolved_max_bytes": {
+            "type": "integer",
+            "minimum": 1.0,
+            "title": "Resolved Max Bytes"
+          },
+          "derived_request_digest": {
+            "type": "string",
+            "title": "Derived Request Digest"
+          },
+          "provider_input_digest": {
+            "type": "string",
+            "title": "Provider Input Digest"
+          },
+          "read_at": {
+            "type": "string",
+            "format": "date-time",
+            "title": "Read At",
+            "description": "Reads EVALUATION INSTANT."
+          }
+        },
+        "additionalProperties": false,
+        "type": "object",
+        "required": [
+          "run_id",
+          "admission_binding_digest",
+          "occurrence_path",
+          "logical_source",
+          "workspace_binding_digest",
+          "glob",
+          "entries_digest",
+          "entry_count",
+          "total_bytes",
+          "policy_coordinate",
+          "resolved_max_bytes",
+          "derived_request_digest",
+          "provider_input_digest",
+          "read_at"
+        ],
+        "title": "SourceReadManifest",
+        "description": "Daemon receipt independently attesting one batched authorized glob read."
       },
       "SourceReadReceipt": {
         "properties": {
