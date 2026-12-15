@@ -7,7 +7,7 @@ export default defineFixture({
   "path": "/version",
   "response": {
     "version": "0.7.3",
-    "sdk_contract_snapshot_digest": "sha256:eb5dbe64fefa5b30eb5e3501827b7684bab0e728e77cbcab2e30bae376ec7abb",
+    "sdk_contract_snapshot_digest": "sha256:8531a22c63720dc8619960ed7dbbe4616cadce1701d002b93a1914170b19414b",
     "boot_id": "boot-159256ef345b43f2862ee39c3a6ce558"
   }
 });

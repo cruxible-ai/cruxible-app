@@ -15579,6 +15579,11 @@ export interface components {
                 [key: string]: string;
             };
             /**
+             * Absorbable Refusals
+             * @default []
+             */
+            absorbable_refusals?: string[];
+            /**
              * Description
              * @default
              */
@@ -15664,6 +15669,11 @@ export interface components {
             refusals?: {
                 [key: string]: string;
             };
+            /**
+             * Absorbable Refusals
+             * @default []
+             */
+            absorbable_refusals?: string[];
             /**
              * Description
              * @default

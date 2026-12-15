@@ -45702,6 +45702,14 @@
             "type": "object",
             "title": "Refusals"
           },
+          "absorbable_refusals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Absorbable Refusals",
+            "default": []
+          },
           "description": {
             "type": "string",
             "title": "Description",
@@ -45882,6 +45890,14 @@
             },
             "type": "object",
             "title": "Refusals"
+          },
+          "absorbable_refusals": {
+            "items": {
+              "type": "string"
+            },
+            "type": "array",
+            "title": "Absorbable Refusals",
+            "default": []
           },
           "description": {
             "type": "string",
