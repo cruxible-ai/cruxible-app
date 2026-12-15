@@ -138,7 +138,9 @@ describe("Proposal page: a closed proposal", () => {
 
   it("shows Admin required and provider executable code diffs when staged", async () => {
     const review = AUTHORED.find((f) => f.path.endsWith("/review") && (f.response as { tag?: string; proposal_id?: string }).tag === "playbill-proposal-review-v1" && (f.response as { proposal_id?: string }).proposal_id === DEFINITIONS)!;
-    const digest = "sha256:" + "9".repeat(64);
+    const sourceDigest = "sha256:" + "9".repeat(64);
+    const wheelSourceDigest = "sha256:" + "a".repeat(64);
+    const wheelDigest = "sha256:" + "b".repeat(64);
     const withCode = {
       ...review,
       response: {
@@ -149,9 +151,19 @@ describe("Proposal page: a closed proposal", () => {
             provider: "ticket-reducer",
             action: "created",
             artifact_kind: "cas_python",
-            source_digest: digest,
+            source_digest: sourceDigest,
             filename: "reducer.py",
             diff: "--- /dev/null\n+++ b/reducer.py\n@@ -0,0 +1,2 @@\n+def reduce_tickets(feed):\n+    return []",
+            diff_truncated: false,
+          },
+          {
+            provider: "packaged-worker",
+            action: "updated",
+            artifact_kind: "cas_wheel",
+            source_digest: wheelSourceDigest,
+            wheel_digest: wheelDigest,
+            filename: "worker-1.0.0-py3-none-any.whl",
+            diff: null,
             diff_truncated: false,
           },
         ],
@@ -165,5 +177,11 @@ describe("Proposal page: a closed proposal", () => {
     expect(panel.getByText("cas_python")).toBeInTheDocument();
     expect(panel.getByText("reducer.py")).toBeInTheDocument();
     expect(panel.getByText(/\+def reduce_tickets\(feed\):/)).toBeInTheDocument();
+    // Dual-digest cas_wheel displays both source_digest and wheel_digest distinctly
+    expect(panel.getByText("packaged-worker")).toBeInTheDocument();
+    expect(panel.getByText("cas_wheel")).toBeInTheDocument();
+    expect(panel.getByText("worker-1.0.0-py3-none-any.whl")).toBeInTheDocument();
+    expect(panel.getByTitle(wheelSourceDigest)).toBeInTheDocument();
+    expect(panel.getByTitle(wheelDigest)).toBeInTheDocument();
   });
 });

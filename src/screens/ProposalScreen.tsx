@@ -404,24 +404,35 @@ function PathLink({ path, short = false }: { path: string; short?: boolean }) {
 function CodeDiffsPanel({ diffs }: { diffs: readonly Schemas["ReviewedProviderCodeDiff"][] }) {
   return (
     <div className="space-y-4">
-      {diffs.map((item) => {
-        const digest = item.source_digest ?? item.wheel_digest ?? null;
-        return (
-          <div key={`${item.provider}-${item.build ?? ""}-${digest ?? item.action}`} className="space-y-1.5 border border-zinc-800 bg-zinc-950/60 p-3">
-            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px]">
-              <span className="font-mono text-zinc-100">{item.provider}</span>
-              <span className="text-zinc-400">{item.action}</span>
-              <span className="font-mono text-zinc-400">{item.artifact_kind}</span>
-              {item.filename && <span className="font-mono text-zinc-300">{item.filename}</span>}
-              {digest && <ShortId value={digest} className="text-zinc-500" />}
-            </div>
-            {item.diff && (
-              <pre className="max-h-96 overflow-auto whitespace-pre font-mono text-[11px] leading-4 text-zinc-200">{item.diff}</pre>
+      {diffs.map((item) => (
+        <div
+          key={`${item.provider}-${item.build ?? ""}-${item.source_digest ?? ""}-${item.wheel_digest ?? ""}-${item.action}`}
+          className="space-y-1.5 border border-zinc-800 bg-zinc-950/60 p-3"
+        >
+          <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px]">
+            <span className="font-mono text-zinc-100">{item.provider}</span>
+            <span className="text-zinc-400">{item.action}</span>
+            <span className="font-mono text-zinc-400">{item.artifact_kind}</span>
+            {item.filename && <span className="font-mono text-zinc-300">{item.filename}</span>}
+            {item.source_digest && (
+              <span className="inline-flex items-baseline gap-1 text-zinc-500">
+                <span>source</span>
+                <ShortId value={item.source_digest} className="text-zinc-400" />
+              </span>
             )}
-            {item.diff_truncated && <div className="t-meta">Diff truncated</div>}
+            {item.wheel_digest && (
+              <span className="inline-flex items-baseline gap-1 text-zinc-500">
+                <span>wheel</span>
+                <ShortId value={item.wheel_digest} className="text-zinc-400" />
+              </span>
+            )}
           </div>
-        );
-      })}
+          {item.diff && (
+            <pre className="max-h-96 overflow-auto whitespace-pre font-mono text-[11px] leading-4 text-zinc-200">{item.diff}</pre>
+          )}
+          {item.diff_truncated && <div className="t-meta">Diff truncated</div>}
+        </div>
+      ))}
     </div>
   );
 }

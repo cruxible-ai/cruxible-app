@@ -868,14 +868,16 @@ function MandateDetail({ mandate, ctx, restToReview }: { mandate: Schemas["Orien
     <div className="space-y-1">
       {head}
       {truncated && (
-        <div className="flex flex-wrap items-baseline gap-x-3 text-[12px] text-zinc-400">
+        <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px] text-zinc-400">
           <span>
             {mandate.grants === "settle" ? "Settles" : "Proposes"} {scopeCount !== null ? `${scopeCount} ClaimTypes` : "truncated scope"}
             {scopeDefaults ? ` (default: ${scopeDefaults})` : ""}
+            {(card.scope_overrides?.length ?? 0) > 0 ? " · overrides shown below" : " · summary omits individual ClaimTypes"}
           </span>
-          <RefLink value={`Mandate:${name}`}>
-            <span className="text-zinc-300 underline decoration-zinc-600">Full scope</span>
-          </RefLink>
+          <span className="text-zinc-500">
+            Full scope:{" "}
+            <code className="font-mono text-zinc-300">{`cruxible get Mandate:${name} --detail proof`}</code>
+          </span>
         </div>
       )}
       <dl className="flex flex-wrap gap-x-5 text-[12px]">

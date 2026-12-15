@@ -316,8 +316,12 @@ describe("Lines run by a Runbook", () => {
     };
     renderApp("/i/inst_fixture/lines/kev-triage", [...AUTHORED, truncated]);
     const main = within(await screen.findByRole("main"));
-    expect(await main.findByText("Settles 14 ClaimTypes (default: create(extracted))")).toBeInTheDocument();
-    expect(main.getByRole("link", { name: "Full scope" })).toHaveAttribute("href", `/i/inst_fixture/ref/${encodeURIComponent("Mandate:security.kev-settle")}`);
+    expect(
+      await main.findByText("Settles 14 ClaimTypes (default: create(extracted)) · summary omits individual ClaimTypes"),
+    ).toBeInTheDocument();
+    expect(main.getByText("cruxible get Mandate:security.kev-settle --detail proof")).toBeInTheDocument();
+    // Do not promise a "Full scope" link into RefScreen's summary view.
+    expect(main.queryByRole("link", { name: "Full scope" })).toBeNull();
     expect(main.queryByText("settles: all")).toBeNull();
   });
 });

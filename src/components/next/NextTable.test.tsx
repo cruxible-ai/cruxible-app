@@ -98,6 +98,8 @@ describe("Next rows: every kind", () => {
     // what the repair changes, in words, on the ⓘ
     fireEvent.click(stale.getByRole("button", { name: "What the repair changes" }));
     expect(screen.getByRole("tooltip")).toHaveTextContent("Recapture expired evidence");
+    fireEvent.click(stale.getByRole("button", { name: "+1 other" }));
+    expect(stale.getByText(`cruxible retire CLM-${"4".repeat(32)} --because BECAUSE`)).toBeInTheDocument();
   });
 
   it("shows a hand edit as such, and other ways to repair on request", async () => {
