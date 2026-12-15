@@ -491,7 +491,7 @@ export default [
             last_expired_at: "2026-10-19T06:00:00Z",
           },
           repair: {
-            operation: "cruxible.authoring.bind",
+            operation: "cruxible.rebind",
             target: "Claim:CLM-000000000000000000000000000000b2",
             required_change: "rebind_to_a_current_capture",
           },

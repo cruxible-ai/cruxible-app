@@ -142,7 +142,7 @@ describe("data-source boundary", () => {
       body: { line: "kev" },
     });
     await expect(starts).rejects.toBeInstanceOf(WriteRouteRefused);
-    const writes = client.POST("/api/v1/{instance_id}/set", {
+    const writes = client.POST("/api/v1/{instance_id}/write", {
       params: { path: { instance_id: "inst_x" } },
       body: {} as never,
     });
@@ -151,14 +151,17 @@ describe("data-source boundary", () => {
 
   it("allows no run-starting, measuring or evaluating route", () => {
     const forbidden = [
+      "/write",
       "/lines/{line}/runs",
       "/procedures/{name}/runs",
+      "/procedure-runs/{run_id}/replay",
       "/measurements",
       "/resolution-dispositions",
       "/evaluate",
       "/captures/erase",
       "/runbooks/{name}/runs",
       "/providers/install",
+      "/principals/daemon/rotate",
       "/runtime/credentials",
       "/ledger/publish",
     ];

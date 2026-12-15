@@ -73,24 +73,27 @@ describe("Next rows: every kind", () => {
 
   it("leads with the step the console can show; the CLI and MCP forms one line each, with copy", async () => {
     renderApp(`${I}/next`, withItems([item("k-line_inbox_unread"), item("k-claim_uncovered"), item("k-claim_stale_evidence")]));
-    // a read repair opens here, from the repair's own arguments
+    // a read repair opens here, from the repair's own arguments; inbox.list is CLI-only (no retired MCP tool)
     const inbox = await rowOf(REASONS.line_inbox_unread.label);
     expect(inbox.getByRole("link", { name: "Open in Inbox" })).toHaveAttribute("href", `${I}/inbox?line=ingest.daily&status=unread`);
     expect(inbox.queryByText(/^cruxible inbox list/)).toBeNull();
-    fireEvent.click(inbox.getByRole("button", { name: "CLI / MCP" }));
+    fireEvent.click(inbox.getByRole("button", { name: "CLI" }));
     expect(inbox.getByText("cruxible inbox list --line ingest.daily --status unread")).toHaveAttribute("title", "cruxible inbox list --line ingest.daily --status unread");
-    expect(inbox.getByText("cruxible_inbox_list")).toBeInTheDocument();
     expect(inbox.getByRole("button", { name: "Copy cruxible inbox list --line ingest.daily --status unread" })).toBeInTheDocument();
-    expect(inbox.getByRole("button", { name: "Copy cruxible_inbox_list" })).toBeInTheDocument();
+    expect(inbox.queryByText("cruxible_inbox_list")).toBeNull();
     // no stray separators
     expect(inbox.queryByText(/^·/)).toBeNull();
-    // a get repair opens the ref it names
+    // a get repair opens the ref it names and carries both CLI and live MCP tool forms
     const uncovered = await rowOf(REASONS.claim_uncovered.label);
     expect(uncovered.getByRole("link", { name: "Open ClaimType" })).toHaveAttribute("href", `${I}/claim-types/vendor.package.status`);
+    fireEvent.click(uncovered.getByRole("button", { name: "CLI / MCP" }));
+    expect(uncovered.getByText("cruxible get ClaimType:vendor.package.status")).toBeInTheDocument();
+    expect(uncovered.getByText("cruxible_get")).toBeInTheDocument();
+    expect(uncovered.getByRole("button", { name: "Copy cruxible_get" })).toBeInTheDocument();
     // a write repair: the CLI leads, the MCP tool under it, both shown
     const stale = await rowOf(REASONS.claim_stale_evidence.label);
-    expect(stale.getByText(/^cruxible authoring bind CLM-4/)).toBeInTheDocument();
-    expect(stale.getByText("cruxible_authoring_bind")).toBeInTheDocument();
+    expect(stale.getByText(/^cruxible rebind CLM-4/)).toBeInTheDocument();
+    expect(stale.getByText("cruxible_write")).toBeInTheDocument();
     expect(stale.queryByRole("button", { name: "CLI / MCP" })).toBeNull();
     // what the repair changes, in words, on the ⓘ
     fireEvent.click(stale.getByRole("button", { name: "What the repair changes" }));
@@ -109,18 +112,34 @@ describe("Next rows: every kind", () => {
     expect(conflict.getByText(`cruxible retire CLM-${"2".repeat(32)} --because BECAUSE`)).toBeInTheDocument();
   });
 
-  it("says what a withheld repair needs instead of the command, the command path behind CLI / MCP", async () => {
-    renderApp(`${I}/next`, withItems([item("k-line_not_enabled"), item("k-proposal_stale")]));
+  it("says what a withheld repair needs instead of the command, including allowlist exclusions", async () => {
+    const allowlisted: NextItem = {
+      ...item("k-claim_stale_evidence"),
+      item_id: "k-allowlist",
+      repair: null,
+      repair_requires: { operation: "cruxible.rebind", tool: "cruxible_write", tier: "governed_write", because: ["allowlist"] },
+    };
+    renderApp(`${I}/next`, withItems([item("k-line_not_enabled"), item("k-proposal_stale"), allowlisted]));
     const setup = await rowOf(REASONS.line_not_enabled.label);
     expect(setup.getByText("Needs governed write")).toBeInTheDocument();
     expect(setup.queryByText(/^cruxible line enable/)).toBeNull();
     fireEvent.click(setup.getByRole("button", { name: "Why the repair is withheld" }));
     expect(screen.getByRole("tooltip")).toHaveTextContent("Running it needs governed write access.");
-    fireEvent.click(setup.getByRole("button", { name: "CLI / MCP" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("CLI names the command path.");
+    fireEvent.click(setup.getByRole("button", { name: "Why the repair is withheld" }));
+    fireEvent.click(setup.getByRole("button", { name: "CLI" }));
     expect(setup.getByText("cruxible line enable ingest.quarterly")).toBeInTheDocument();
-    expect(setup.getByText("cruxible_line_enable")).toBeInTheDocument();
+    expect(setup.queryByText("cruxible_line_enable")).toBeNull();
     const stale = await rowOf(REASONS.proposal_stale.label);
     expect(stale.getByText("Author only")).toBeInTheDocument();
+    const gated = await rowOf(REASONS.claim_stale_evidence.label);
+    expect(gated.getByText("Needs MCP tool cruxible_write in CRUXIBLE_MCP_TOOLS")).toBeInTheDocument();
+    fireEvent.click(gated.getByRole("button", { name: "Why the repair is withheld" }));
+    expect(screen.getByRole("tooltip")).toHaveTextContent("Running it needs MCP tool cruxible_write in CRUXIBLE_MCP_TOOLS.");
+    expect(screen.getByRole("tooltip")).toHaveTextContent("CLI / MCP name the command path and tool.");
+    fireEvent.click(gated.getByRole("button", { name: "CLI / MCP" }));
+    expect(gated.getByText("cruxible rebind")).toBeInTheDocument();
+    expect(gated.getByText("cruxible_write")).toBeInTheDocument();
   });
 
   it("explains severity levels, repairs and what the console does not observe", async () => {

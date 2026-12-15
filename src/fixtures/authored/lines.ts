@@ -126,7 +126,7 @@ const RUN_7: Schemas["GetProcedureRunCard"] = {
     code: "guard_refused",
     message: "The settle target is outside the mandate's ClaimType scope.",
     node_id: "changed",
-    repair: { operation: "cruxible.authoring.example" },
+    repair: { operation: "cruxible.write" },
   },
   terminal_egress: [
     {

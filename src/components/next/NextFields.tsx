@@ -136,11 +136,11 @@ export function RepairCell({ item }: { item: NextItem }) {
       ) : (
         <>
           <span className="flex min-w-0 flex-wrap items-center gap-x-2 gap-y-1">
-            {step ? <ConsoleStepLink step={step} /> : requirement ? <RequirementText requirement={requirement} /> : handEdit ? <span className="text-zinc-300">Edit by hand</span> : null}
+            {step ? <ConsoleStepLink step={step} /> : requirement ? <RequirementText requirement={requirement} hasMcp={mcp !== null} /> : handEdit ? <span className="text-zinc-300">Edit by hand</span> : null}
             {changes}
             {leads && (cli || mcp) && (
               <button type="button" onClick={() => setForms((v) => !v)} aria-expanded={forms} className="whitespace-nowrap text-[11px] text-zinc-500 hover:text-zinc-200">
-                CLI / MCP
+                {mcp ? "CLI / MCP" : "CLI"}
               </button>
             )}
           </span>
@@ -217,13 +217,13 @@ function ConsoleStepLink({ step }: { step: ConsoleStep }) {
 }
 
 /** What running a withheld repair needs, tersely; the gates in words on the ⓘ. */
-function RequirementText({ requirement }: { requirement: Requirement }) {
+function RequirementText({ requirement, hasMcp }: { requirement: Requirement; hasMcp: boolean }) {
   const short = requirement.because.includes("author") ? "Author only" : `Needs ${requirement.because.map((gate) => GATE_WORDS[gate](requirement)).join(" and ")}`;
   return (
     <span className="inline-flex items-baseline gap-1.5 text-zinc-400">
       {short}
       <InfoButton label="Why the repair is withheld">
-        Running it needs {requirement.because.map((gate) => (gate === "tier" ? `${GATE_WORDS.tier(requirement)} access` : GATE_WORDS[gate](requirement))).join(" and ")}. The console reads without that, so the queue withholds the command; CLI / MCP name the command path and tool.
+        Running it needs {requirement.because.map((gate) => (gate === "tier" ? `${GATE_WORDS.tier(requirement)} access` : GATE_WORDS[gate](requirement))).join(" and ")}. The console reads without that, so the queue withholds the command; {hasMcp ? "CLI / MCP name the command path and tool." : "CLI names the command path."}
         {requirement.authoring_refusal && <> {requirement.authoring_refusal.detail}</>}
       </InfoButton>
     </span>
@@ -232,6 +232,7 @@ function RequirementText({ requirement }: { requirement: Requirement }) {
 
 const GATE_WORDS: Record<Requirement["because"][number], (r: Requirement) => string> = {
   tier: (r) => humanize(r.tier).toLowerCase(),
+  allowlist: (r) => `MCP tool ${r.tool} in CRUXIBLE_MCP_TOOLS`,
   profile: (r) => `the ${r.profile ?? "full"} MCP tool profile`,
   authoring: () => "a principal that can author",
   author: () => "the proposal's author",

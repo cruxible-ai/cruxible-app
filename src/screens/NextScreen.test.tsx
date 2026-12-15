@@ -36,9 +36,9 @@ describe("Next", () => {
     );
     // a Line's unread inbox row opens that Line's unread items on the Inbox page (from the repair's arguments)
     expect(main.getByRole("link", { name: "Open in Inbox" })).toHaveAttribute("href", "/i/inst_fixture/inbox?line=kev-triage&status=unread");
-    // its CLI command is text behind CLI / MCP; the console offers no action
+    // its CLI command is text behind CLI; the console offers no action
     expect(main.queryByText("cruxible inbox list --line kev-triage")).toBeNull();
-    fireEvent.click(main.getByRole("button", { name: "CLI / MCP" }));
+    fireEvent.click(main.getByRole("button", { name: "CLI" }));
     expect(main.getByText("cruxible inbox list --line kev-triage")).toBeInTheDocument();
     // copy buttons name the command they copy; no button acts
     expect(main.queryByRole("button", { name: /^(approve|reject|activate|run)/i })).toBeNull();
@@ -201,7 +201,7 @@ describe("Beliefs", () => {
     expect(main.queryByText("Drift not observed")).toBeNull();
   });
 
-  it("prints repairs as CLI commands with the MCP tool, never SDK code", async () => {
+  it("prints repairs as CLI commands with live MCP tools only, never SDK code", async () => {
     const fixture = AUTHORED.find((f) => f.path.endsWith("/next"))!;
     const response = fixture.response as NextResult;
     renderApp("/i/inst_fixture/next", [...AUTHORED, {
@@ -217,18 +217,25 @@ describe("Beliefs", () => {
             item_id: "withheld", reason: "line_not_enabled", severity: "setup", subject_identity: "Line:security.osv-query", repair: null,
             repair_requires: { operation: "cruxible.line.enable", tool: "cruxible_line_enable", tier: "governed_write", because: ["tier"] },
           },
+          {
+            item_id: "withheld-mcp", reason: "claim_stale_evidence", severity: "repair", subject_identity: "Claim:CLM-11111111111111111111111111111111", repair: null,
+            repair_requires: { operation: "cruxible.rebind", tool: "cruxible_write", tier: "governed_write", because: ["tier", "allowlist"] },
+          },
         ],
-        total_items: 2,
+        total_items: 3,
       },
     }]);
     const main = within(await screen.findByRole("main"));
-    await main.findAllByRole("button", { name: "CLI / MCP" });
-    for (const toggle of main.getAllByRole("button", { name: "CLI / MCP" })) fireEvent.click(toggle);
+    await main.findAllByRole("button", { name: /^CLI/ });
+    for (const toggle of main.getAllByRole("button", { name: /^CLI/ })) fireEvent.click(toggle);
     expect(main.getByText("cruxible inbox list")).toBeInTheDocument();
     expect(main.queryByText(/cx\.inbox/)).toBeNull();
-    expect(main.getByText("cruxible_inbox_list")).toBeInTheDocument();
+    expect(main.queryByText("cruxible_inbox_list")).toBeNull();
     expect(main.getByText("cruxible line enable security.osv-query")).toBeInTheDocument();
-    expect(main.getByText("cruxible_line_enable")).toBeInTheDocument();
+    expect(main.queryByText("cruxible_line_enable")).toBeNull();
     expect(main.getByText("Needs governed write")).toBeInTheDocument();
+    expect(main.getByText("Needs governed write and MCP tool cruxible_write in CRUXIBLE_MCP_TOOLS")).toBeInTheDocument();
+    expect(main.getByText("cruxible rebind")).toBeInTheDocument();
+    expect(main.getByText("cruxible_write")).toBeInTheDocument();
   });
 });

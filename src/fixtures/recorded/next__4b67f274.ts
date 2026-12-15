@@ -234,7 +234,7 @@ export default defineFixture({
         "repair_requires": {
           "tag": "playbill-next-repair-requirement-v1",
           "operation": "cruxible.claim.retire",
-          "tool": "cruxible_retire",
+          "tool": "cruxible_write",
           "tier": "governed_write",
           "profile": null,
           "because": [
@@ -281,8 +281,8 @@ export default defineFixture({
         "repair": null,
         "repair_requires": {
           "tag": "playbill-next-repair-requirement-v1",
-          "operation": "cruxible.authoring.example",
-          "tool": "cruxible_authoring_compile",
+          "operation": "cruxible.write",
+          "tool": "cruxible_write",
           "tier": "governed_write",
           "profile": null,
           "because": [
@@ -329,8 +329,8 @@ export default defineFixture({
         "repair": null,
         "repair_requires": {
           "tag": "playbill-next-repair-requirement-v1",
-          "operation": "cruxible.authoring.example",
-          "tool": "cruxible_authoring_compile",
+          "operation": "cruxible.write",
+          "tool": "cruxible_write",
           "tier": "governed_write",
           "profile": null,
           "because": [

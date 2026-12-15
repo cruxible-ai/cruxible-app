@@ -1,39 +1,38 @@
 import type { NextRepair } from "../api/schemas.ts";
 
 /**
- * The CLI command path and MCP tool that perform each `next` repair operation
- * (core's `_REPAIR_COMMAND_PATHS` and `_REPAIR_TOOLS` in service/discovery/next.py).
+ * The CLI command path and live MCP tool (when the 16-tool MCP surface serves
+ * the operation) that perform each `next` repair operation (core's
+ * `REPAIR_COMMAND_PATHS`, `_MCP_NEXT_REPAIR_OPERATIONS`, and `_REPAIR_TOOLS`).
  * The served `command` is the runnable CLI line; these name the door when a
- * repair is withheld or carries no command. A hand edit has neither.
+ * repair is withheld or carries no command. CLI-only repairs set `mcp: null`
+ * rather than advertising retired MCP tools. A hand edit has neither.
  */
-export const REPAIR_DOORS: Record<NextRepair["operation"], { cli: string; mcp: string } | null> = {
-  "cruxible.authoring.example": { cli: "authoring example", mcp: "cruxible_authoring_compile" },
-  "cruxible.authoring.submit": { cli: "authoring submit", mcp: "cruxible_authoring_submit" },
-  "cruxible.authoring.bind": { cli: "authoring bind", mcp: "cruxible_authoring_bind" },
-  "cruxible.claim.retire": { cli: "retire", mcp: "cruxible_retire" },
+export const REPAIR_DOORS: Record<NextRepair["operation"], { cli: string; mcp: string | null } | null> = {
+  "cruxible.claim.retire": { cli: "retire", mcp: "cruxible_write" },
   "cruxible.rebind": { cli: "rebind", mcp: "cruxible_write" },
   "cruxible.get": { cli: "get", mcp: "cruxible_get" },
-  "cruxible.set": { cli: "set", mcp: "cruxible_set" },
+  "cruxible.set": { cli: "set", mcp: "cruxible_write" },
   "cruxible.write": { cli: "write", mcp: "cruxible_write" },
-  "cruxible.floor.export": { cli: "floor export", mcp: "cruxible_floor_export" },
-  "cruxible.block.depublish": { cli: "block depublish", mcp: "cruxible_block_depublish" },
-  "cruxible.block.detach": { cli: "block detach", mcp: "cruxible_block_detach" },
-  "cruxible.block.repin": { cli: "block repin", mcp: "cruxible_block_repin" },
-  "cruxible.block.sync": { cli: "block sync", mcp: "cruxible_block_sync" },
-  "cruxible.files.propose": { cli: "files propose", mcp: "cruxible_files_propose" },
-  "cruxible.proposal.readmit": { cli: "proposal readmit", mcp: "cruxible_proposal_readmit" },
+  "cruxible.floor.export": { cli: "floor export", mcp: null },
+  "cruxible.block.depublish": { cli: "block depublish", mcp: null },
+  "cruxible.block.detach": { cli: "block detach", mcp: null },
+  "cruxible.block.repin": { cli: "block repin", mcp: null },
+  "cruxible.block.sync": { cli: "block sync", mcp: null },
+  "cruxible.files.propose": { cli: "files propose", mcp: null },
+  "cruxible.proposal.readmit": { cli: "proposal readmit", mcp: null },
   "cruxible.proposal.approve": { cli: "proposal approve", mcp: "cruxible_proposal_approve" },
   "cruxible.proposal.activate": { cli: "proposal activate", mcp: "cruxible_proposal_activate" },
-  "cruxible.compiler.upgrade": { cli: "compiler upgrade", mcp: "cruxible_compiler_upgrade" },
-  "cruxible.line.enable": { cli: "line enable", mcp: "cruxible_line_enable" },
-  "cruxible.line.evaluate": { cli: "line evaluate", mcp: "cruxible_line_evaluate" },
-  "cruxible.line.dispatch": { cli: "line dispatch", mcp: "cruxible_line_dispatch" },
-  "cruxible.runbook.run": { cli: "runbook run", mcp: "cruxible_runbook_run" },
-  "cruxible.action.run": { cli: "action run", mcp: "cruxible_action_run" },
-  "cruxible.inbox.list": { cli: "inbox list", mcp: "cruxible_inbox_list" },
-  "cruxible.prediction.settle": { cli: "prediction settle", mcp: "cruxible_prediction_settle" },
-  "cruxible.kit.add": { cli: "kit add", mcp: "cruxible_kit_add" },
-  "cruxible.vocabulary.export": { cli: "vocabulary export", mcp: "cruxible_vocabulary_export" },
+  "cruxible.compiler.upgrade": { cli: "compiler upgrade", mcp: null },
+  "cruxible.line.enable": { cli: "line enable", mcp: null },
+  "cruxible.line.evaluate": { cli: "line evaluate", mcp: null },
+  "cruxible.line.dispatch": { cli: "line dispatch", mcp: null },
+  "cruxible.runbook.run": { cli: "runbook run", mcp: null },
+  "cruxible.action.run": { cli: "action run", mcp: null },
+  "cruxible.inbox.list": { cli: "inbox list", mcp: null },
+  "cruxible.prediction.settle": { cli: "prediction settle", mcp: null },
+  "cruxible.kit.add": { cli: "kit add", mcp: null },
+  "cruxible.vocabulary.export": { cli: "vocabulary export", mcp: null },
   hand_edit: null,
 };
 
@@ -80,11 +79,12 @@ export function inboxSearch(step: Extract<ConsoleStep, { kind: "inbox" }>): stri
  * A repair's CLI and MCP forms. `cli` is the served command when the queue
  * rendered one (never SDK code), else the command path with the row's Line
  * when the operation acts on one (`served` false: the arguments are the
- * row's); `mcp` the tool. A hand edit has neither.
+ * row's); `mcp` is the live MCP tool when one exists (never a CLI-only
+ * runtime-permission key). A hand edit has neither.
  */
 export function repairForms(
   repair: (Repairish & { command?: string | null }) | null | undefined,
-  requirement: { operation: NextRepair["operation"]; tool: string } | null | undefined,
+  requirement: { operation: NextRepair["operation"]; tool?: string } | null | undefined,
   subject: string,
 ): { cli: string | null; served: boolean; mcp: string | null } {
   const operation = repair?.operation ?? requirement?.operation;
@@ -92,5 +92,5 @@ export function repairForms(
   const door = REPAIR_DOORS[operation];
   const served = repair?.command && !isSdkCode(repair.command) ? repair.command : null;
   const line = operation.startsWith("cruxible.line.") && subject.startsWith("Line:") ? ` ${subject.slice(5)}` : "";
-  return { cli: served ?? (door ? `cruxible ${door.cli}${line}` : null), served: served !== null, mcp: requirement?.tool ?? door?.mcp ?? null };
+  return { cli: served ?? (door ? `cruxible ${door.cli}${line}` : null), served: served !== null, mcp: door?.mcp ?? null };
 }

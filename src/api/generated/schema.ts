@@ -734,6 +734,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{instance_id}/principals/daemon/rotate": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Propose Daemon Key Rotation */
+        post: operations["propose_daemon_key_rotation_api_v1__instance_id__principals_daemon_rotate_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{instance_id}/whoami": {
         parameters: {
             query?: never;
@@ -1026,40 +1043,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/{instance_id}/capture-contracts/proposals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Propose Capture Contract */
-        post: operations["propose_capture_contract_api_v1__instance_id__capture_contracts_proposals_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/claim-types/proposals": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Propose Claim Type */
-        post: operations["propose_claim_type_api_v1__instance_id__claim_types_proposals_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/{instance_id}/claim-types/migrations": {
         parameters: {
             query?: never;
@@ -1173,128 +1156,6 @@ export interface paths {
         put?: never;
         /** Run Action */
         post: operations["run_action_api_v1__instance_id__actions_run_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/intents": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** List Pending Authoring Intents */
-        get: operations["list_pending_authoring_intents_api_v1__instance_id__authoring_intents_get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/compile": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Compile Authoring */
-        post: operations["compile_authoring_api_v1__instance_id__authoring_compile_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/intents/{intent_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Authoring Intent */
-        get: operations["get_authoring_intent_api_v1__instance_id__authoring_intents__intent_id__get"];
-        put?: never;
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/intents/{intent_id}/preflight": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Preflight Authoring Intent */
-        post: operations["preflight_authoring_intent_api_v1__instance_id__authoring_intents__intent_id__preflight_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Compile And Submit Authoring
-         * @description Compile and submit one payload; a dry-run input answers with its preflight.
-         */
-        post: operations["compile_and_submit_authoring_api_v1__instance_id__authoring_submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/intents/{intent_id}/submit": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /** Submit Authoring Intent */
-        post: operations["submit_authoring_intent_api_v1__instance_id__authoring_intents__intent_id__submit_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/authoring/intents/{intent_id}/status": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Authoring Intent Status */
-        get: operations["authoring_intent_status_api_v1__instance_id__authoring_intents__intent_id__status_get"];
-        put?: never;
-        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -1429,46 +1290,6 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/v1/{instance_id}/set": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Set Value
-         * @description Put one value in one field of one Subject; a refusal is an outcome, not an error.
-         */
-        post: operations["set_value_api_v1__instance_id__set_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/v1/{instance_id}/retire": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        put?: never;
-        /**
-         * Retire
-         * @description End one live Claim, named by ID or by its Subject and field.
-         */
-        post: operations["retire_api_v1__instance_id__retire_post"];
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
     "/api/v1/{instance_id}/write": {
         parameters: {
             query?: never;
@@ -1480,7 +1301,7 @@ export interface paths {
         put?: never;
         /**
          * Write
-         * @description Apply create, set, add and retire changes as one change set.
+         * @description Apply definitions, document edits, and value changes as one atomic change set.
          */
         post: operations["write_api_v1__instance_id__write_post"];
         delete?: never;
@@ -1571,6 +1392,23 @@ export interface paths {
         put?: never;
         /** Query */
         post: operations["query_api_v1__instance_id__query_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/sql": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Sql */
+        post: operations["sql_api_v1__instance_id__sql_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1824,6 +1662,40 @@ export interface paths {
         };
         /** Procedure Run Status */
         get: operations["procedure_run_status_api_v1__instance_id__procedure_runs__run_id__get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/procedure-runs/{run_id}/replay": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Procedure Run Replay */
+        post: operations["procedure_run_replay_api_v1__instance_id__procedure_runs__run_id__replay_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/procedure-runs/{run_id}/replay-inputs": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Procedure Run Replay Inputs */
+        get: operations["procedure_run_replay_inputs_api_v1__instance_id__procedure_runs__run_id__replay_inputs_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -2333,7 +2205,7 @@ export interface components {
              * Role
              * @description Only when the field permits more than one role.
              */
-            role?: ("normative" | "observation" | "environment_binding") | null;
+            role?: ("normative" | "observation") | null;
             /**
              * Evidence
              * @description Default: the write's `because` as self evidence.
@@ -2347,17 +2219,6 @@ export interface components {
             expect_absent?: boolean;
             /** Based On */
             based_on?: string[] | null;
-        };
-        /**
-         * AdditionalRebind
-         * @description A second replacement in one revision, bound to its own predecessor citations.
-         */
-        AdditionalRebind: {
-            /** Source */
-            source: components["schemas"]["WorkingSelectionObservation"] | components["schemas"]["SnapshotSelectionObservation"] | components["schemas"]["ExistingCaptureCitationSource"] | components["schemas"]["SelfSourceBody"];
-            located_at?: components["schemas"]["WorkingSelectionObservation"] | null;
-            /** Replaces Citations */
-            replaces_citations: string[];
         };
         /** AggregateSpec */
         AggregateSpec: {
@@ -2429,14 +2290,15 @@ export interface components {
         };
         /**
          * ApprovalAttestation
-         * @description One public Ed25519 approval envelope; it contains no private material.
+         * @description One frozen v1 public Ed25519 approval envelope; it contains no private material.
          */
         ApprovalAttestation: {
             /**
              * Tag
              * @default playbill-attest-v1
+             * @constant
              */
-            tag?: string;
+            tag?: "playbill-attest-v1";
             /** Signer Id */
             signer_id: string;
             /** Signing Semantic Root */
@@ -2445,6 +2307,32 @@ export interface components {
             payload_digest: string;
             /** Sig */
             sig: string;
+        };
+        /**
+         * ApprovalAttestationV2
+         * @description Explicit-algorithm v2 public approval envelope (Ed25519 or offline WebAuthn ES256).
+         */
+        ApprovalAttestationV2: {
+            /**
+             * Tag
+             * @default cruxible-attest-v2
+             * @constant
+             */
+            tag?: "cruxible-attest-v2";
+            /** Signer Id */
+            signer_id: string;
+            /** Signing Semantic Root */
+            signing_semantic_root: string;
+            /** Payload Digest */
+            payload_digest: string;
+            /**
+             * Algorithm
+             * @enum {string}
+             */
+            algorithm: "ed25519-v1" | "webauthn-es256-v1";
+            /** Signature */
+            signature: string;
+            webauthn?: components["schemas"]["WebAuthnAssertionEvidence"] | null;
         };
         /** ApprovalChallenge */
         ApprovalChallenge: {
@@ -2531,15 +2419,6 @@ export interface components {
              */
             mode: "self_approval_allowed" | "independent_approval_required";
         };
-        /** ApprovalPolicyAuthoringPayload */
-        ApprovalPolicyAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-approval-policy-authoring-payload-v1";
-            approval_policy: components["schemas"]["ApprovalPolicy"];
-        };
         /** ApprovalPolicyInput */
         ApprovalPolicyInput: {
             /**
@@ -2601,7 +2480,8 @@ export interface components {
         };
         /** ApprovalRequest */
         ApprovalRequest: {
-            attestation: components["schemas"]["ApprovalAttestation"];
+            /** Attestation */
+            attestation: components["schemas"]["ApprovalAttestationV2"] | components["schemas"]["ApprovalAttestation"];
             /**
              * Hold
              * @default false
@@ -2665,18 +2545,6 @@ export interface components {
             target: components["schemas"]["ArtifactIdentity"];
             /** Artifact Digest */
             artifact_digest: string;
-        };
-        /**
-         * AttestationAuthoringPayload
-         * @description One immutable signed statement proposed through ordinary acceptance.
-         */
-        AttestationAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-attestation-authoring-payload-v1";
-            attestation: components["schemas"]["ClaimAttestation"];
         };
         /** AuditCoverage */
         AuditCoverage: {
@@ -2885,77 +2753,6 @@ export interface components {
             /** Subject Kinds */
             subject_kinds?: string[];
         };
-        /**
-         * AuthenticatedActor
-         * @description Identity established by the daemon's authentication boundary.
-         */
-        AuthenticatedActor: {
-            /**
-             * Tag
-             * @default playbill-authenticated-actor-v1
-             * @constant
-             */
-            tag?: "playbill-authenticated-actor-v1";
-            /** Actor Id */
-            actor_id: string;
-            /**
-             * Capabilities
-             * @default [
-             *       "propose"
-             *     ]
-             */
-            capabilities?: ("read" | "propose" | "review" | "activate" | "operate" | "administer")[];
-        };
-        /** AuthoringClaimStatement */
-        AuthoringClaimStatement: {
-            /**
-             * Tag
-             * @default playbill-authoring-claim-statement-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-claim-statement-v1";
-            subject: components["schemas"]["SemanticAddress"];
-            /** Predicate */
-            predicate: string;
-            /** Qualifier */
-            qualifier?: string | null;
-            /** Object */
-            object: components["schemas"]["LiteralClaimObject"] | components["schemas"]["SubjectClaimObject-Input"] | components["schemas"]["AuthoringExactContentObject"] | components["schemas"]["AuthoringNoneClaimObject"];
-            /**
-             * Role
-             * @enum {string}
-             */
-            role: "normative" | "observation" | "environment_binding" | "derivation";
-            /** Effective From */
-            effective_from?: string | null;
-            /** Effective Until */
-            effective_until?: string | null;
-        };
-        /**
-         * AuthoringCompileSubmitRequest
-         * @description Compile and submit, landing immediately when policy and caller allow.
-         */
-        AuthoringCompileSubmitRequest: {
-            /**
-             * Tag
-             * @default cruxible-authoring-intent-compile-request-v4
-             * @constant
-             */
-            tag?: "cruxible-authoring-intent-compile-request-v4";
-            /** Payload */
-            payload: components["schemas"]["ClaimAuthoringPayload"] | components["schemas"]["ProcedureAuthoringPayload"] | components["schemas"]["ResolutionContractAuthoringPayload"] | components["schemas"]["AttestationAuthoringPayload"] | components["schemas"]["SubjectAuthoringPayload"] | components["schemas"]["QueryDefinitionAuthoringPayload"] | components["schemas"]["ApprovalPolicyAuthoringPayload"] | components["schemas"]["ProcedureRuntimePolicyAuthoringPayload"] | components["schemas"]["ProcedureMandateAuthoringPayload"] | components["schemas"]["CaptureContractAuthoringPayload"] | components["schemas"]["LineAuthoringPayload"] | components["schemas"]["TriggerAuthoringPayload"] | components["schemas"]["RunbookAuthoringPayload"] | components["schemas"]["SourceAuthoringPayload"] | components["schemas"]["SubjectKindAuthoringPayload"] | components["schemas"]["ContractAuthoringPayload"] | components["schemas"]["CapabilityAuthoringPayload"] | components["schemas"]["ChangeSetAuthoringPayload"];
-            /** Reference Expectations */
-            reference_expectations?: (components["schemas"]["AuthoringReferenceExpectation"] | components["schemas"]["AuthoringSlotExpectation"])[] | null;
-            program_stamp?: components["schemas"]["AuthoringProgramStamp"] | null;
-            /** Intent Id */
-            intent_id?: string | null;
-            /**
-             * Accept
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-        };
         /** AuthoringDiagnostic */
         AuthoringDiagnostic: {
             /** Code */
@@ -2982,120 +2779,6 @@ export interface components {
              */
             repairs?: components["schemas"]["RepairAlternative"][];
         };
-        /** AuthoringExactContentObject */
-        AuthoringExactContentObject: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "exact_content_body";
-            /** Content Base64 */
-            content_base64: string;
-        };
-        /** AuthoringExistingClaimDisposition */
-        AuthoringExistingClaimDisposition: {
-            /** Claim Id */
-            claim_id: string;
-            /**
-             * Disposition
-             * @enum {string}
-             */
-            disposition: "not_tested" | "support" | "contradict" | "unsure";
-        };
-        /** AuthoringInputCompileRequest */
-        AuthoringInputCompileRequest: {
-            /**
-             * Tag
-             * @default playbill-authoring-input-compile-request-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-input-compile-request-v1";
-            /** Input */
-            input: components["schemas"]["ClaimInput"] | components["schemas"]["ProcedureInput"] | components["schemas"]["SubjectInput"] | components["schemas"]["SubjectSuccessionInput"] | components["schemas"]["QueryDefinitionInput"] | components["schemas"]["ApprovalPolicyInput"] | components["schemas"]["ProcedureRuntimePolicyInput"] | components["schemas"]["ProcedureMandateInput"] | components["schemas"]["CaptureContractInput"] | components["schemas"]["LineInput"] | components["schemas"]["TriggerInput"] | components["schemas"]["RunbookInput"] | components["schemas"]["SourceInput"] | components["schemas"]["SubjectKindInput"] | components["schemas"]["ContractInput"] | components["schemas"]["CapabilityInput"] | components["schemas"]["ChangeSetInput"];
-            /** Intent Id */
-            intent_id?: string | null;
-        };
-        /**
-         * AuthoringInputSubmitRequest
-         * @description Compile one tagless input and submit it, or preview it with ``dry_run``.
-         *
-         *     With ``intent_id`` the input replaces that staged intent's payload before
-         *     the submit. ``dry_run`` previews a new input: it returns the preflight the
-         *     submit would run and saves no intent, so it takes no ``intent_id``.
-         */
-        AuthoringInputSubmitRequest: {
-            /**
-             * Tag
-             * @default playbill-authoring-input-submit-request-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-input-submit-request-v1";
-            /** Input */
-            input: components["schemas"]["ClaimInput"] | components["schemas"]["ProcedureInput"] | components["schemas"]["SubjectInput"] | components["schemas"]["SubjectSuccessionInput"] | components["schemas"]["QueryDefinitionInput"] | components["schemas"]["ApprovalPolicyInput"] | components["schemas"]["ProcedureRuntimePolicyInput"] | components["schemas"]["ProcedureMandateInput"] | components["schemas"]["CaptureContractInput"] | components["schemas"]["LineInput"] | components["schemas"]["TriggerInput"] | components["schemas"]["RunbookInput"] | components["schemas"]["SourceInput"] | components["schemas"]["SubjectKindInput"] | components["schemas"]["ContractInput"] | components["schemas"]["CapabilityInput"] | components["schemas"]["ChangeSetInput"];
-            /** Intent Id */
-            intent_id?: string | null;
-            /**
-             * Accept
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-            /**
-             * Dry Run
-             * @default false
-             */
-            dry_run?: boolean;
-        };
-        /**
-         * AuthoringIntentCompileRequest
-         * @description Compile a payload, optionally asserting references and stamping its program.
-         *
-         *     ``reference_expectations`` is omitted when the author asserts none and
-         *     present (possibly empty) when asserted; ``program_stamp`` is absent unless
-         *     the SDK program that built the payload is named, and a stamped request
-         *     always asserts its references.
-         */
-        AuthoringIntentCompileRequest: {
-            /**
-             * Tag
-             * @default cruxible-authoring-intent-compile-request-v4
-             * @constant
-             */
-            tag?: "cruxible-authoring-intent-compile-request-v4";
-            /** Payload */
-            payload: components["schemas"]["ClaimAuthoringPayload"] | components["schemas"]["ProcedureAuthoringPayload"] | components["schemas"]["ResolutionContractAuthoringPayload"] | components["schemas"]["AttestationAuthoringPayload"] | components["schemas"]["SubjectAuthoringPayload"] | components["schemas"]["QueryDefinitionAuthoringPayload"] | components["schemas"]["ApprovalPolicyAuthoringPayload"] | components["schemas"]["ProcedureRuntimePolicyAuthoringPayload"] | components["schemas"]["ProcedureMandateAuthoringPayload"] | components["schemas"]["CaptureContractAuthoringPayload"] | components["schemas"]["LineAuthoringPayload"] | components["schemas"]["TriggerAuthoringPayload"] | components["schemas"]["RunbookAuthoringPayload"] | components["schemas"]["SourceAuthoringPayload"] | components["schemas"]["SubjectKindAuthoringPayload"] | components["schemas"]["ContractAuthoringPayload"] | components["schemas"]["CapabilityAuthoringPayload"] | components["schemas"]["ChangeSetAuthoringPayload"];
-            /** Reference Expectations */
-            reference_expectations?: (components["schemas"]["AuthoringReferenceExpectation"] | components["schemas"]["AuthoringSlotExpectation"])[] | null;
-            program_stamp?: components["schemas"]["AuthoringProgramStamp"] | null;
-            /** Intent Id */
-            intent_id?: string | null;
-        };
-        /** AuthoringIntentListRecord */
-        AuthoringIntentListRecord: {
-            /**
-             * Tag
-             * @default playbill-authoring-intent-list-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-intent-list-v1";
-            /** Intents */
-            intents?: {
-                [key: string]: unknown;
-            }[];
-        };
-        /** AuthoringIntentViewRecord */
-        AuthoringIntentViewRecord: {
-            /**
-             * Tag
-             * @default playbill-authoring-intent-view-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-intent-view-v1";
-            /** Intent */
-            intent: {
-                [key: string]: unknown;
-            };
-        };
         /** AuthoringLanded */
         AuthoringLanded: {
             /**
@@ -3111,74 +2794,6 @@ export interface components {
              * @default false
              */
             unchanged?: boolean;
-        };
-        /**
-         * AuthoringNoneClaimObject
-         * @description A none as authored (an inverse Claim): the unit ``of`` names holds nothing.
-         *
-         *     ``of`` is absent for a whole one-valued slot, else the object (``object``
-         *     inverse) or the key value (``object_key``). Lowering stores it as the
-         *     accepted ``NoneClaimObject``.
-         */
-        AuthoringNoneClaimObject: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "none";
-            /** Of */
-            of?: (components["schemas"]["LiteralClaimObject"] | components["schemas"]["SubjectClaimObject-Input"]) | null;
-        };
-        /** AuthoringPreflightRequest */
-        AuthoringPreflightRequest: {
-            /**
-             * Tag
-             * @default playbill-authoring-intent-preflight-request-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-intent-preflight-request-v1";
-        };
-        /** AuthoringPreflightResult */
-        AuthoringPreflightResult: {
-            /**
-             * Tag
-             * @default playbill-authoring-preflight-result-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-preflight-result-v1";
-            /**
-             * Verdict
-             * @enum {string}
-             */
-            verdict: "passed" | "refused";
-            certificate: components["schemas"]["PreflightCertificate"];
-            frontier: components["schemas"]["DiagnosticFrontier"];
-            /**
-             * Resolved Trigger Contracts
-             * @default []
-             */
-            resolved_trigger_contracts?: components["schemas"]["ResolvedTriggerCaptureContract"][];
-            lint?: components["schemas"]["ClaimTypeProposalLint"] | null;
-            /**
-             * Unchanged
-             * @default false
-             */
-            unchanged?: boolean;
-        };
-        /** AuthoringProgramStamp */
-        AuthoringProgramStamp: {
-            /**
-             * Tag
-             * @default playbill-authoring-program-stamp-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-program-stamp-v1";
-            /** Program Digest */
-            program_digest: string;
-            /** Sdk Version */
-            sdk_version: string;
-            /** Sdk Contract Snapshot Digest */
-            sdk_contract_snapshot_digest: string;
         };
         /**
          * AuthoringProposed
@@ -3202,27 +2817,6 @@ export interface components {
             /** Next */
             next?: string | null;
             next_repair?: components["schemas"]["RepairOperation"] | null;
-        };
-        /**
-         * AuthoringReferenceExpectation
-         * @description One coordinate assertion emitted by an SDK ``TypedRef``.
-         */
-        AuthoringReferenceExpectation: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-authoring-reference-expectation-v1";
-            /** Payload Path */
-            payload_path: string;
-            /**
-             * Artifact Kind
-             * @enum {string}
-             */
-            artifact_kind: "Subject" | "ClaimType" | "Claim" | "Procedure" | "QueryDefinition" | "Source";
-            /** Address */
-            address: string;
-            minted_coordinate: components["schemas"]["AcceptedCoordinate"];
         };
         /**
          * AuthoringRefusal
@@ -3264,101 +2858,6 @@ export interface components {
             /** Next */
             next?: string | null;
             next_repair?: components["schemas"]["RepairOperation"] | null;
-        };
-        /**
-         * AuthoringSlotExpectation
-         * @description The exact live membership of one slot a change set depends on.
-         *
-         *     A typed write chooses what to revise, retire and disposition from the live
-         *     Claims of a slot (one Subject, predicate and qualifier). Admission checks
-         *     this membership at the head the candidate is evaluated at, and refuses when
-         *     a Claim joined or left the slot since ``minted_coordinate``: an evaluated
-         *     candidate is only ever settled at that same head, so a candidate that
-         *     passed can never activate over a slot it did not see.
-         */
-        AuthoringSlotExpectation: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-authoring-slot-expectation-v1";
-            /** Payload Path */
-            payload_path: string;
-            /**
-             * Artifact Kind
-             * @default Slot
-             * @constant
-             */
-            artifact_kind?: "Slot";
-            /** Subject Path */
-            subject_path: string;
-            /** Predicate */
-            predicate: string;
-            /** Qualifier */
-            qualifier?: string | null;
-            /** Live Claims */
-            live_claims: string[];
-            minted_coordinate: components["schemas"]["AcceptedCoordinate"];
-        };
-        /** AuthoringSubmitRequest */
-        AuthoringSubmitRequest: {
-            /**
-             * Tag
-             * @default playbill-authoring-intent-submit-request-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-intent-submit-request-v1";
-            /**
-             * Accept
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-        };
-        /** AuthoringSubmitResultRecord */
-        AuthoringSubmitResultRecord: {
-            /**
-             * Tag
-             * @default playbill-authoring-submit-result-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-submit-result-v1";
-            /** Outcome */
-            outcome: components["schemas"]["AuthoringLanded"] | components["schemas"]["AuthoringProposed"] | components["schemas"]["AuthoringRefused"];
-            /**
-             * Warnings
-             * @default []
-             */
-            warnings?: string[];
-            /** Intent */
-            intent: {
-                [key: string]: unknown;
-            };
-            status: components["schemas"]["CandidateStatusRecord"];
-            /**
-             * @default {
-             *       "tag": "playbill-workspace-advertisement-v1",
-             *       "status": "not_attached",
-             *       "remote_name": "cruxible-ledger",
-             *       "advertised_refs": []
-             *     }
-             */
-            workspace_advertisement?: components["schemas"]["WorkspaceAdvertisement"];
-            /**
-             * Identity Stable
-             * @default false
-             */
-            identity_stable?: boolean;
-            /** Claim Revision */
-            claim_revision?: number | null;
-            /**
-             * Members
-             * @default []
-             */
-            members?: {
-                [key: string]: unknown;
-            }[];
-            preflight?: components["schemas"]["AuthoringPreflightResult"] | null;
         };
         /**
          * Backlink
@@ -4044,30 +3543,6 @@ export interface components {
                 [key: string]: string;
             };
         };
-        /** CandidateStatusRecord */
-        CandidateStatusRecord: {
-            /**
-             * Tag
-             * @default playbill-candidate-status-v1
-             * @constant
-             */
-            tag?: "playbill-candidate-status-v1";
-            /**
-             * State
-             * @enum {string}
-             */
-            state: "draft" | "preflight_refused" | "ready_to_submit" | "awaiting_external_approval" | "approval_invalid" | "ready_to_activate" | "conflicted_after_rebase" | "superseded" | "accepted" | "terminal";
-            /** Proposal Id */
-            proposal_id?: string | null;
-            /** Candidate Digest */
-            candidate_digest?: string | null;
-            current_accepted_coordinate: components["schemas"]["AcceptedCoordinate"];
-            /** Path To Acceptance */
-            path_to_acceptance?: {
-                [key: string]: unknown;
-            }[];
-            accepted_generation?: components["schemas"]["AcceptedCoordinate"] | null;
-        };
         /** CanonicalDuration */
         CanonicalDuration: {
             /**
@@ -4078,36 +3553,6 @@ export interface components {
             tag?: "playbill-duration-v1";
             /** Microseconds */
             microseconds: number;
-        };
-        /**
-         * CapabilityAuthoringPayload
-         * @description One Capability version: a named, immutable kind of call a Procedure slot names.
-         *
-         *     ``in`` is the Contract a slot sends and ``out`` the Contract it receives,
-         *     each written ``name@N``. Lowering writes ``capabilities/<name>/v<version>.json``,
-         *     pins both to the accepted Contract versions' digests, and names version N-1
-         *     as the predecessor of every later version. Every version of one name has the
-         *     same ``effect``. An accepted version never changes; author the next.
-         */
-        CapabilityAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-capability-authoring-payload-v1";
-            /** Name */
-            name: string;
-            /** Version */
-            version: number;
-            /** Description */
-            description: string;
-            /**
-             * Effect
-             * @enum {string}
-             */
-            effect: "pure" | "external_read" | "external_mutation";
-            in: components["schemas"]["ContractRef"];
-            out: components["schemas"]["ContractRef"];
         };
         /**
          * CapabilityInput
@@ -4217,16 +3662,6 @@ export interface components {
             status: "admitted" | "not_admitted" | "not_evidence";
             decision: components["schemas"]["CaptureEvidenceAdmission"] | null;
         };
-        /** CaptureBasis */
-        CaptureBasis: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            basis: "capture";
-            /** Capture Digest */
-            capture_digest: string;
-        };
         /**
          * CaptureContract
          * @description Current stored contract: shape and policy, with frozen expanded components.
@@ -4283,19 +3718,6 @@ export interface components {
              * @default []
              */
             logical_sources?: string[];
-        };
-        /**
-         * CaptureContractAuthoringPayload
-         * @description One whole CaptureContract authored as a change-set definition member.
-         */
-        CaptureContractAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-capture-contract-authoring-payload-v1";
-            /** Capture Contract */
-            capture_contract: components["schemas"]["CaptureContract"] | components["schemas"]["NamedCaptureContract"] | components["schemas"]["CaptureContractInputRecord"];
         };
         /** CaptureContractComponents */
         CaptureContractComponents: {
@@ -4355,7 +3777,7 @@ export interface components {
             selector_privacy?: ("direct_allowed" | "pseudonymous_required") | null;
             /** @description How the bytes decode for an extract: {format: json|csv|text|bytes, encoding: identity|gzip, csv?: {comment_prefix, header}, limits: {decoded_bytes, depth, records}}. Required for any CaptureContract an extract reads. */
             decoding?: components["schemas"]["CaptureDecoding"] | null;
-            /** @description The documents' declared shape, which an extract names: {header?: {<name>: <field rule>}, records: {<set>: {at, key?: {<part>: <field rule>}, row: 'name@N', fields: {<row field>: <field rule>}, count_at?}}}. A field rule is {at, type?, parse?, project?, canonicalize?, presence?}. Needs a json or csv decoding; a successor may only add header fields, record sets and optional row fields. */
+            /** @description The documents' declared shape, which an extract names: {header?: {<name>: <field rule>}, records: {<set>: {at, key?: {<part>: <field rule>}, row: 'name@N', fields: {<row field>: <field rule>}, count_at?}}}. A field rule is {at, type?, parse?, project?, canonicalize?, presence?}. Needs a json decoding; a successor may only add header fields, record sets and optional row fields. */
             layout?: components["schemas"]["CaptureLayout"] | null;
             /**
              * Body Access
@@ -4435,11 +3857,10 @@ export interface components {
          */
         CaptureEnvelope: {
             /**
-             * Tag
-             * @default playbill-capture-envelope-v2
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
-            tag?: "playbill-capture-envelope-v2";
+            tag: "playbill-capture-envelope-v2";
             /** Capture Contract Digest */
             capture_contract_digest: string;
             /** Source */
@@ -4464,16 +3885,15 @@ export interface components {
             /** Input Receipt Set Manifest Digest */
             input_receipt_set_manifest_digest?: string | null;
             /** Production Evidence */
-            production_evidence: components["schemas"]["ProviderInvocationCaptureEvidence"] | components["schemas"]["ProcedureEgressCaptureEvidence"];
+            production_evidence: components["schemas"]["ProviderInvocationCaptureEvidence"] | components["schemas"]["ProcedureEgressCaptureEvidence"] | components["schemas"]["SourceAdmissionCaptureEvidence"];
         };
         /** CaptureEnvelopeV1 */
         CaptureEnvelopeV1: {
             /**
-             * Tag
-             * @default playbill-capture-envelope-v1
-             * @constant
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
              */
-            tag?: "playbill-capture-envelope-v1";
+            tag: "playbill-capture-envelope-v1";
             /** Capture Contract Digest */
             capture_contract_digest: string;
             /** Source */
@@ -4631,18 +4051,6 @@ export interface components {
             duration_seconds: number;
         };
         /**
-         * CaptureEventNameSelector
-         * @description An authored CaptureContract name and optional logical-source restriction.
-         */
-        CaptureEventNameSelector: {
-            capture_contract_identity: components["schemas"]["ArtifactIdentity"];
-            /**
-             * Logical Sources
-             * @default []
-             */
-            logical_sources?: string[];
-        };
-        /**
          * CaptureEventSelector
          * @description Match a durable produced-capture event, never an accepted-head change.
          */
@@ -4727,7 +4135,7 @@ export interface components {
         };
         /**
          * CaptureLayout
-         * @description A CaptureKind's declared document shape: header fields and named record sets.
+         * @description A CaptureKind's declared JSON document shape: header fields and named record sets.
          */
         CaptureLayout: {
             /** Header */
@@ -4760,7 +4168,7 @@ export interface components {
             erasure?: components["schemas"]["CaptureErasureRecord"] | null;
             notice?: components["schemas"]["BodyRestricted"] | null;
             /** Envelope */
-            envelope?: components["schemas"]["CaptureEnvelopeV1"] | components["schemas"]["CaptureEnvelope"] | null;
+            envelope?: (components["schemas"]["CaptureEnvelopeV1"] | components["schemas"]["CaptureEnvelope"]) | null;
             /** Contract Address */
             contract_address?: string | null;
             /** Epistemic Grade */
@@ -5235,37 +4643,13 @@ export interface components {
              * Role
              * @description The role the write named.
              */
-            role?: ("normative" | "observation" | "environment_binding") | null;
+            role?: ("normative" | "observation") | null;
             /**
              * Based On
              * @description Claims the value rests on, by ID.
              * @default []
              */
             based_on?: string[];
-        };
-        /** ChangeSetAuthoringPayload */
-        ChangeSetAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-change-set-authoring-payload-v1";
-            /** Members */
-            members: (components["schemas"]["ClaimAuthoringPayload"] | components["schemas"]["ClaimTypeAuthoringPayload"] | components["schemas"]["ClaimTypeSuccessionMember"] | components["schemas"]["ClaimRetirementMember"] | components["schemas"]["ResolutionContractAuthoringPayload"] | components["schemas"]["AttestationAuthoringPayload"] | components["schemas"]["NoteAuthoringPayload"] | components["schemas"]["SubjectAuthoringPayload"] | components["schemas"]["SubjectCreationAuthoringPayload"] | components["schemas"]["QueryDefinitionAuthoringPayload"] | components["schemas"]["ApprovalPolicyAuthoringPayload"] | components["schemas"]["ProcedureRuntimePolicyAuthoringPayload"] | components["schemas"]["ProcedureMandateAuthoringPayload"] | components["schemas"]["CaptureContractAuthoringPayload"] | components["schemas"]["LineAuthoringPayload"] | components["schemas"]["TriggerAuthoringPayload"] | components["schemas"]["RunbookAuthoringPayload"] | components["schemas"]["SourceAuthoringPayload"] | components["schemas"]["SubjectKindAuthoringPayload"] | components["schemas"]["ContractAuthoringPayload"] | components["schemas"]["CapabilityAuthoringPayload"] | components["schemas"]["ProcedureAuthoringPayload"])[];
-            /** Rationale */
-            rationale?: string | null;
-        };
-        /** ChangeSetInput */
-        ChangeSetInput: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "change_set";
-            /** Members */
-            members: (components["schemas"]["ClaimInput"] | components["schemas"]["ClaimTypeInput"] | components["schemas"]["ClaimTypeSuccessionInput"] | components["schemas"]["ClaimRetirementInput"] | components["schemas"]["SubjectInput"] | components["schemas"]["SubjectSuccessionInput"] | components["schemas"]["QueryDefinitionInput"] | components["schemas"]["ApprovalPolicyInput"] | components["schemas"]["ProcedureRuntimePolicyInput"] | components["schemas"]["ProcedureMandateInput"] | components["schemas"]["CaptureContractInput"] | components["schemas"]["LineInput"] | components["schemas"]["TriggerInput"] | components["schemas"]["RunbookInput"] | components["schemas"]["SourceInput"] | components["schemas"]["SubjectKindInput"] | components["schemas"]["ContractInput"] | components["schemas"]["CapabilityInput"] | components["schemas"]["ProcedureInput"])[];
-            /** Rationale */
-            rationale?: string | null;
         };
         /**
          * CitationsRetainedWarning
@@ -5424,18 +4808,10 @@ export interface components {
             stance: "unsure" | "contradict";
             /** Minimum Independent Control Components */
             minimum_independent_control_components: number;
-            /**
-             * Consequence
-             * @default next_claim_attestation_threshold
-             * @constant
-             */
-            consequence?: "next_claim_attestation_threshold";
-            /**
-             * Require Current
-             * @default true
-             * @constant
-             */
-            require_current?: true;
+            /** Consequence */
+            consequence?: "next_claim_attestation_threshold" | null;
+            /** Require Current */
+            require_current?: true | null;
         };
         /** ClaimAttestationEvidenceRequest */
         ClaimAttestationEvidenceRequest: {
@@ -5546,56 +4922,6 @@ export interface components {
              */
             valid_until?: string | null;
         };
-        /**
-         * ClaimAuthoringPayload
-         * @description One authored Claim: its statement, source and every optional binding.
-         *
-         *     ``located_at`` keeps absent and explicit null apart: they are different
-         *     statements of where the author found the text. Every other optional member
-         *     is omitted when unset, so it has one spelling.
-         */
-        ClaimAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-claim-authoring-payload-v4";
-            statement: components["schemas"]["AuthoringClaimStatement"];
-            /** Rationale */
-            rationale: string;
-            /** Source */
-            source: components["schemas"]["WorkingSelectionObservation"] | components["schemas"]["SnapshotSelectionObservation"] | components["schemas"]["SelfSourceBody"] | components["schemas"]["ExistingCaptureCitationSource"] | components["schemas"]["InheritedBackingSource"];
-            /**
-             * Additional Sources
-             * @default []
-             */
-            additional_sources?: (components["schemas"]["WorkingSelectionObservation"] | components["schemas"]["SnapshotSelectionObservation"] | components["schemas"]["ExistingCaptureCitationSource"])[];
-            /** Citation Role */
-            citation_role?: ("evidence" | "copy") | null;
-            /** Revises */
-            revises?: string | null;
-            /**
-             * Existing Claim Dispositions
-             * @default []
-             */
-            existing_claim_dispositions?: components["schemas"]["AuthoringExistingClaimDisposition"][];
-            located_at?: components["schemas"]["WorkingSelectionObservation"] | null;
-            dependency_drafts?: components["schemas"]["ClaimDependencyDrafts"];
-            derivation?: components["schemas"]["ClaimDerivationBinding"] | null;
-            /**
-             * Replaces Citations
-             * @default []
-             */
-            replaces_citations?: string[];
-            /**
-             * Additional Rebinds
-             * @default []
-             */
-            additional_rebinds?: components["schemas"]["AdditionalRebind"][];
-            procedure_evidence?: components["schemas"]["ClaimEvidenceReceipt"] | null;
-            /** Based On */
-            based_on?: string[] | null;
-        };
         /** ClaimBackingsRequest */
         ClaimBackingsRequest: {
             at: components["schemas"]["AcceptedCoordinate"];
@@ -5613,26 +4939,6 @@ export interface components {
             coordinate: components["schemas"]["AcceptedCoordinate"];
             /** Backings */
             backings: components["schemas"]["ProjectionClaimBacking"][];
-        };
-        /** ClaimDependencyDrafts */
-        ClaimDependencyDrafts: {
-            /**
-             * Tag
-             * @default playbill-claim-dependency-drafts-v1
-             * @constant
-             */
-            tag?: "playbill-claim-dependency-drafts-v1";
-            subject?: components["schemas"]["SubjectShell"] | null;
-            claim_type?: components["schemas"]["ClaimType"] | null;
-        };
-        /**
-         * ClaimDerivationBinding
-         * @description Backend-bound reducer and exact admitted inputs, never author-supplied hashes.
-         */
-        ClaimDerivationBinding: {
-            procedure: components["schemas"]["ArtifactPin"];
-            /** Inputs */
-            inputs: components["schemas"]["ArtifactPin"][];
         };
         /** ClaimDispositionInput */
         ClaimDispositionInput: {
@@ -5720,24 +5026,6 @@ export interface components {
             tag?: "playbill-claim-evidence-freshness-v1";
             stale_after: string | components["schemas"]["ClaimFreshnessDuration"];
         };
-        /** ClaimEvidenceReceipt */
-        ClaimEvidenceReceipt: {
-            /**
-             * Law
-             * @default claim-evidence-v2
-             * @constant
-             */
-            law?: "claim-evidence-v2";
-            /** Node Id */
-            node_id: string;
-            /** Template */
-            template: number;
-            /** Procedure Digest */
-            procedure_digest: string;
-            /** Value */
-            value: components["schemas"]["ExtractedBasis"] | components["schemas"]["CaptureBasis"] | components["schemas"]["DerivedBasis"] | components["schemas"]["MeasuredBasis"];
-            absence?: components["schemas"]["AbsenceWitness"] | null;
-        };
         /** ClaimFreshnessDuration */
         ClaimFreshnessDuration: {
             /**
@@ -5771,7 +5059,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "normative" | "observation" | "environment_binding" | "derivation";
+            role: "normative" | "observation" | "derivation";
             /** Effective From */
             effective_from?: string | null;
             /** Effective Until */
@@ -5830,6 +5118,11 @@ export interface components {
          *     admits establishes a none. ``stale_after`` takes ``P7D`` (absent: the type's
          *     evidence freshness applies). ``tag`` may be left out; it is accepted so a
          *     stored ClaimType's own inverse is also its input form.
+         *
+         *     On edits over an existing inverse, omitted fields keep their predecessor
+         *     values (recursive merge-patch); ``stale_after: null`` or ``description: null``
+         *     clears only that nested field, while ``key`` and ``evidence_rules`` cannot be
+         *     cleared to ``null``.
          */
         ClaimInverseInput: {
             /**
@@ -5839,9 +5132,9 @@ export interface components {
              */
             tag?: "cruxible-claim-inverse-v1";
             /** Key */
-            key: components["schemas"]["ClaimInverseSlotKey"] | components["schemas"]["ClaimInverseObjectKey"] | components["schemas"]["ClaimInverseObjectKeyPart"];
+            key?: components["schemas"]["ClaimInverseSlotKey"] | components["schemas"]["ClaimInverseObjectKey"] | components["schemas"]["ClaimInverseObjectKeyPart"];
             /** Evidence Rules */
-            evidence_rules: string[];
+            evidence_rules?: string[];
             stale_after?: string | components["schemas"]["ClaimFreshnessDuration"] | null;
             /** Description */
             description?: string | null;
@@ -5916,7 +5209,6 @@ export interface components {
              * Roles
              * @default [
              *       "normative",
-             *       "environment_binding",
              *       "observation",
              *       "derivation"
              *     ]
@@ -5926,7 +5218,6 @@ export interface components {
              * Revisable By Procedures
              * @default [
              *       "normative",
-             *       "environment_binding",
              *       "observation",
              *       "derivation"
              *     ]
@@ -6137,49 +5428,6 @@ export interface components {
             dependents?: components["schemas"]["ClaimRetireDependent"][];
         };
         /**
-         * ClaimRetirementMember
-         * @description One attributed Claim retirement, closure and all, as a change-set member.
-         *
-         *     `mode` is `submit` alone: a change-set member is authored inside an intent
-         *     whose own preflight already reports the closure this member still owes, so
-         *     the second, member-local preflight mode of the standalone retirement route
-         *     would only name the same inventory twice.
-         *
-         *     `retires` is the bare Claim ID, named and spelled exactly as
-         *     `ClaimAuthoringPayload.revises` is. Tolerating a `Claim:` prefix here would
-         *     give two spellings of one retirement the same member identity but different
-         *     payload digests, so create-dedup would miss and two live intents could carry
-         *     one semantic identity.
-         */
-        ClaimRetirementMember: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-claim-retirement-authoring-payload-v1";
-            /**
-             * Mode
-             * @default submit
-             * @constant
-             */
-            mode?: "submit";
-            /** Retires */
-            retires: string;
-            /**
-             * Reason
-             * @enum {string}
-             */
-            reason: "was-rescinded" | "was-wrong" | "superseded";
-            absence?: components["schemas"]["AbsenceWitness"] | null;
-            /** Effective Until */
-            effective_until?: string | null;
-            /**
-             * Dependents
-             * @default []
-             */
-            dependents?: components["schemas"]["ClaimRetireDependent"][];
-        };
-        /**
          * ClaimStatementCard
          * @description Flat, typed statement-first projection shared by read and floor surfaces.
          */
@@ -6194,7 +5442,7 @@ export interface components {
             /** Predicate */
             predicate: string;
             /** Object */
-            object: components["schemas"]["LiteralClaimObject"] | components["schemas"]["SubjectClaimObject-Output"] | components["schemas"]["NoneClaimObject"];
+            object: components["schemas"]["LiteralClaimObject"] | components["schemas"]["SubjectClaimObject"] | components["schemas"]["NoneClaimObject"];
             /**
              * Role
              * @enum {string}
@@ -6277,9 +5525,9 @@ export interface components {
             /** When */
             when?: (components["schemas"]["Comparison"] | components["schemas"]["Membership"] | components["schemas"]["Presence"] | components["schemas"]["AllOf"] | components["schemas"]["AnyOf"] | components["schemas"]["Not"]) | null;
             /** Role */
-            role?: ("normative" | "observation" | "environment_binding" | "derivation") | null;
+            role?: ("normative" | "observation" | "derivation") | null;
             /** Replaces */
-            replaces?: ("normative" | "observation" | "environment_binding" | "derivation")[] | null;
+            replaces?: ("normative" | "observation" | "derivation")[] | null;
             /**
              * Inputs
              * @default []
@@ -6324,13 +5572,11 @@ export interface components {
              * @default {
              *       "roles": [
              *         "normative",
-             *         "environment_binding",
              *         "observation",
              *         "derivation"
              *       ],
              *       "revisable_by_procedures": [
              *         "normative",
-             *         "environment_binding",
              *         "observation",
              *         "derivation"
              *       ]
@@ -6403,23 +5649,6 @@ export interface components {
             inverse?: components["schemas"]["ClaimInverse"] | null;
         };
         /**
-         * ClaimTypeAuthoringPayload
-         * @description One whole ClaimType definition authored inside an ordinary change set.
-         *
-         *     A succession -- a ClaimType that names a predecessor, and the migration its
-         *     whole reverse-pin closure then owes -- is `ClaimTypeSuccessionMember`, a
-         *     member of its own, because the closure is the decision. This member defines
-         *     a ClaimType nothing yet depends on.
-         */
-        ClaimTypeAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-claim-type-authoring-payload-v1";
-            claim_type: components["schemas"]["ClaimType"];
-        };
-        /**
          * ClaimTypeContention
          * @description How a ClaimType settles rival Claims of one slot, as a read shows it.
          *
@@ -6485,17 +5714,6 @@ export interface components {
             kind: "claim_type";
             claim_type: components["schemas"]["ClaimType"];
         };
-        /** ClaimTypeInputProposalResult */
-        ClaimTypeInputProposalResult: {
-            /**
-             * Tag
-             * @default playbill-claim-type-input-proposal-result-v1
-             * @constant
-             */
-            tag?: "playbill-claim-type-input-proposal-result-v1";
-            proposal: components["schemas"]["ProposalInspection"];
-            lint: components["schemas"]["ClaimTypeProposalLint"];
-        };
         /**
          * ClaimTypeInputRecord
          * @description One ClaimType, as authored: state what differs from the defaults.
@@ -6545,13 +5763,11 @@ export interface components {
              * @default {
              *       "roles": [
              *         "normative",
-             *         "environment_binding",
              *         "observation",
              *         "derivation"
              *       ],
              *       "revisable_by_procedures": [
              *         "normative",
-             *         "environment_binding",
              *         "observation",
              *         "derivation"
              *       ]
@@ -6572,7 +5788,7 @@ export interface components {
             /** Cardinality */
             cardinality?: ("one" | "many") | null;
             /** Permitted Roles */
-            permitted_roles?: ("normative" | "observation" | "environment_binding" | "derivation")[] | null;
+            permitted_roles?: ("normative" | "observation" | "derivation")[] | null;
             /**
              * Referent Sensitivity
              * @default identity
@@ -6606,7 +5822,7 @@ export interface components {
             /** Member Descriptions */
             member_descriptions?: components["schemas"]["ClaimTypeMemberDescriptionInput"][] | null;
             /** Default Role */
-            default_role?: ("normative" | "observation" | "environment_binding" | "derivation") | null;
+            default_role?: ("normative" | "observation" | "derivation") | null;
             /** Evidence Requirement */
             evidence_requirement?: ("none" | "self" | "captured") | null;
             /** Revision Evidence */
@@ -6824,46 +6040,6 @@ export interface components {
              * Retire Dependents
              * @description Retire every live Claim of the closure dependents does not name, with this reason, and carry the rest; what retiring a ClaimType (a retired successor) owes its dependents.
              */
-            retire_dependents?: ("was-rescinded" | "was-wrong" | "superseded") | null;
-        };
-        /**
-         * ClaimTypeSuccessionMember
-         * @description One ClaimType succession, its whole closure disposed, as one member.
-         *
-         *     Evolving a committed vocabulary is one epistemic move -- "I need this
-         *     distinction, and here is everything it changes" -- so it is one member of
-         *     one change set, and it admits or refuses with the Claims that speak the new
-         *     vocabulary rather than days after them.
-         *
-         *     `successor` is a whole ClaimType that names its predecessor by identity and
-         *     pins its exact digest, which is what makes it a succession rather than the
-         *     definition `ClaimTypeAuthoringPayload` carries. A retired successor retires
-         *     the ClaimType; its live Claims must then retire with it
-         *     (`retire_dependents`). `dependents` is the exact reverse-pin closure of the
-         *     predecessor over the staged tree -- the accepted tree as this set's
-         *     definition members left it -- and a closure that is not exact refuses.
-         *     Sibling Claims are not in it: members lower in dependency order, so a Claim
-         *     of the succeeded predicate authored in this same set is lowered under the
-         *     successor and lands as an ordinary member.
-         */
-        ClaimTypeSuccessionMember: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-claim-type-succession-authoring-payload-v1";
-            successor: components["schemas"]["ClaimType"];
-            /**
-             * Dependents
-             * @default []
-             */
-            dependents?: components["schemas"]["ClaimTypeSuccessionDependent"][];
-            /**
-             * Carry All
-             * @default false
-             */
-            carry_all?: boolean;
-            /** Retire Dependents */
             retire_dependents?: ("was-rescinded" | "was-wrong" | "superseded") | null;
         };
         /** ClaimVersionReference */
@@ -7340,32 +6516,6 @@ export interface components {
             predecessor_digest?: string | null;
         };
         /**
-         * ContractAuthoringPayload
-         * @description One Contract version: a named, immutable data shape.
-         *
-         *     ``fields`` are typed by the Contract grammar. Lowering writes
-         *     ``contracts/<name>/v<version>.json``, pins each nested ``name@N`` to the
-         *     accepted version's digest, and names version N-1 as the predecessor of
-         *     every later version. An accepted version never changes; author the next.
-         */
-        ContractAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-contract-authoring-payload-v1";
-            /** Name */
-            name: string;
-            /** Version */
-            version: number;
-            /** Description */
-            description?: string | null;
-            /** Fields */
-            fields: {
-                [key: string]: components["schemas"]["ContractField"];
-            };
-        };
-        /**
          * ContractEvidence
          * @description This contract's newest verified exact-bytes Capture about the Subject.
          */
@@ -7649,7 +6799,7 @@ export interface components {
              * Role
              * @description The key Claims' role, when the key field permits more than one.
              */
-            role?: ("normative" | "observation" | "environment_binding") | null;
+            role?: ("normative" | "observation") | null;
             /**
              * Evidence
              * @description What the key Claims cite, as a set's evidence: a section (one this write appends: its text is the author's own words), a file, a Capture, or self, or a sequence of independent citations. Default: the write's `because`.
@@ -7798,29 +6948,6 @@ export interface components {
             /** Else */
             else: string | boolean | number | null;
         };
-        /** DerivedBasis */
-        DerivedBasis: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            basis: "derived";
-            /**
-             * Inputs
-             * @default []
-             */
-            inputs?: components["schemas"]["ArtifactPin"][];
-            /**
-             * Extractions
-             * @default []
-             */
-            extractions?: components["schemas"]["ExtractedBasis"][];
-            /**
-             * Transform Node Ids
-             * @default []
-             */
-            transform_node_ids?: string[];
-        };
         /** DiagnosticFrontier */
         DiagnosticFrontier: {
             /**
@@ -7844,39 +6971,6 @@ export interface components {
              * @default true
              */
             frontier_complete?: boolean;
-        };
-        /** DiagnosticFrontierLimits */
-        DiagnosticFrontierLimits: {
-            /**
-             * Max Diagnostics
-             * @default 128
-             * @constant
-             */
-            max_diagnostics?: 128;
-            /**
-             * Max Blocked Checks
-             * @default 128
-             * @constant
-             */
-            max_blocked_checks?: 128;
-            /**
-             * Max Repair Alternatives
-             * @default 4
-             * @constant
-             */
-            max_repair_alternatives?: 4;
-            /**
-             * Max Repair Bytes
-             * @default 16384
-             * @constant
-             */
-            max_repair_bytes?: 16384;
-            /**
-             * Max Frontier Bytes
-             * @default 1048576
-             * @constant
-             */
-            max_frontier_bytes?: 1048576;
         };
         /**
          * DocConfirmationOutcome
@@ -8396,21 +7490,6 @@ export interface components {
             /** Content Base64 */
             content_base64?: string | null;
         };
-        /**
-         * ExistingCaptureCitationSource
-         * @description Reference one already-materialized Capture without re-authoring its bytes.
-         */
-        ExistingCaptureCitationSource: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-existing-capture-citation-source-v1";
-            /** Capture Digest */
-            capture_digest: string;
-            /** Citation Role */
-            citation_role?: ("evidence" | "copy") | null;
-        };
         /** ExistingCaptureInput */
         ExistingCaptureInput: {
             /**
@@ -8483,16 +7562,16 @@ export interface components {
         };
         /**
          * ExtractField
-         * @description Where one field is read, and how its lexeme becomes a typed value.
+         * @description Where one JSON field is read, and how its lexeme becomes a typed value.
          *
          *     ``at`` is a JSON Pointer relative to the record (or to the document, for a
-         *     header field), or a CSV column name. ``parse`` converts a text lexeme
-         *     (``date``, ``datetime``, ``int``, ``decimal``, ``bool``); ``type`` states
-         *     the field's type where no row Contract does (keys and header fields);
-         *     ``canonicalize: claim_type`` matches an enum member case-insensitively.
-         *     ``presence`` overrides the row Contract's optionality. ``project`` reshapes
-         *     the parsed value: ``utc_date`` (``parse: datetime``) keeps its UTC calendar
-         *     day; ``utc_start_of_day`` (``parse: date``) is that day at 00:00 UTC.
+         *     header field). ``parse`` converts a text lexeme (``date``, ``datetime``,
+         *     ``int``, ``decimal``, ``bool``); ``type`` states the field's type where no
+         *     row Contract does (keys and header fields); ``canonicalize: claim_type``
+         *     matches an enum member case-insensitively. ``presence`` overrides the row
+         *     Contract's optionality. ``project`` reshapes the parsed value: ``utc_date``
+         *     (``parse: datetime``) keeps its UTC calendar day; ``utc_start_of_day``
+         *     (``parse: date``) is that day at 00:00 UTC.
          */
         ExtractField: {
             /** At */
@@ -8534,33 +7613,6 @@ export interface components {
             /** Complete */
             complete: boolean;
             complete_when?: components["schemas"]["ExtractCompleteWhen"] | null;
-        };
-        /** ExtractedBasis */
-        ExtractedBasis: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            basis: "extracted";
-            /** Capture Digest */
-            capture_digest: string;
-            /** Extract Spec Digest */
-            extract_spec_digest: string;
-            /** Extractor Version */
-            extractor_version: string;
-            /** Record Locator */
-            record_locator: string;
-            /** Field Path */
-            field_path: string;
-            /** Record Key */
-            record_key?: {
-                [key: string]: components["schemas"]["JsonValue"];
-            };
-            /**
-             * Transform Node Ids
-             * @default []
-             */
-            transform_node_ids?: string[];
         };
         /**
          * FieldResultType
@@ -9459,9 +8511,9 @@ export interface components {
              */
             member_descriptions?: components["schemas"]["ClaimTypeMemberDescription"][];
             /** Roles */
-            roles: ("normative" | "observation" | "environment_binding" | "derivation")[];
+            roles: ("normative" | "observation" | "derivation")[];
             /** Default Role */
-            default_role?: ("normative" | "observation" | "environment_binding" | "derivation") | null;
+            default_role?: ("normative" | "observation" | "derivation") | null;
             /**
              * Evidence Requirement
              * @enum {string}
@@ -9652,7 +8704,7 @@ export interface components {
             /** Rule Id */
             rule_id: string;
             /** Roles */
-            roles: ("normative" | "observation" | "environment_binding" | "derivation")[];
+            roles: ("normative" | "observation" | "derivation")[];
             /** Contracts */
             contracts: string[];
             /**
@@ -10938,6 +9990,11 @@ export interface components {
             coordinate: components["schemas"]["GetCoordinate"];
             accepted_coordinate?: components["schemas"]["AcceptedCoordinate"] | null;
             live?: components["schemas"]["LiveView"] | null;
+            /**
+             * Notices
+             * @default []
+             */
+            notices?: string[];
             /**
              * Evaluation Time
              * Format: date-time
@@ -12375,47 +11432,6 @@ export interface components {
             max_items?: number | null;
         };
         /**
-         * InheritedBackingPin
-         * @description Exact upstream Claim digest and classification bound to a repin candidate.
-         */
-        InheritedBackingPin: {
-            /** Claim Id */
-            claim_id: string;
-            /** Artifact Digest */
-            artifact_digest: string;
-            /**
-             * Classification
-             * @default value_unchanged
-             * @enum {string}
-             */
-            classification?: "value_unchanged" | "value_changed";
-        };
-        /**
-         * InheritedBackingSource
-         * @description Preserve a revised Claim's complete backing, citations, and non-based-on pins.
-         *
-         *     Used only for governed repin revisions that update ``based_on`` pins on an
-         *     existing live Claim without manufacturing a Capture, re-observation, or
-         *     citation re-bind.
-         *
-         *     ``expected_predecessor_digest`` and ``expected_upstream_pins`` are required
-         *     and bind the repin payload to the exact predecessor and every upstream Claim
-         *     digest and edge classification, so replanning after an upstream moves
-         *     produces a distinct candidate rather than colliding with a stale intent, and
-         *     lowering refuses if any bound digest, target set, or classification diverges.
-         */
-        InheritedBackingSource: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-inherited-backing-source-v1";
-            /** Expected Predecessor Digest */
-            expected_predecessor_digest: string;
-            /** Expected Upstream Pins */
-            expected_upstream_pins: components["schemas"]["InheritedBackingPin"][];
-        };
-        /**
          * InitBaseKit
          * @description The base kit creation installs: ``accepted`` at once, or ``proposed`` under
          *     independent approval, with the proposal that awaits a second approver.
@@ -13537,10 +12553,7 @@ export interface components {
         };
         /**
          * LayoutRecordSet
-         * @description One named record set: where its records are, their key, row Contract and field rules.
-         *
-         *     ``count_at`` names a document field that states how many records the set
-         *     holds; a read is complete only when it equals the records read.
+         * @description One named JSON record set: path, optional key, row Contract, field rules, count_at.
          */
         LayoutRecordSet: {
             /** At */
@@ -13737,69 +12750,6 @@ export interface components {
             permitted_replayability?: ("exact" | "attested_only")[] | null;
             /** Origins */
             origins?: string[] | null;
-        };
-        /**
-         * LineAuthoringPayload
-         * @description Decision-only Line input; lowering owns the exact Procedure and binding pins.
-         *
-         *     An author names the accepted or same-set Procedure by name; lowering pins
-         *     its exact version. ``bindings`` names a ``provider[/build]#operation`` (or
-         *     a ``provider[/build]`` whose one fitting operation is meant) per slot, keyed
-         *     by slot, or ``<invoke node path>.<slot>`` for an invoked child; a slot left
-         *     out is fitted through the signature index (exactly one live operation must
-         *     serve its signature). Lowering records the exact ``{build, operation}``.
-         *     ``acquisition`` declares the acquisition rule per capture output
-         *     (``<alias>.<field>``); one it leaves out runs under the stated core default.
-         *     A budget left unset lowers to the Procedure's own hard caps.
-         *     ``parameters`` is the Procedure's input record, checked against its input
-         *     Contract when the Line lowers. When the Line runs is not its own: Triggers
-         *     aim at it. ``trigger_input`` binds the triggering Capture to one capture
-         *     output, ``<alias>.<field>``, and lowering declares the exact event it accepts.
-         */
-        LineAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-line-authoring-payload-v2";
-            /** Name */
-            name: string;
-            /** Procedure Name */
-            procedure_name: string;
-            /** Bindings */
-            bindings?: {
-                [key: string]: string;
-            };
-            /** Secrets */
-            secrets?: {
-                [key: string]: {
-                    [key: string]: components["schemas"]["LineSecretRef"];
-                };
-            };
-            findings?: components["schemas"]["LineFindings"];
-            /** Acquisition */
-            acquisition?: {
-                [key: string]: components["schemas"]["LineAcquisitionRule"];
-            };
-            /** Max Authority */
-            max_authority?: ("observe" | "propose" | "settle") | null;
-            /** Trigger Input */
-            trigger_input?: string | null;
-            /** Parameters */
-            parameters?: unknown;
-            budgets?: components["schemas"]["LineBudgetsInput"] | null;
-            /** Epsilon */
-            epsilon?: unknown;
-            /**
-             * Occurrence Epoch
-             * @default 1
-             */
-            occurrence_epoch?: number;
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
         };
         /**
          * LineBudgetsInput
@@ -14239,7 +13189,7 @@ export interface components {
             /** Name */
             name: string;
             /** Resolver Kind */
-            resolver_kind?: ("file" | "environment") | null;
+            resolver_kind?: string | null;
         };
         /**
          * LineTarget
@@ -14564,32 +13514,6 @@ export interface components {
             /** To */
             to?: (string | boolean)[] | null;
         };
-        /** MeasuredBasis */
-        MeasuredBasis: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            basis: "measured";
-            /** Capture Digest */
-            capture_digest: string;
-            /** Operation */
-            operation: string;
-            build: components["schemas"]["ArtifactPin"];
-            /** Enumerates */
-            enumerates?: string | null;
-            /** Declared Fields */
-            declared_fields?: {
-                [key: string]: string;
-            };
-            /** Field Path */
-            field_path?: string | null;
-            /**
-             * Transform Node Ids
-             * @default []
-             */
-            transform_node_ids?: string[];
-        };
         /**
          * Membership
          * @description ``left`` is (``in``) or is not (``not_in``) one of the literal members or a list.
@@ -14850,7 +13774,7 @@ export interface components {
              * Operation
              * @enum {string}
              */
-            operation: "cruxible.authoring.example" | "cruxible.authoring.submit" | "cruxible.authoring.bind" | "cruxible.claim.retire" | "cruxible.rebind" | "cruxible.get" | "cruxible.set" | "cruxible.write" | "cruxible.floor.export" | "cruxible.block.depublish" | "cruxible.block.detach" | "cruxible.block.repin" | "cruxible.block.sync" | "cruxible.files.propose" | "cruxible.proposal.readmit" | "cruxible.proposal.approve" | "cruxible.proposal.activate" | "cruxible.compiler.upgrade" | "cruxible.line.enable" | "cruxible.line.evaluate" | "cruxible.line.dispatch" | "cruxible.runbook.run" | "cruxible.action.run" | "cruxible.inbox.list" | "cruxible.prediction.settle" | "cruxible.kit.add" | "cruxible.vocabulary.export" | "hand_edit";
+            operation: "cruxible.claim.retire" | "cruxible.rebind" | "cruxible.get" | "cruxible.set" | "cruxible.write" | "cruxible.floor.export" | "cruxible.block.depublish" | "cruxible.block.detach" | "cruxible.block.repin" | "cruxible.block.sync" | "cruxible.files.propose" | "cruxible.proposal.readmit" | "cruxible.proposal.approve" | "cruxible.proposal.activate" | "cruxible.compiler.upgrade" | "cruxible.line.enable" | "cruxible.line.evaluate" | "cruxible.line.dispatch" | "cruxible.runbook.run" | "cruxible.action.run" | "cruxible.inbox.list" | "cruxible.prediction.settle" | "cruxible.kit.add" | "cruxible.vocabulary.export" | "hand_edit";
             /** Target */
             target: string;
             /** Required Change */
@@ -14891,7 +13815,7 @@ export interface components {
              * Operation
              * @enum {string}
              */
-            operation: "cruxible.authoring.example" | "cruxible.authoring.submit" | "cruxible.authoring.bind" | "cruxible.claim.retire" | "cruxible.rebind" | "cruxible.get" | "cruxible.set" | "cruxible.write" | "cruxible.floor.export" | "cruxible.block.depublish" | "cruxible.block.detach" | "cruxible.block.repin" | "cruxible.block.sync" | "cruxible.files.propose" | "cruxible.proposal.readmit" | "cruxible.proposal.approve" | "cruxible.proposal.activate" | "cruxible.compiler.upgrade" | "cruxible.line.enable" | "cruxible.line.evaluate" | "cruxible.line.dispatch" | "cruxible.runbook.run" | "cruxible.action.run" | "cruxible.inbox.list" | "cruxible.prediction.settle" | "cruxible.kit.add" | "cruxible.vocabulary.export" | "hand_edit";
+            operation: "cruxible.claim.retire" | "cruxible.rebind" | "cruxible.get" | "cruxible.set" | "cruxible.write" | "cruxible.floor.export" | "cruxible.block.depublish" | "cruxible.block.detach" | "cruxible.block.repin" | "cruxible.block.sync" | "cruxible.files.propose" | "cruxible.proposal.readmit" | "cruxible.proposal.approve" | "cruxible.proposal.activate" | "cruxible.compiler.upgrade" | "cruxible.line.enable" | "cruxible.line.evaluate" | "cruxible.line.dispatch" | "cruxible.runbook.run" | "cruxible.action.run" | "cruxible.inbox.list" | "cruxible.prediction.settle" | "cruxible.kit.add" | "cruxible.vocabulary.export" | "hand_edit";
             /** Tool */
             tool: string;
             /**
@@ -14902,7 +13826,7 @@ export interface components {
             /** Profile */
             profile?: "full" | null;
             /** Because */
-            because: ("tier" | "profile" | "authoring" | "author")[];
+            because: ("tier" | "allowlist" | "profile" | "authoring" | "author")[];
             authoring_refusal?: components["schemas"]["AuthoringRefusal"] | null;
         };
         /** NextRequest */
@@ -15038,7 +13962,7 @@ export interface components {
              */
             kind: "none";
             /** Of */
-            of?: (components["schemas"]["LiteralClaimObject"] | components["schemas"]["SubjectClaimObject-Output"]) | null;
+            of?: (components["schemas"]["LiteralClaimObject"] | components["schemas"]["SubjectClaimObject"]) | null;
         };
         /**
          * NoneNormalizer
@@ -15070,41 +13994,6 @@ export interface components {
             op: "not";
             /** Of */
             of: components["schemas"]["Comparison"] | components["schemas"]["Membership"] | components["schemas"]["Presence"] | components["schemas"]["AllOf"] | components["schemas"]["AnyOf"] | components["schemas"]["Not"];
-        };
-        /**
-         * NoteAuthoringPayload
-         * @description Link one workspace section ``about`` Subjects, or unlink it (contracts/notes.py).
-         *
-         *     ``about`` is the note's complete Subject set after this change, sorted and
-         *     unique; empty retires the note when ``about_creations`` is also empty.
-         *     ``about_creations`` names Subjects created by sibling
-         *     ``SubjectCreationAuthoringPayload`` members of the same change set
-         *     (``subject-creation-v1`` addresses), sorted and unique; lowering resolves
-         *     each through the shared creation assignment and unions it into ``about``.
-         *     ``source`` is the section the writer's adapter observed now (heading-path
-         *     label required). Without one the change names the ``note`` and only edits
-         *     its links: they stay on the section bytes the note already retains, so a
-         *     deleted section can still be unlinked.
-         */
-        NoteAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-note-authoring-payload-v1";
-            source?: components["schemas"]["WorkingSelectionObservation"] | null;
-            /** Note */
-            note?: string | null;
-            /**
-             * About
-             * @default []
-             */
-            about?: components["schemas"]["ArtifactIdentity"][];
-            /**
-             * About Creations
-             * @default []
-             */
-            about_creations?: components["schemas"]["SemanticAddress"][];
         };
         /**
          * NumberType
@@ -16227,7 +15116,7 @@ export interface components {
             /** Roles */
             roles?: string[] | null;
             /** Default Role */
-            default_role?: ("normative" | "observation" | "environment_binding" | "derivation") | null;
+            default_role?: ("normative" | "observation" | "derivation") | null;
             /**
              * Member Descriptions
              * @default []
@@ -16643,6 +15532,164 @@ export interface components {
             /** Version */
             version: number;
         };
+        /**
+         * PipelineCasBindingMeta
+         * @description Deterministic pipeline-to-reducer binding metadata pinned by a CAS Python Provider.
+         */
+        PipelineCasBindingMeta: {
+            /** Function Name */
+            function_name: string;
+            /** Operation Name */
+            operation_name: string;
+            /** Serves */
+            serves: string[];
+            /** Input Contract */
+            input_contract: string;
+            /** Output Contract */
+            output_contract: string;
+            /**
+             * Out Capture Field
+             * @default reduced
+             */
+            out_capture_field?: string | null;
+            /**
+             * Record Sets
+             * @default []
+             */
+            record_sets?: string[];
+            /**
+             * Capture Inputs
+             * @default []
+             */
+            capture_inputs?: string[];
+            /**
+             * Optional Files
+             * @default []
+             */
+            optional_files?: string[];
+            /** Observed At Field */
+            observed_at_field?: string | null;
+            /**
+             * Item Holds
+             * @default false
+             */
+            item_holds?: boolean;
+            /** Refusals */
+            refusals?: {
+                [key: string]: string;
+            };
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /**
+             * Steps
+             * @default []
+             */
+            steps?: [
+                string,
+                string
+            ][];
+            /**
+             * Step Bindings
+             * @default []
+             */
+            step_bindings?: components["schemas"]["PipelineCasStepBindingMeta"][];
+            /** File Input Schemas */
+            file_input_schemas?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        /**
+         * PipelineCasStepBindingMeta
+         * @description Per-step operation binding for a composable multi-step CAS Python pipeline.
+         */
+        PipelineCasStepBindingMeta: {
+            /** Step Name */
+            step_name: string;
+            /** Function Name */
+            function_name: string;
+            /** Operation Name */
+            operation_name: string;
+            /** Serves */
+            serves: string[];
+            /** Input Contract */
+            input_contract: string;
+            /** Output Contract */
+            output_contract: string;
+            /**
+             * Out Capture Field
+             * @default reduced
+             */
+            out_capture_field?: string | null;
+            /**
+             * Record Sets
+             * @default []
+             */
+            record_sets?: string[];
+            /**
+             * Capture Inputs
+             * @default []
+             */
+            capture_inputs?: string[];
+            /**
+             * Step Capture Inputs
+             * @default []
+             */
+            step_capture_inputs?: [
+                string,
+                string | null
+            ][];
+            /**
+             * Optional Files
+             * @default []
+             */
+            optional_files?: string[];
+            /** Observed At Field */
+            observed_at_field?: string | null;
+            /**
+             * Item Holds
+             * @default false
+             */
+            item_holds?: boolean;
+            /**
+             * Is Intermediate
+             * @default false
+             */
+            is_intermediate?: boolean;
+            /** Refusals */
+            refusals?: {
+                [key: string]: string;
+            };
+            /**
+             * Description
+             * @default
+             */
+            description?: string;
+            /** File Input Schemas */
+            file_input_schemas?: {
+                [key: string]: {
+                    [key: string]: unknown;
+                };
+            };
+        };
+        /**
+         * PipelinePreviewPins
+         * @description Changed pipeline pins only. Omitted definitions keep their existing pins.
+         */
+        PipelinePreviewPins: {
+            /** Lines */
+            lines: {
+                [key: string]: components["schemas"]["PreviewLinePins"];
+            };
+            /** Definition Digests */
+            definition_digests: {
+                [key: string]: string;
+            };
+        };
         /** PolicyInForce */
         PolicyInForce: {
             /**
@@ -16795,55 +15842,6 @@ export interface components {
             /** Threshold */
             threshold: unknown;
         };
-        /** PreflightCertificate */
-        PreflightCertificate: {
-            /**
-             * Tag
-             * @default playbill-authoring-preflight-certificate-v1
-             * @constant
-             */
-            tag?: "playbill-authoring-preflight-certificate-v1";
-            /** Instance Id */
-            instance_id: string;
-            /** Intent Id */
-            intent_id: string;
-            /** Intent Revision */
-            intent_revision: number;
-            actor: components["schemas"]["AuthenticatedActor"];
-            /** Payload Digest */
-            payload_digest: string;
-            /** Resolved Authoring Digest */
-            resolved_authoring_digest: string;
-            accepted_coordinate: components["schemas"]["AcceptedCoordinate"];
-            compiler_coordinate: components["schemas"]["CompilerCoordinate"];
-            /** Instance Descriptor Digest */
-            instance_descriptor_digest: string;
-            receive_limits: {
-                [key: string]: unknown;
-            };
-            /** Canonical Timestamp */
-            canonical_timestamp: string;
-            /** Proposal Ref */
-            proposal_ref: string;
-            /** Proposal Ref Oid */
-            proposal_ref_oid: string | null;
-            /** Candidate Tree Digest */
-            candidate_tree_digest: string;
-            /** Frontier Digest */
-            frontier_digest: string;
-            /**
-             * @default {
-             *       "max_diagnostics": 128,
-             *       "max_blocked_checks": 128,
-             *       "max_repair_alternatives": 4,
-             *       "max_repair_bytes": 16384,
-             *       "max_frontier_bytes": 1048576
-             *     }
-             */
-            frontier_limits?: components["schemas"]["DiagnosticFrontierLimits"];
-            /** Certificate Digest */
-            certificate_digest: string;
-        };
         /**
          * Presence
          * @description Whether the referenced value is ``present`` (or ``absent``).
@@ -16898,8 +15896,20 @@ export interface components {
             archival_source_ids?: string[];
         };
         /**
+         * PreviewLinePins
+         * @description Only the procedure and provider references resolved during preflight.
+         */
+        PreviewLinePins: {
+            /** Procedure Digest */
+            procedure_digest: string;
+            /** Bindings */
+            bindings: {
+                [key: string]: string;
+            };
+        };
+        /**
          * PrincipalRecord
-         * @description One public principal record stored in the signed genesis tree.
+         * @description One public principal record stored in the signed ledger tree.
          */
         PrincipalRecord: {
             /**
@@ -16913,9 +15923,9 @@ export interface components {
             /**
              * Algorithm
              * @default ed25519-v1
-             * @constant
+             * @enum {string}
              */
-            algorithm?: "ed25519-v1";
+            algorithm?: "ed25519-v1" | "webauthn-es256-v1";
             /** Public Key */
             public_key: string;
             /**
@@ -16929,6 +15939,7 @@ export interface components {
              * @enum {string}
              */
             status?: "active" | "revoked";
+            webauthn?: components["schemas"]["WebAuthnCredentialBinding"] | null;
         };
         /**
          * PriorRefusalCoverage
@@ -17098,44 +16109,6 @@ export interface components {
              *     }
              */
             lifecycle?: components["schemas"]["ArtifactLifecycle"];
-        };
-        /**
-         * ProcedureAuthoringPayload
-         * @description A lowered Procedure: its stored graph and the boundary Contracts core co-proposes.
-         *
-         *     ``generated`` holds the inline fields of each boundary (``input``,
-         *     ``output``, ``params``) the spec declared inline; lowering co-proposes the
-         *     governed Contract ``<procedure>.<role>@N`` for each, versioned with the
-         *     Procedure (a successor reuses version N when its fields are unchanged), and
-         *     points the definition at it. A boundary the spec names (``name@N``) is not
-         *     here. Acquisition rules are not the Procedure's: its Line declares them.
-         */
-        ProcedureAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-procedure-authoring-payload-v5";
-            /** Definition */
-            definition: {
-                [key: string]: unknown;
-            };
-            /**
-             * Activation Policy
-             * @enum {string}
-             */
-            activation_policy: "drain" | "abort" | "snapshot" | "epoch-check";
-            /** Generated */
-            generated?: {
-                [key: string]: {
-                    [key: string]: components["schemas"]["ContractField"];
-                };
-            };
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
         };
         /** ProcedureBudget */
         ProcedureBudget: {
@@ -17503,68 +16476,6 @@ export interface components {
             repeat_attempts?: number;
             /** Read Rows */
             read_rows?: number | null;
-        };
-        /**
-         * ProcedureMandateAuthoringPayload
-         * @description Decision-only grant input; lowering owns every exact digest it pins.
-         *
-         *     The validity window is exactly one of ``expires_at`` or ``expires`` (a
-         *     span such as ``90d``); ``valid_from`` omitted is the intent's timestamp.
-         *     Lowering stores both as concrete UTC instants.
-         */
-        ProcedureMandateAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-procedure-mandate-authoring-payload-v3";
-            /** Name */
-            name: string;
-            /** Line Name */
-            line_name?: string | null;
-            /** Grants */
-            grants?: ("propose" | "settle") | null;
-            /**
-             * Namespace
-             * @default []
-             */
-            namespace?: string[];
-            /** Valid From */
-            valid_from?: string | null;
-            /** Expires At */
-            expires_at?: string | null;
-            /** Expires */
-            expires?: string | null;
-            /**
-             * Scope
-             * @default []
-             */
-            scope?: components["schemas"]["MandateScopeAuthoring"][] | "observations";
-            /**
-             * Include Derived
-             * @default false
-             */
-            include_derived?: boolean;
-            /** Subject Scope */
-            subject_scope?: components["schemas"]["SemanticAddress"][] | null;
-            /** Subjects */
-            subjects?: "expected" | null;
-            condition?: components["schemas"]["MandateConditionAuthoring"] | null;
-            /**
-             * Subject Creation
-             * @default []
-             */
-            subject_creation?: string[];
-            /**
-             * Suspended
-             * @default false
-             */
-            suspended?: boolean;
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
         };
         /**
          * ProcedureMandateInput
@@ -18033,7 +16944,7 @@ export interface components {
              * Code
              * @enum {string}
              */
-            code: "guard_refused" | "decode_invalid" | "decoded_limit_exceeded" | "extract.header_invalid@1" | "extract_decoding_undeclared" | "extract_duplicate_key" | "extract_format_unsupported" | "read_ceiling_exceeded" | "query_contract_violated" | "state_tap_refused" | "repeat_exhausted" | "budget_exhausted" | "runtime_reference_unresolved" | "contract_input_refused" | "contract_output_refused" | "result_not_canonical" | "line_binding_required" | "source_acquisition_unavailable" | "source_material_unavailable" | "terminal_not_available" | "terminal_egress_unverified" | "proposal_item_invalid" | "claims_absence_invalid" | "claims_expect_outside_only_keys" | "claims_enumeration_invalid" | "claims_expect_provider_enumeration_unsupported" | "claims_inverse_unit_unresolved" | "claims_absence_binding_invalid" | "proposal_item_evidence_missing" | "proposal_item_evidence_ambiguous" | "inbox_item_invalid" | "inbox_item_evidence_ambiguous" | "inbox_item_over_budget" | "proposal_lowering_refused" | "proposal_candidate_refused" | "settle_mandate_missing" | "settle_mandate_ambiguous" | "settle_condition_refused" | "settle_publication_refused" | "proposal_target_paths_mismatch" | "proposal_receipt_incomplete" | "effectful_operation_payload_mismatch" | "procedure_mandate_required" | "procedure_mandate_superseded" | "procedure_mandate_expired" | "procedure_mandate_procedure_mismatch" | "procedure_mandate_grant_insufficient" | "procedure_mandate_namespace_mismatch" | "procedure_mandate_not_applicable" | "procedure_authority_admission_invalid" | "procedure_authority_admission_mismatch" | "provider_unavailable" | "cruxible.acquisition.unavailable" | "cruxible.acquisition.stale" | "cruxible.acquisition.oversized" | "cruxible.acquisition.refused" | "cruxible.acquisition.replayability_ineligible" | "cruxible.acquisition.origin_ineligible" | "effect_grant_unrecognized" | "effect_dispatch_requires_actor" | "effect_dispatch_requires_authenticated_actor" | "terminal_authority_capped_by_procedure_terminal_capability" | "terminal_authority_capped_by_line_max_authority" | "terminal_authority_capped_by_propagated_sensitivity" | "terminal_authority_capped_by_mandate_grant" | "provider_acquisition_plan_required" | "provider_acquisition_plan_mismatch" | "workspace_file_read_refused" | "provider_effect_declaration_mismatch" | "unknown_extra" | "budget_wall_clock" | "budget_output_size" | "budget_cost" | "secret_bundle_too_large" | "secret_reference_invalid" | "operation_refused" | "provider_protocol_violation";
+            code: "guard_refused" | "decode_invalid" | "decoded_limit_exceeded" | "extract.header_invalid@1" | "extract_decoding_undeclared" | "extract_duplicate_key" | "extract_format_unsupported" | "read_ceiling_exceeded" | "query_contract_violated" | "state_tap_refused" | "repeat_exhausted" | "budget_exhausted" | "runtime_reference_unresolved" | "contract_input_refused" | "contract_output_refused" | "result_not_canonical" | "line_binding_required" | "source_acquisition_unavailable" | "source_material_unavailable" | "terminal_not_available" | "terminal_egress_unverified" | "proposal_item_invalid" | "claims_absence_invalid" | "claims_expect_outside_only_keys" | "claims_enumeration_invalid" | "claims_expect_provider_enumeration_unsupported" | "claims_inverse_unit_unresolved" | "claims_absence_binding_invalid" | "proposal_item_evidence_missing" | "proposal_item_evidence_ambiguous" | "inbox_item_invalid" | "inbox_item_evidence_ambiguous" | "inbox_item_over_budget" | "proposal_lowering_refused" | "proposal_candidate_refused" | "settle_mandate_missing" | "settle_mandate_ambiguous" | "settle_condition_refused" | "settle_publication_refused" | "proposal_target_paths_mismatch" | "proposal_receipt_incomplete" | "effectful_operation_payload_mismatch" | "procedure_mandate_required" | "procedure_mandate_superseded" | "procedure_mandate_expired" | "procedure_mandate_procedure_mismatch" | "procedure_mandate_grant_insufficient" | "procedure_mandate_namespace_mismatch" | "procedure_mandate_not_applicable" | "procedure_authority_admission_invalid" | "procedure_authority_admission_mismatch" | "provider_unavailable" | "cruxible.acquisition.unavailable" | "cruxible.acquisition.stale" | "cruxible.acquisition.oversized" | "cruxible.acquisition.refused" | "cruxible.acquisition.replayability_ineligible" | "cruxible.acquisition.origin_ineligible" | "effect_grant_unrecognized" | "effect_dispatch_requires_actor" | "effect_dispatch_requires_authenticated_actor" | "terminal_authority_capped_by_procedure_terminal_capability" | "terminal_authority_capped_by_line_max_authority" | "terminal_authority_capped_by_propagated_sensitivity" | "terminal_authority_capped_by_mandate_grant" | "provider_acquisition_plan_required" | "provider_acquisition_plan_mismatch" | "workspace_file_read_refused" | "provider_effect_declaration_mismatch" | "unknown_extra" | "budget_wall_clock" | "budget_output_size" | "budget_cost" | "secret_bundle_too_large" | "secret_reference_invalid" | "provider_build_not_allowed" | "operation_refused" | "provider_protocol_violation";
             /** Message */
             message: string;
             /** Node Id */
@@ -18669,6 +17580,169 @@ export interface components {
              */
             withheld?: "names_the_enabling_credential";
         };
+        /**
+         * ProcedureRunReplayFileCapture
+         * @description One pinned historical file/source Capture reconstructed strictly from CAS.
+         */
+        ProcedureRunReplayFileCapture: {
+            /** Capture Digest */
+            capture_digest: string;
+            /** Content Base64 */
+            content_base64: string;
+            /** Source Identity */
+            source_identity?: string | null;
+            /** Coordinate */
+            coordinate?: {
+                [key: string]: unknown;
+            };
+            /** Observed At */
+            observed_at?: string | null;
+            /** Byte Length */
+            byte_length: number;
+            /** Bytes Digest */
+            bytes_digest: string;
+        };
+        /**
+         * ProcedureRunReplayInputValue
+         * @description One historical pipeline input value extracted from a recorded run for candidate testing.
+         */
+        ProcedureRunReplayInputValue: {
+            /**
+             * Kind
+             * @enum {string}
+             */
+            kind: "file" | "files" | "state" | "value";
+            file?: components["schemas"]["ProcedureRunReplayFileCapture"] | null;
+            /**
+             * Files
+             * @default []
+             */
+            files?: components["schemas"]["ProcedureRunReplayFileCapture"][];
+            /** Value */
+            value?: unknown;
+            /**
+             * Absent
+             * @default false
+             */
+            absent?: boolean;
+        };
+        /**
+         * ProcedureRunReplayInputs
+         * @description Read-only historical run inputs and recorded output for ``pipe.test(cx, from_run=...)``.
+         */
+        ProcedureRunReplayInputs: {
+            /**
+             * Tag
+             * @default cruxible-procedure-run-replay-inputs-v1
+             * @constant
+             */
+            tag?: "cruxible-procedure-run-replay-inputs-v1";
+            /** Run Id */
+            run_id: string;
+            /** Procedure Name */
+            procedure_name: string;
+            bound_coordinate: components["schemas"]["AcceptedCoordinate"];
+            /**
+             * Evaluation Time
+             * Format: date-time
+             */
+            evaluation_time: string;
+            /** Inputs */
+            inputs?: {
+                [key: string]: components["schemas"]["ProcedureRunReplayInputValue"];
+            };
+            /** Recorded */
+            recorded?: {
+                [key: string]: unknown;
+            } | null;
+            /** Recorded Holds */
+            recorded_holds?: {
+                [key: string]: unknown;
+            }[];
+            recorded_refusal?: components["schemas"]["ProcedureRunReplayRefusal"] | null;
+            /** Step Outputs */
+            step_outputs?: {
+                [key: string]: unknown;
+            };
+        };
+        /**
+         * ProcedureRunReplayRefusal
+         * @description Typed refusal observed either in the recorded run or during pinned replay.
+         *
+         *     Next: Inspect ``code``, ``detail_code``, ``details``, ``budget``, ``message``, and
+         *     ``node_id``; compare recorded vs replayed refusals or run
+         *     ``pipe.test(cx, from_run=run_id)`` against a candidate reducer.
+         */
+        ProcedureRunReplayRefusal: {
+            /** Code */
+            code: string;
+            /** Message */
+            message: string;
+            /** Node Id */
+            node_id?: string | null;
+            /** Detail Code */
+            detail_code?: string | null;
+            /** Details */
+            details?: unknown;
+            /** Budget */
+            budget?: {
+                [key: string]: unknown;
+            } | null;
+        };
+        /**
+         * ProcedureRunReplayRequest
+         * @description Read-only request to re-execute a recorded run's pinned original Provider code.
+         */
+        ProcedureRunReplayRequest: {
+            /**
+             * Tag
+             * @default cruxible-procedure-run-replay-request-v1
+             * @constant
+             */
+            tag?: "cruxible-procedure-run-replay-request-v1";
+        };
+        /**
+         * ProcedureRunReplayResult
+         * @description Result of daemon-side pinned original replay (read-only; never mutates accepted state).
+         *
+         *     Next: Check ``matched`` (True when replayed output reproduces ``recorded``), inspect
+         *     ``recorded`` vs ``replayed`` and ``step_outputs``, or test candidate code with
+         *     ``pipe.test(cx, from_run=result.run_id)``.
+         */
+        ProcedureRunReplayResult: {
+            /**
+             * Tag
+             * @default cruxible-procedure-run-replay-v1
+             * @constant
+             */
+            tag?: "cruxible-procedure-run-replay-v1";
+            /** Run Id */
+            run_id: string;
+            /** Procedure Name */
+            procedure_name: string;
+            bound_coordinate: components["schemas"]["AcceptedCoordinate"];
+            /**
+             * Evaluation Time
+             * Format: date-time
+             */
+            evaluation_time: string;
+            /** Recorded */
+            recorded?: unknown;
+            /** Replayed */
+            replayed?: unknown;
+            /** Matched */
+            matched: boolean;
+            recorded_refusal?: components["schemas"]["ProcedureRunReplayRefusal"] | null;
+            replayed_refusal?: components["schemas"]["ProcedureRunReplayRefusal"] | null;
+            /** Step Outputs */
+            step_outputs?: {
+                [key: string]: unknown;
+            };
+            /** Provider Digests */
+            provider_digests?: {
+                [key: string]: string;
+            };
+        };
         /** ProcedureRunRequest */
         ProcedureRunRequest: {
             resolution_contract?: components["schemas"]["ResolutionContractReference"] | null;
@@ -18818,15 +17892,6 @@ export interface components {
             result_bytes_cap?: number | null;
             /** Repeat Attempts Cap */
             repeat_attempts_cap?: number | null;
-        };
-        /** ProcedureRuntimePolicyAuthoringPayload */
-        ProcedureRuntimePolicyAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-procedure-runtime-policy-authoring-payload-v1";
-            procedure_runtime_policy: components["schemas"]["ProcedureRuntimePolicy"];
         };
         /** ProcedureRuntimePolicyInput */
         ProcedureRuntimePolicyInput: {
@@ -19665,81 +18730,6 @@ export interface components {
             };
         };
         /**
-         * ProposalReceiveLimits
-         * @description Every bound proposal receive enforces before a single member is parsed.
-         *
-         *     The file-count and aggregate-byte ceilings track the adoption posture of
-         *     `TreeReadLimits`: a proposal carries the whole candidate tree, so a receive
-         *     ceiling below the tree-read ceiling would make a legally accepted instance
-         *     unproposable. The other three keep receive itself bounded no matter how
-         *     large the accepted tree has grown -- how many members one submission may
-         *     change, how large a single member may be, and how deep a member path may
-         *     nest -- so an oversized submission is refused on cheap metadata instead of
-         *     after parsing.
-         *
-         *     The last two are ADVERTISEMENTS rather than receive gates, and they are here
-         *     because this is the object a caller reads to learn what a submission may
-         *     carry. The ledger writes its record OF a change set as one blob, measured
-         *     against the per-blob ceiling; a set that satisfies every receive bound above
-         *     could once still exceed it, which was discovered only at activation, after
-         *     the compile. Advertising the ceiling and the per-entry cost next to the
-         *     member budget lets a caller compute the member count that fits before
-         *     authoring anything.
-         *
-         *     They are no longer a SECOND budget. At the 4 MiB ceiling this shipped with,
-         *     only 372 entries fit -- far below `max_changed_members` -- so the two numbers
-         *     stood side by side bounding different things, one what receive accepts and
-         *     one what the ledger can record. The per-blob ceiling is now 64 MiB and they
-         *     are ONE number: 5,000 entries at 11,264 bytes each project to 56,320,000
-         *     bytes, about 53.7 MiB, so the advertised member budget fits under the record
-         *     ceiling with room left, and `max_change_set_members` (5,957 at the defaults)
-         *     is a derived reading of the same budget rather than a competing one.
-         *
-         *     What both bound is RECORD ENTRIES, not authored members: the record holds one
-         *     entry per path the set lowers to, and a member may lower to several -- a
-         *     ClaimType succession writes one per dependent it dispositions, a retirement
-         *     one per Claim in its closure. `max_change_set_members` is therefore the
-         *     entry budget, and a set of that many 1:1 members is the largest set it
-         *     names exactly.
-         */
-        ProposalReceiveLimits: {
-            /**
-             * Max Files
-             * @default 250000
-             */
-            max_files?: number;
-            /**
-             * Max Changed Members
-             * @default 5000
-             */
-            max_changed_members?: number;
-            /**
-             * Max File Bytes
-             * @default 8388608
-             */
-            max_file_bytes?: number;
-            /**
-             * Max Total Bytes
-             * @default 536870912
-             */
-            max_total_bytes?: number;
-            /**
-             * Max Path Depth
-             * @default 8
-             */
-            max_path_depth?: number;
-            /**
-             * Max Change Set Record Bytes
-             * @default 67108864
-             */
-            max_change_set_record_bytes?: number;
-            /**
-             * Change Set Record Bytes Per Member
-             * @default 11264
-             */
-            change_set_record_bytes_per_member?: number;
-        };
-        /**
          * ProposalRecompiled
          * @description Review the new proposal normally; this call recorded no approval for it.
          *
@@ -19912,6 +18902,22 @@ export interface components {
             prior_refusal_coverage?: components["schemas"]["PriorRefusalCoverage"] | null;
             compiler_upgrade?: components["schemas"]["CompilerUpgradeNotice"] | null;
             withheld?: components["schemas"]["BodyRestricted"] | null;
+            /** Authoring Origins */
+            authoring_origins?: {
+                [key: string]: {
+                    [key: string]: "explicit" | "defaulted" | "inferred" | "inherited";
+                };
+            };
+            /**
+             * Requires Admin
+             * @default false
+             */
+            requires_admin?: boolean;
+            /**
+             * Code Diffs
+             * @default []
+             */
+            code_diffs?: components["schemas"]["ReviewedProviderCodeDiff"][];
         };
         /** ProposalReviewSummary */
         ProposalReviewSummary: {
@@ -19986,6 +18992,16 @@ export interface components {
              * @enum {string}
              */
             required_tier: "governed_write" | "graph_write" | "admin";
+            /**
+             * Requires Admin
+             * @default false
+             */
+            requires_admin?: boolean;
+            /**
+             * Code Diffs
+             * @default []
+             */
+            code_diffs?: components["schemas"]["ReviewedProviderCodeDiff"][];
             /**
              * Activation Policy
              * @enum {string}
@@ -20111,91 +19127,6 @@ export interface components {
             already_withdrawn?: boolean;
             coordinate?: components["schemas"]["AcceptedCoordinate"] | null;
         };
-        /** ProposeBuiltinClaimTypeRequest */
-        ProposeBuiltinClaimTypeRequest: {
-            /**
-             * Tag
-             * @default cruxible-builtin-claim-type-propose-request-v1
-             * @constant
-             */
-            tag?: "cruxible-builtin-claim-type-propose-request-v1";
-            /**
-             * Builtin
-             * @enum {string}
-             */
-            builtin: "semantic.alias" | "semantic.distinct_from";
-            /** Proposal Name */
-            proposal_name: string;
-            base?: components["schemas"]["AcceptedCoordinate"] | null;
-            /**
-             * Dry Run
-             * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
-             */
-            dry_run?: boolean | null;
-            /**
-             * At
-             * @description The coordinate a preview answered with: its git oid, or for a change to operational state its state digest (either may be shortened to a unique prefix of 12+ hex characters). A commit carrying it refuses cruxible.preview.state_moved if that state moved since. Required to commit a change that cannot be undone.
-             */
-            at?: string | null;
-            /**
-             * Accept
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-        };
-        /** ProposeCaptureContractRequest */
-        ProposeCaptureContractRequest: {
-            input: components["schemas"]["CaptureContractInputRecord"];
-            /** Proposal Name */
-            proposal_name: string;
-            base?: components["schemas"]["AcceptedCoordinate"] | null;
-            /**
-             * Dry Run
-             * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
-             */
-            dry_run?: boolean | null;
-            /**
-             * At
-             * @description The coordinate a preview answered with: its git oid, or for a change to operational state its state digest (either may be shortened to a unique prefix of 12+ hex characters). A commit carrying it refuses cruxible.preview.state_moved if that state moved since. Required to commit a change that cannot be undone.
-             */
-            at?: string | null;
-            /**
-             * Accept
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-        };
-        /** ProposeClaimTypeInputRequest */
-        ProposeClaimTypeInputRequest: {
-            /**
-             * Tag
-             * @default playbill-claim-type-input-propose-request-v1
-             * @constant
-             */
-            tag?: "playbill-claim-type-input-propose-request-v1";
-            input: components["schemas"]["ClaimTypeInputRecord"];
-            /** Proposal Name */
-            proposal_name: string;
-            base?: components["schemas"]["AcceptedCoordinate"] | null;
-            /**
-             * Dry Run
-             * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
-             */
-            dry_run?: boolean | null;
-            /**
-             * At
-             * @description The coordinate a preview answered with: its git oid, or for a change to operational state its state digest (either may be shortened to a unique prefix of 12+ hex characters). A commit carrying it refuses cruxible.preview.state_moved if that state moved since. Required to commit a change that cannot be undone.
-             */
-            at?: string | null;
-            /**
-             * Accept
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-        };
         /** ProposeDocumentRequest */
         ProposeDocumentRequest: {
             shell: components["schemas"]["DocumentShell"];
@@ -20301,6 +19232,20 @@ export interface components {
             pinned_by?: number;
         };
         /**
+         * ProviderCasWheelDependencyPin
+         * @description One dependency wheel stored in instance CAS alongside a staged provider wheel.
+         */
+        ProviderCasWheelDependencyPin: {
+            /** Name */
+            name: string;
+            /** Version */
+            version: string;
+            /** Filename */
+            filename: string;
+            /** Sha256 */
+            sha256: string;
+        };
+        /**
          * ProviderCatalog
          * @description Installed Providers, then the packages the configured repository offers.
          */
@@ -20323,6 +19268,63 @@ export interface components {
             packages?: components["schemas"]["ProviderPackageSummary"][];
             /** Detail */
             detail?: string | null;
+        };
+        /**
+         * ProviderCodeInput
+         * @description Stage pipeline-private executable Provider code (CAS ``.py`` or ``.whl``) atomically.
+         */
+        ProviderCodeInput: {
+            /**
+             * @description discriminator enum property added by openapi-typescript
+             * @enum {string}
+             */
+            kind: "provider_code";
+            /** Provider Name */
+            provider_name: string;
+            /** Control Domain */
+            control_domain?: string | null;
+            /**
+             * Artifact Kind
+             * @enum {string}
+             */
+            artifact_kind: "cas_python" | "cas_wheel";
+            /** Source Digest */
+            source_digest: string;
+            /** Filename */
+            filename: string;
+            /**
+             * Version
+             * @default 0.1.0
+             */
+            version?: string;
+            pipeline_binding?: components["schemas"]["PipelineCasBindingMeta"] | null;
+            /** Lock Digest */
+            lock_digest?: string | null;
+            /**
+             * Dependency Wheels
+             * @default []
+             */
+            dependency_wheels?: components["schemas"]["ProviderCasWheelDependencyPin"][];
+            /**
+             * Offline
+             * @default false
+             */
+            offline?: boolean;
+            /**
+             * Extras
+             * @default []
+             */
+            extras?: string[];
+            /** Source Sha256 */
+            source_sha256?: string | null;
+            /** Inline Content Base64 */
+            inline_content_base64?: string | null;
+            /** Inline Lock Base64 */
+            inline_lock_base64?: string | null;
+            /** Inline Dependency Base64 */
+            inline_dependency_base64?: {
+                [key: string]: string;
+            };
         };
         /** ProviderEgressObservation */
         ProviderEgressObservation: {
@@ -20722,11 +19724,8 @@ export interface components {
              * @default
              */
             purpose?: string;
-            /**
-             * Resolver Kind
-             * @enum {string}
-             */
-            resolver_kind: "file" | "environment";
+            /** Resolver Kind */
+            resolver_kind?: string | null;
         };
         /** ProviderWheelObject */
         ProviderWheelObject: {
@@ -20869,7 +19868,7 @@ export interface components {
              * Role
              * @enum {string}
              */
-            role: "normative" | "observation" | "environment_binding" | "derivation";
+            role: "normative" | "observation" | "derivation";
             /** Qualifier */
             qualifier?: string | null;
         };
@@ -21156,16 +20155,6 @@ export interface components {
              *     }
              */
             lifecycle?: components["schemas"]["ArtifactLifecycle"];
-        };
-        /** QueryDefinitionAuthoringPayload */
-        QueryDefinitionAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-query-definition-authoring-payload-v1";
-            /** Query Definition */
-            query_definition: components["schemas"]["QuerySpecInput"] | (components["schemas"]["QueryDefinitionSpec"] | components["schemas"]["QueryDefinition"]);
         };
         /** QueryDefinitionInput */
         QueryDefinitionInput: {
@@ -22330,12 +21319,14 @@ export interface components {
         };
         /**
          * ReadNode
-         * @description A read of accepted state: one named Query, or one ClaimType's Claims about a Subject.
+         * @description A read of accepted state (Query or ClaimType) or a governed SourceRegistration.
          *
-         *     Exactly one of ``query`` and ``claim_type`` is set. A read runs to the end:
-         *     it evaluates under the run's Procedure read ceiling, never the Query's
-         *     interactive budgets, and refuses ``read_ceiling_exceeded`` rather than
-         *     returning a clipped result.
+         *     Exactly one of ``query``, ``claim_type``, and ``source_id`` is set.
+         *     An accepted-state read runs to the end under the run's Procedure read ceiling
+         *     and refuses ``read_ceiling_exceeded`` rather than returning a clipped result.
+         *     A Source read binds a governed ``SourceRegistration`` at admission into the
+         *     landed-capture plane under its pinned ``capture_contract`` (exposing field
+         *     ``capture``), replacing legacy fake workspace-file sentinel bindings.
          */
         ReadNode: {
             /**
@@ -22361,6 +21352,14 @@ export interface components {
             cardinality?: "one" | "all";
             /** Limit */
             limit?: number | null;
+            /** Source Id */
+            source_id?: string | null;
+            /** Source Class */
+            source_class?: ("workspace" | "snapshot" | "remote") | null;
+            capture_contract?: components["schemas"]["ArtifactNameRef"] | null;
+            /** Logical Source */
+            logical_source?: string | null;
+            acquisition?: components["schemas"]["LineAcquisitionRule"] | null;
             /** As */
             as: string;
             /** Next */
@@ -22381,10 +21380,13 @@ export interface components {
         };
         /**
          * ReadStep
-         * @description A read of accepted state: a named ``query`` with ``params``, or one ClaimType.
+         * @description A read of accepted state (``query`` or ``claim_type``) or a governed Source (``source_id``).
          *
+         *     A Query read names ``query`` and optional ``params``.
          *     A Claim read names ``claim_type`` and its ``subject`` (and optionally its
          *     ``subject_kind``); ``all: N`` reads at most N Claims instead of one.
+         *     A Source read names ``source_id`` and ``capture_contract`` (and optionally
+         *     ``source_class``, ``logical_source``, and ``acquisition``).
          */
         ReadStep: {
             /** Id */
@@ -22406,6 +21408,15 @@ export interface components {
             subject_kind?: string | null;
             /** All */
             all?: number | null;
+            /** Source Id */
+            source_id?: string | null;
+            /** Source Class */
+            source_class?: ("workspace" | "snapshot" | "remote") | null;
+            /** Capture Contract */
+            capture_contract?: string | null;
+            /** Logical Source */
+            logical_source?: string | null;
+            acquisition?: components["schemas"]["LineAcquisitionRule"] | null;
         };
         /**
          * RebindChange
@@ -22975,15 +21986,6 @@ export interface components {
              */
             lifecycle?: components["schemas"]["ArtifactLifecycle"];
         };
-        /** ResolutionContractAuthoringPayload */
-        ResolutionContractAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-resolution-contract-authoring-payload-v1";
-            resolution_contract: components["schemas"]["ResolutionContract"];
-        };
         /**
          * ResolutionContractInput
          * @description A ResolutionContract whose hypothesis may be named by Claim ID.
@@ -23112,15 +22114,6 @@ export interface components {
             public_uri: string | null;
         };
         /**
-         * ResolvedTriggerCaptureContract
-         * @description The contract identity a Trigger resolved during this prepare or preview.
-         */
-        ResolvedTriggerCaptureContract: {
-            /** Trigger Name */
-            trigger_name: string;
-            event: components["schemas"]["CaptureEventNameSelector"];
-        };
-        /**
          * ResultType
          * @description ``variant{record: record<C>, invalid_record, duplicate}``; consumed via ``.records``.
          */
@@ -23164,72 +22157,6 @@ export interface components {
             /**
              * With Claims
              * @description Subject target: also retire its live Claims.
-             * @default false
-             */
-            with_claims?: boolean;
-        };
-        /** RetireRequest */
-        RetireRequest: {
-            /**
-             * Because
-             * @description Why: the change set's rationale.
-             */
-            because: string;
-            /**
-             * Dry Run
-             * @description Run every check up to the commit and write nothing.
-             * @default false
-             */
-            dry_run?: boolean;
-            /**
-             * Accept
-             * @description if_allowed: accept in this call when policy lets you; never: only propose.
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-            /**
-             * At
-             * @description The coordinate you read at (a git oid or a unique 12+ hex prefix). A set refuses if its slot changed since; default: the current head.
-             */
-            at?: components["schemas"]["AcceptedCoordinate"] | string | null;
-            /**
-             * Surface
-             * @default mcp
-             * @enum {string}
-             */
-            surface?: "mcp" | "cli" | "sdk";
-            /**
-             * Full Coordinate
-             * @default false
-             */
-            full_coordinate?: boolean;
-            /**
-             * Full Ids
-             * @default false
-             */
-            full_ids?: boolean;
-            /**
-             * Tag
-             * @default playbill-retire-request-v1
-             * @constant
-             */
-            tag?: "playbill-retire-request-v1";
-            /** Target */
-            target: string | components["schemas"]["SlotRef"];
-            /**
-             * Reason
-             * @default was-rescinded
-             * @enum {string}
-             */
-            reason?: "was-rescinded" | "was-wrong" | "superseded";
-            /**
-             * Expect
-             * @description Compare-and-set: the value(s) you read, [] for none; else slot_changed.
-             */
-            expect?: (boolean | number | string | unknown[]) | null;
-            /**
-             * With Claims
              * @default false
              */
             with_claims?: boolean;
@@ -23687,7 +22614,11 @@ export interface components {
             /** Version */
             version?: string | null;
             /** Materialization */
-            materialization?: ("registry" | "local") | null;
+            materialization?: ("registry" | "local" | "cas_python" | "cas_wheel") | null;
+            /** Source Digest */
+            source_digest?: string | null;
+            /** Code Diff */
+            code_diff?: string | null;
             /**
              * Capture Contracts
              * @default []
@@ -24016,6 +22947,59 @@ export interface components {
             prior_refusals?: components["schemas"]["PriorRefusalReceipt"][];
         };
         /**
+         * ReviewedProviderCodeDiff
+         * @description Staged executable code summary and source/unified diff for one Provider member.
+         */
+        ReviewedProviderCodeDiff: {
+            /** Provider */
+            provider: string;
+            /** Build */
+            build?: string | null;
+            /**
+             * Action
+             * @enum {string}
+             */
+            action: "created" | "revised" | "retired";
+            /**
+             * Artifact Kind
+             * @enum {string}
+             */
+            artifact_kind: "cas_python" | "cas_wheel" | "package";
+            /** Source Digest */
+            source_digest?: string | null;
+            /** Predecessor Source Digest */
+            predecessor_source_digest?: string | null;
+            /** Wheel Digest */
+            wheel_digest?: string | null;
+            /** Predecessor Wheel Digest */
+            predecessor_wheel_digest?: string | null;
+            /** Filename */
+            filename?: string | null;
+            /** Diff */
+            diff?: string | null;
+            /**
+             * Diff Truncated
+             * @default false
+             */
+            diff_truncated?: boolean;
+        };
+        /** RotateDaemonKeyRequest */
+        RotateDaemonKeyRequest: {
+            /** Proposal Name */
+            proposal_name: string;
+            base?: components["schemas"]["AcceptedCoordinate"] | null;
+            /**
+             * Dry Run
+             * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
+             */
+            dry_run?: boolean | null;
+            /**
+             * At
+             * @description The coordinate a preview answered with: its git oid, or for a change to operational state its state digest (either may be shortened to a unique prefix of 12+ hex characters). A commit carrying it refuses cruxible.preview.state_moved if that state moved since. Required to commit a change that cannot be undone.
+             */
+            at?: string | null;
+        };
+        /**
          * RunCompleteness
          * @description A run's completeness summary: present when incomplete or when expect met ``within``.
          *
@@ -24189,36 +23173,6 @@ export interface components {
             line?: string | null;
             /** Nodes Done */
             nodes_done: number;
-        };
-        /**
-         * RunbookAuthoringPayload
-         * @description One Runbook decision (D-R36): an ordered list of Lines, Procedures and internal actions.
-         *
-         *     No branching, no parameters of its own and no new action kinds: each Line
-         *     step runs as that Line's manual occurrence, on its own parameters and
-         *     authority; a Procedure step runs every live Line of that Procedure, in
-         *     Line-name order. ``retire`` retires the accepted Runbook (``steps`` then unused).
-         */
-        RunbookAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-runbook-authoring-payload-v1";
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Steps
-             * @default []
-             */
-            steps?: components["schemas"]["RunbookStepAuthoring"][];
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
         };
         /**
          * RunbookInput
@@ -24774,7 +23728,8 @@ export interface components {
             permission_mode: "read_only" | "governed_write" | "graph_write" | "admin";
             /** Label */
             label?: string | null;
-            principal_proof?: components["schemas"]["RuntimeCredentialPrincipalProof"] | null;
+            /** Principal Proof */
+            principal_proof?: components["schemas"]["RuntimeCredentialPrincipalProofV2"] | components["schemas"]["RuntimeCredentialPrincipalProof"] | null;
             /**
              * Dry Run
              * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
@@ -24842,12 +23797,33 @@ export interface components {
         };
         /**
          * RuntimeCredentialPrincipalProof
-         * @description A mint statement and the principal's Ed25519 signature over it.
+         * @description Frozen v1 mint statement and the principal's Ed25519 signature over it.
          */
         RuntimeCredentialPrincipalProof: {
             statement: components["schemas"]["RuntimeCredentialMintStatement"];
             /** Signature */
             signature: string;
+        };
+        /**
+         * RuntimeCredentialPrincipalProofV2
+         * @description Explicit-algorithm v2 principal consent envelope for credential mint/rotate.
+         */
+        RuntimeCredentialPrincipalProofV2: {
+            /**
+             * Tag
+             * @default cruxible-runtime-credential-proof-v2
+             * @constant
+             */
+            tag?: "cruxible-runtime-credential-proof-v2";
+            statement: components["schemas"]["RuntimeCredentialMintStatement"];
+            /**
+             * Algorithm
+             * @enum {string}
+             */
+            algorithm: "ed25519-v1" | "webauthn-es256-v1";
+            /** Signature */
+            signature: string;
+            webauthn?: components["schemas"]["WebAuthnAssertionEvidence"] | null;
         };
         /** RuntimeCredentialResult */
         RuntimeCredentialResult: {
@@ -24863,7 +23839,8 @@ export interface components {
         };
         /** RuntimeCredentialRotateRequest */
         RuntimeCredentialRotateRequest: {
-            principal_proof?: components["schemas"]["RuntimeCredentialPrincipalProof"] | null;
+            /** Principal Proof */
+            principal_proof?: components["schemas"]["RuntimeCredentialPrincipalProofV2"] | components["schemas"]["RuntimeCredentialPrincipalProof"] | null;
             /**
              * Dry Run
              * @description true: run every check up to the commit and write nothing, answering with a would_* status; false: commit. Omitted: this operation's default (a change derived across several artifacts, or one that cannot be undone, previews).
@@ -24969,16 +23946,6 @@ export interface components {
              * @description The text that backs the value.
              */
             self: string;
-        };
-        /** SelfSourceBody */
-        SelfSourceBody: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-self-source-body-v1";
-            /** Content Base64 */
-            content_base64: string;
         };
         /** SelfSourceInput */
         SelfSourceInput: {
@@ -25117,7 +24084,7 @@ export interface components {
              * Role
              * @description Only when the field permits more than one role.
              */
-            role?: ("normative" | "observation" | "environment_binding") | null;
+            role?: ("normative" | "observation") | null;
             /**
              * Evidence
              * @description Default: the write's `because` as self evidence.
@@ -25141,94 +24108,6 @@ export interface components {
              * @default false
              */
             keep_citations?: boolean;
-        };
-        /** SetRequest */
-        SetRequest: {
-            /**
-             * Because
-             * @description Why: the change set's rationale.
-             */
-            because: string;
-            /**
-             * Dry Run
-             * @description Run every check up to the commit and write nothing.
-             * @default false
-             */
-            dry_run?: boolean;
-            /**
-             * Accept
-             * @description if_allowed: accept in this call when policy lets you; never: only propose.
-             * @default if_allowed
-             * @enum {string}
-             */
-            accept?: "if_allowed" | "never";
-            /**
-             * At
-             * @description The coordinate you read at (a git oid or a unique 12+ hex prefix). A set refuses if its slot changed since; default: the current head.
-             */
-            at?: components["schemas"]["AcceptedCoordinate"] | string | null;
-            /**
-             * Surface
-             * @default mcp
-             * @enum {string}
-             */
-            surface?: "mcp" | "cli" | "sdk";
-            /**
-             * Full Coordinate
-             * @default false
-             */
-            full_coordinate?: boolean;
-            /**
-             * Full Ids
-             * @default false
-             */
-            full_ids?: boolean;
-            /**
-             * Tag
-             * @default playbill-set-request-v1
-             * @constant
-             */
-            tag?: "playbill-set-request-v1";
-            /**
-             * Subject
-             * @description kind/id (or kind/alias, kind/key; '@' optional).
-             */
-            subject: string;
-            /**
-             * Field
-             * @description A field as orient names it, or its predicate.
-             */
-            field: string;
-            /** Value */
-            value: (boolean | number | string | unknown[]) | components["schemas"]["NoneValue"];
-            /** Role */
-            role?: ("normative" | "observation" | "environment_binding") | null;
-            /** Evidence */
-            evidence?: (components["schemas"]["SelfEvidence"] | components["schemas"]["CaptureEvidence"] | components["schemas"]["FileEvidence"] | components["schemas"]["ContractEvidence"] | components["schemas"]["SectionEvidence"] | components["schemas"]["SnapshotEvidence"]) | (components["schemas"]["SelfEvidence"] | components["schemas"]["CaptureEvidence"] | components["schemas"]["FileEvidence"] | components["schemas"]["ContractEvidence"] | components["schemas"]["SectionEvidence"] | components["schemas"]["SnapshotEvidence"])[] | null;
-            /**
-             * Contend
-             * @default false
-             */
-            contend?: boolean;
-            /**
-             * Expect
-             * @description Compare-and-set: the value(s) you read, [] for none; else slot_changed.
-             */
-            expect?: (boolean | number | string | unknown[]) | null;
-            /** Based On */
-            based_on?: string[] | null;
-            /**
-             * Keep Citations
-             * @description Carry forward the revised live Claim's current non-self Captures (evidence/copy, excluding coordinator_self_source) alongside any new evidence.
-             * @default false
-             */
-            keep_citations?: boolean;
-            /**
-             * Sources
-             * @description Governed Sources to register or reuse atomically with this write.
-             * @default []
-             */
-            sources?: components["schemas"]["WriteSourceRegistration"][];
         };
         /**
          * SettleRequest
@@ -25532,10 +24411,11 @@ export interface components {
          */
         SnapshotSelectionObservation: {
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Tag
+             * @default cruxible-snapshot-selection-observation-v1
+             * @constant
              */
-            tag: "cruxible-snapshot-selection-observation-v1";
+            tag?: "cruxible-snapshot-selection-observation-v1";
             /** Source Id */
             source_id: string;
             /** Source Content Digest */
@@ -25586,35 +24466,17 @@ export interface components {
             label?: string | null;
         };
         /**
-         * SourceAuthoringPayload
-         * @description One governed SourceRegistration decision (`sources/<source_id>.json`).
+         * SourceAdmissionCaptureEvidence
+         * @description Governed source-admission evidence carrying no Provider or Procedure receipt.
          */
-        SourceAuthoringPayload: {
+        SourceAdmissionCaptureEvidence: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
-            tag: "cruxible-source-authoring-payload-v1";
-            /** Source Id */
-            source_id: string;
-            /** Spec */
-            spec?: (components["schemas"]["WorkspaceSourceSpec"] | components["schemas"]["RemoteSourceSpec"] | components["schemas"]["SnapshotSourceSpec"]) | null;
-            /** Media Type */
-            media_type?: string | null;
-            /** Document Id */
-            document_id?: string | null;
-            /**
-             * Replace
-             * @default false
-             */
-            replace?: boolean;
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
-            /** Predecessor Digest */
-            predecessor_digest?: string | null;
+            tag: "cruxible-capture-source-admission-evidence-v1";
+            /** Source Admission Receipt Digest */
+            source_admission_receipt_digest: string;
         };
         /**
          * SourceCaptureAdmissionRequest
@@ -25914,6 +24776,55 @@ export interface components {
             lifecycle?: components["schemas"]["ArtifactLifecycle"];
         };
         /**
+         * SqlReadRequest
+         * @description One bounded read-only ``SELECT`` query against an accepted coordinate's logical views.
+         */
+        SqlReadRequest: {
+            /** Sql */
+            sql: string;
+            /**
+             * Params
+             * @default []
+             */
+            params?: (string | number | boolean | null)[];
+            /**
+             * Limit
+             * @default 200
+             */
+            limit?: number;
+            /** At */
+            at?: components["schemas"]["AcceptedCoordinate"] | string | null;
+            /**
+             * Timeout Ms
+             * @default 2000
+             */
+            timeout_ms?: number;
+        };
+        /**
+         * SqlReadResponse
+         * @description Bounded result rows from a read-only ``POST /api/v1/{instance_id}/sql`` query.
+         */
+        SqlReadResponse: {
+            coordinate: components["schemas"]["AcceptedCoordinate"];
+            /** Columns */
+            columns: string[];
+            /** Rows */
+            rows: {
+                [key: string]: string | number | boolean | null;
+            }[];
+            /** Row Count */
+            row_count: number;
+            /** Truncated */
+            truncated: boolean;
+            /** Redacted Restricted Citations */
+            redacted_restricted_citations: boolean;
+            /**
+             * Notices
+             * @default []
+             */
+            notices?: string[];
+        };
+        /**
          * StateCoordinate
          * @description The operational state one change was evaluated against.
          *
@@ -25997,90 +24908,14 @@ export interface components {
             /** Member */
             member: string;
         };
-        /**
-         * SubjectAuthoringPayload
-         * @description A transition of an existing Subject (its successor, e.g. retiring it).
-         *
-         *     A new Subject is never authored this way: core names it, so it is created by
-         *     ``SubjectCreationAuthoringPayload`` (its kind and key), and lowering refuses
-         *     a shell naming a Subject that does not exist (``subject_id_not_assigned``).
-         */
-        SubjectAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-subject-authoring-payload-v1";
-            subject: components["schemas"]["SubjectShell"];
-        };
         /** SubjectClaimObject */
-        "SubjectClaimObject-Input": {
+        SubjectClaimObject: {
             /**
              * @description discriminator enum property added by openapi-typescript
              * @enum {string}
              */
             kind: "subject";
             address: components["schemas"]["SemanticAddress"];
-        };
-        /** SubjectClaimObject */
-        "SubjectClaimObject-Output": {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            kind: "subject";
-            address: components["schemas"]["SemanticAddress"];
-        };
-        /**
-         * SubjectCreationAuthoringPayload
-         * @description Create one Subject by its kind and key; core assigns its id (identity D1).
-         *
-         *     ``key`` holds the key parts of a keyed kind (each key ClaimType by predicate,
-         *     or by its last name under the kind) and is empty for a minted kind. Lowering
-         *     canonicalizes each value by its key ClaimType's form and looks the key up: no
-         *     live Subject holds it -- create; exactly one -- resolve to it, creating
-         *     nothing; several -- refuse (``key_ambiguous``). A creation writes the Subject
-         *     under the id core assigns (the readable rendering of the canonical key, or a
-         *     minted id) with one key Claim per part, citing ``source`` (the rationale as
-         *     the author's own words when absent). A cited existing section or file is a
-         *     working selection (``citation_role`` ``evidence``). ``located_at`` says
-         *     where own words (a ``SelfSourceBody``) stand, as a Claim's does: each key
-         *     Claim then cites one located own-words Capture. Omitted when unset.
-         */
-        SubjectCreationAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-subject-creation-authoring-payload-v1";
-            /** Subject Kind */
-            subject_kind: string;
-            /**
-             * Key
-             * @default []
-             */
-            key?: components["schemas"]["SubjectKeyPart"][];
-            /** Key Value */
-            key_value?: string | number | boolean | null;
-            /** Rationale */
-            rationale?: string | null;
-            /**
-             * Create New
-             * @default false
-             */
-            create_new?: boolean;
-            /** Role */
-            role?: ("normative" | "observation" | "environment_binding" | "derivation") | null;
-            /** Source */
-            source?: (components["schemas"]["WorkingSelectionObservation"] | components["schemas"]["SnapshotSelectionObservation"] | components["schemas"]["SelfSourceBody"] | components["schemas"]["ExistingCaptureCitationSource"] | components["schemas"]["InheritedBackingSource"]) | null;
-            /**
-             * Additional Sources
-             * @default []
-             */
-            additional_sources?: (components["schemas"]["WorkingSelectionObservation"] | components["schemas"]["SnapshotSelectionObservation"] | components["schemas"]["ExistingCaptureCitationSource"])[];
-            /** Citation Role */
-            citation_role?: ("evidence" | "copy") | null;
-            located_at?: components["schemas"]["WorkingSelectionObservation"] | null;
         };
         /**
          * SubjectInput
@@ -26140,7 +24975,7 @@ export interface components {
             /** Predicate */
             predicate: string;
             /** Value */
-            value: string | number | boolean | components["schemas"]["SubjectClaimObject-Input"];
+            value: string | number | boolean | components["schemas"]["SubjectClaimObject"];
         };
         /**
          * SubjectKeyReference
@@ -26160,54 +24995,6 @@ export interface components {
             key: {
                 [key: string]: string | number | boolean;
             } | string | number | boolean;
-        };
-        /**
-         * SubjectKindAuthoringPayload
-         * @description One SubjectKind decision: how core names Subjects of one kind.
-         *
-         *     Exactly one of ``keys`` (the key ClaimTypes by predicate, in key order, with
-         *     optional ``uniqueness``, default ``unique``) or ``minted``. ``normalizers``
-         *     names, per key part (by predicate or its last name under the kind), the
-         *     identity normalizer its value takes, pinned by version; a key part it does
-         *     not name takes ``none@1``, written out in the artifact. Lowering writes
-         *     ``subject-kinds/<name>.json`` as the successor of the accepted one when there
-         *     is one; changing the keys, a normalizer or uniqueness is that governed
-         *     successor (a changed normalizer re-keys: the same change re-authors the key
-         *     values it moves), and no existing Subject's id moves.
-         */
-        SubjectKindAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "cruxible-subject-kind-authoring-payload-v2";
-            /** Name */
-            name: string;
-            /** Description */
-            description?: string | null;
-            /**
-             * Keys
-             * @default []
-             */
-            keys?: string[];
-            /** Normalizers */
-            normalizers?: {
-                [key: string]: components["schemas"]["NoneNormalizer"] | components["schemas"]["LowercaseNormalizer"] | components["schemas"]["Pep503Normalizer"] | components["schemas"]["PurlTypeNormalizer"];
-            };
-            /** Uniqueness */
-            uniqueness?: ("unique" | "hint") | null;
-            /**
-             * Minted
-             * @default false
-             */
-            minted?: boolean;
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
-            /** Predecessor Digest */
-            predecessor_digest?: string | null;
         };
         /**
          * SubjectKindInput
@@ -26560,35 +25347,6 @@ export interface components {
             /** Inputs */
             inputs: unknown[];
         };
-        /**
-         * TriggerAuthoringPayload
-         * @description Decision-only Trigger input: a schedule and exactly one target.
-         *
-         *     ``line_name`` names an accepted or same-set Line, which lowering refers to by
-         *     identity; ``action`` names an internal action instead.
-         */
-        TriggerAuthoringPayload: {
-            /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
-             */
-            tag: "playbill-trigger-authoring-payload-v1";
-            /** Name */
-            name: string;
-            /** Schedule */
-            schedule: components["schemas"]["CadenceSchedule"] | components["schemas"]["CronSchedule"] | components["schemas"]["CaptureLandingByNameSchedule"] | components["schemas"]["WindowCloseAuthoringSchedule"] | components["schemas"]["GenerationAcceptedSchedule"];
-            /** Line Name */
-            line_name?: string | null;
-            /** Action */
-            action?: string | null;
-            /**
-             * Retire
-             * @default false
-             */
-            retire?: boolean;
-            /** Runbook Name */
-            runbook_name?: string | null;
-        };
         /** TriggerEventReference */
         TriggerEventReference: {
             /** Run Id */
@@ -26717,6 +25475,35 @@ export interface components {
             used_contract?: string | null;
             /** Repair */
             repair?: string | null;
+        };
+        /**
+         * WebAuthnAssertionEvidence
+         * @description Offline-verifiable WebAuthn assertion payloads carried in a v2 envelope.
+         */
+        WebAuthnAssertionEvidence: {
+            /** Credential Id */
+            credential_id: string;
+            /** Authenticator Data */
+            authenticator_data: string;
+            /** Client Data Json */
+            client_data_json: string;
+        };
+        /**
+         * WebAuthnCredentialBinding
+         * @description Governed WebAuthn credential anchors pinned on a ``webauthn-es256-v1`` principal.
+         */
+        WebAuthnCredentialBinding: {
+            /** Rp Id */
+            rp_id: string;
+            /** Origin */
+            origin: string;
+            /** Credential Id */
+            credential_id: string;
+            /**
+             * Require User Verification
+             * @default true
+             */
+            require_user_verification?: boolean;
         };
         /** WhoAmI */
         WhoAmI: {
@@ -26852,10 +25639,11 @@ export interface components {
         /** WorkingSelectionObservation */
         WorkingSelectionObservation: {
             /**
-             * @description discriminator enum property added by openapi-typescript
-             * @enum {string}
+             * Tag
+             * @default playbill-working-selection-observation-v1
+             * @constant
              */
-            tag: "playbill-working-selection-observation-v1";
+            tag?: "playbill-working-selection-observation-v1";
             /** Source Id */
             source_id: string;
             /** Coordinate */
@@ -27015,6 +25803,7 @@ export interface components {
              * @enum {string}
              */
             status: "accepted" | "unchanged" | "awaiting_approval" | "refused" | "would_accept" | "would_await_approval" | "would_refuse";
+            pipeline_preview?: components["schemas"]["PipelinePreviewPins"] | null;
             /**
              * Changes
              * @default []
@@ -27069,6 +25858,16 @@ export interface components {
              */
             retained_citations_omitted?: number | null;
             refusal?: components["schemas"]["WriteRefusal"] | null;
+            /** @description Structured preflight diagnostics when a definition write refuses. */
+            frontier?: components["schemas"]["DiagnosticFrontier"] | null;
+            /** @description Advisory vocabulary lint warnings for authored ClaimTypes and SubjectKinds. */
+            lint?: components["schemas"]["ClaimTypeProposalLint"] | null;
+            /**
+             * Kit Warnings
+             * @description Advisory warnings when a write retires a definition bundled by an installed kit.
+             * @default []
+             */
+            kit_warnings?: string[];
             /**
              * Required Workspace Sources
              * @description Workspace source IDs that must be observed and supplied in workspace_observation when this write includes repin changes affecting workspace-cited Claims.
@@ -27163,7 +25962,7 @@ export interface components {
              * @description Schema and automation definitions (SubjectKind, ClaimType, Procedure, Line, ProcedureMandate, Trigger, etc.) authored atomically before value changes in the same proposal.
              * @default []
              */
-            definitions?: (components["schemas"]["ClaimTypeInput"] | components["schemas"]["ClaimTypeSuccessionInput"] | components["schemas"]["SubjectKindInput"] | components["schemas"]["ContractInput"] | components["schemas"]["CapabilityInput"] | components["schemas"]["CaptureContractInput"] | components["schemas"]["QueryDefinitionInput"] | components["schemas"]["ProcedureInput"] | components["schemas"]["LineInput"] | components["schemas"]["ProcedureMandateInput"] | components["schemas"]["TriggerInput"] | components["schemas"]["RunbookInput"] | components["schemas"]["SourceInput"])[];
+            definitions?: (components["schemas"]["ClaimInput"] | components["schemas"]["ClaimTypeInput"] | components["schemas"]["ClaimTypeSuccessionInput"] | components["schemas"]["ClaimRetirementInput"] | components["schemas"]["SubjectInput"] | components["schemas"]["SubjectSuccessionInput"] | components["schemas"]["SubjectKindInput"] | components["schemas"]["ApprovalPolicyInput"] | components["schemas"]["ProcedureRuntimePolicyInput"] | components["schemas"]["ContractInput"] | components["schemas"]["CapabilityInput"] | components["schemas"]["CaptureContractInput"] | components["schemas"]["QueryDefinitionInput"] | components["schemas"]["ProviderCodeInput"] | components["schemas"]["ProcedureInput"] | components["schemas"]["LineInput"] | components["schemas"]["ProcedureMandateInput"] | components["schemas"]["TriggerInput"] | components["schemas"]["RunbookInput"] | components["schemas"]["SourceInput"])[];
             /**
              * Changes
              * @default []
@@ -27193,6 +25992,15 @@ export interface components {
             workspace_observation?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Authoring Origins
+             * @description Optional per-member per-field authoring origin attribution keyed by canonical artifact path, persisted candidate-bound for proposal review.
+             */
+            authoring_origins?: {
+                [key: string]: {
+                    [key: string]: "explicit" | "defaulted" | "inferred" | "inherited";
+                };
+            };
         };
         /**
          * WriteSourceRegistration
@@ -30922,6 +29730,95 @@ export interface operations {
             };
         };
     };
+    propose_daemon_key_rotation_api_v1__instance_id__principals_daemon_rotate_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RotateDaemonKeyRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProposalInspection"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
     whoami_api_v1__instance_id__whoami_get: {
         parameters: {
             query?: never;
@@ -32452,184 +31349,6 @@ export interface operations {
             };
         };
     };
-    propose_capture_contract_api_v1__instance_id__capture_contracts_proposals_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProposeCaptureContractRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ProposalInspection"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    propose_claim_type_api_v1__instance_id__claim_types_proposals_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ProposeBuiltinClaimTypeRequest"] | components["schemas"]["ProposeClaimTypeInputRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ClaimTypeInputProposalResult"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     migrate_claim_type_api_v1__instance_id__claim_types_migrations_post: {
         parameters: {
             query?: never;
@@ -33187,621 +31906,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ActionRunResult"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    list_pending_authoring_intents_api_v1__instance_id__authoring_intents_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthoringIntentListRecord"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    compile_authoring_api_v1__instance_id__authoring_compile_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuthoringIntentCompileRequest"] | components["schemas"]["AuthoringInputCompileRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthoringPreflightResult"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    get_authoring_intent_api_v1__instance_id__authoring_intents__intent_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-                intent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthoringIntentViewRecord"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    preflight_authoring_intent_api_v1__instance_id__authoring_intents__intent_id__preflight_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-                intent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuthoringPreflightRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthoringPreflightResult"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    compile_and_submit_authoring_api_v1__instance_id__authoring_submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuthoringCompileSubmitRequest"] | components["schemas"]["AuthoringInputSubmitRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthoringSubmitResultRecord"] | components["schemas"]["AuthoringPreflightResult"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    submit_authoring_intent_api_v1__instance_id__authoring_intents__intent_id__submit_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-                intent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AuthoringSubmitRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["AuthoringSubmitResultRecord"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    authoring_intent_status_api_v1__instance_id__authoring_intents__intent_id__status_get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-                intent_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["CandidateStatusRecord"];
                 };
             };
             /** @description Bad request error envelope */
@@ -34496,184 +32600,6 @@ export interface operations {
             };
         };
     };
-    set_value_api_v1__instance_id__set_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["SetRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WriteOutcome"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
-    retire_api_v1__instance_id__retire_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                instance_id: string;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["RetireRequest"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["WriteOutcome"];
-                };
-            };
-            /** @description Bad request error envelope */
-            400: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Authentication error envelope */
-            401: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Permission error envelope */
-            403: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Not found error envelope */
-            404: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Conflict error envelope */
-            409: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Validation error envelope */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-            /** @description Internal server error envelope */
-            500: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ErrorResponse"];
-                };
-            };
-        };
-    };
     write_api_v1__instance_id__write_post: {
         parameters: {
             query?: never;
@@ -35141,6 +33067,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["QueryResultRecord"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    sql_api_v1__instance_id__sql_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["SqlReadRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SqlReadResponse"];
                 };
             };
             /** @description Bad request error envelope */
@@ -36472,6 +34487,182 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcedureRunState"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procedure_run_replay_api_v1__instance_id__procedure_runs__run_id__replay_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["ProcedureRunReplayRequest"] | null;
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureRunReplayResult"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    procedure_run_replay_inputs_api_v1__instance_id__procedure_runs__run_id__replay_inputs_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+                run_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ProcedureRunReplayInputs"];
                 };
             };
             /** @description Bad request error envelope */
