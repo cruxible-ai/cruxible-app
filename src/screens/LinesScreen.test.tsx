@@ -290,4 +290,34 @@ describe("Lines run by a Runbook", () => {
     expect(runBy.getByRole("link", { name: "demo.maintain" })).toHaveAttribute("href", "/i/inst_fixture/runbooks/demo.maintain");
     expect(screen.queryByText(/it runs only when started by hand/)).toBeNull();
   });
+
+  it("does not claim unrestricted authority when a Mandate card's scope is truncated", async () => {
+    type Batch = { results: { ref: string; card: Record<string, unknown> }[] };
+    const mandateBatch = AUTHORED.find((f) => f.path.endsWith("/get-batch") && (f.response as Batch).results?.[0]?.ref === "Mandate:security.kev-settle")!;
+    const response = mandateBatch.response as Batch;
+    const truncated = {
+      ...mandateBatch,
+      response: {
+        ...response,
+        results: [
+          {
+            ...response.results[0]!,
+            card: {
+              ...response.results[0]!.card,
+              scope: [],
+              scope_count: 14,
+              scope_defaults: "create(extracted)",
+              scope_overrides: [],
+              scope_truncated: true,
+            },
+          },
+        ],
+      },
+    };
+    renderApp("/i/inst_fixture/lines/kev-triage", [...AUTHORED, truncated]);
+    const main = within(await screen.findByRole("main"));
+    expect(await main.findByText("Settles 14 ClaimTypes (default: create(extracted))")).toBeInTheDocument();
+    expect(main.getByRole("link", { name: "Full scope" })).toHaveAttribute("href", `/i/inst_fixture/ref/${encodeURIComponent("Mandate:security.kev-settle")}`);
+    expect(main.queryByText("settles: all")).toBeNull();
+  });
 });

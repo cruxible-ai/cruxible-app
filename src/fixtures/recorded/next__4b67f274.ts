@@ -217,7 +217,7 @@ export default defineFixture({
     "items": [
       {
         "tag": "playbill-next-item-v1",
-        "item_id": "sha256:6ef72986296d60c7a3ceaff13bd51af32d0c26cc01355ee4613365136e67a667",
+        "item_id": "sha256:d9a0d9ffd0232625046482609da9dc5c21562b53f75a0e0527d7e2440d71f65c",
         "severity": "blocking",
         "reason": "claim_conflicted",
         "subject_identity": "subjects/security.app_exposure/pkg-maven-com.example-log4j-demo-app-1.0.0--pkg-maven-org.apache.logging.log4j-log4j-api-2.14.1--cve-2021-45046.json",
@@ -257,7 +257,7 @@ export default defineFixture({
       },
       {
         "tag": "playbill-next-item-v1",
-        "item_id": "sha256:afd1cc091ad27d3910e7472957273b42e4c67f1bac87febeebb0f0288cf1883c",
+        "item_id": "sha256:59bc613c194f7e093edb43aeed7187d4d26357e7874258ea3bbf62c9ed1d29e1",
         "severity": "warning",
         "reason": "claim_new_evidence_unreviewed",
         "subject_identity": "Claim:CLM-260724b6a176569d560f4d889ca9e36a",
@@ -305,7 +305,7 @@ export default defineFixture({
       },
       {
         "tag": "playbill-next-item-v1",
-        "item_id": "sha256:ea4ac14b299e5c17c669dc72e9464dc16b8a189aa12705c3d17c6ffed2c97ebc",
+        "item_id": "sha256:7b1b2987b63adc1078bb89ea26a30fe30f3e7d1d4b99058bcbd725670b07d281",
         "severity": "warning",
         "reason": "claim_new_evidence_unreviewed",
         "subject_identity": "Claim:CLM-260724b6a176569d560f4d889ca9e36a",
@@ -494,7 +494,7 @@ export default defineFixture({
     ],
     "total_items": 7,
     "next_cursor": null,
-    "result_digest": "sha256:f62cf6b5f1afd9f4115a593d6939a90e6f866bd2ddcc5bdc8721893c77a18ee1",
+    "result_digest": "sha256:0d072e37f5f84f7c448912a9912194d061d1b2acb3f747eef2290443764964cf",
     "delta_since": null,
     "attestation_head_digest": "sha256:6f1ea399a38db206f6558b5f6aa902a0ec10fc4491ca7dbc943910e9a6008986"
   }

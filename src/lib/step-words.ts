@@ -228,6 +228,11 @@ export function stepBrief(spec: ProcedureSpec, index: number, ctx: StepWordsCont
   if ("read" in step) {
     if (step.query) return [queryPart(step.query)];
     if (step.claim_type) return [claimTypePart(step.claim_type)];
+    if (step.source_id || step.logical_source) {
+      const label = step.source_id ?? step.logical_source!;
+      const title = [step.source_class ? `${step.source_class} source` : "source", step.logical_source, step.capture_contract].filter(Boolean).join(" · ");
+      return [code(label, title || undefined)];
+    }
     return [];
   }
   if ("extract" in step) {
@@ -377,6 +382,10 @@ export function stepSections(spec: ProcedureSpec, index: number, ctx: StepWordsC
       }
     }
     if (step.claim_type) add("ClaimType", [claimTypePart(step.claim_type)]);
+    if (step.source_id) add("Source", [{ text: step.source_id, code: true, ref: `Source:${step.source_id}`, title: `Source ${step.source_id}` }]);
+    if (step.source_class) add("Source class", [{ text: step.source_class }]);
+    if (step.logical_source) add("Logical source", [code(step.logical_source)]);
+    if (step.capture_contract) add("CaptureKind", [kindFullPart(step.capture_contract)]);
     if (step.all) add("At most", [{ text: count(step.all) }]);
   } else if ("extract" in step) {
     const { keys, header } = extractShape(step);

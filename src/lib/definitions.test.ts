@@ -235,4 +235,42 @@ describe("what a Line's run does", () => {
     // a Line whose Procedure isn't served is left out
     expect(lineFlows(new Map(), LINES)).toEqual([]);
   });
+
+  it("extracts governed Source read steps into step views, source steps and arrival words", () => {
+    const spec = {
+      procedure: "sec.source-ingest",
+      steps: [
+        {
+          read: "feed",
+          source_id: "sec.feed",
+          source_class: "remote",
+          logical_source: "sec.feed.daily",
+          capture_contract: "sec.feed-v1",
+        },
+      ],
+    } as unknown as ProcedureSpec;
+    expect(stepView(spec.steps[0]!, 0)).toMatchObject({
+      id: "feed",
+      kind: "read",
+      contracts: ["sec.feed-v1"],
+      logicalSource: { literal: "sec.feed.daily" },
+    });
+    const steps = sourceSteps(spec.procedure, spec);
+    expect(steps).toEqual([
+      {
+        procedure: "sec.source-ingest",
+        alias: "feed",
+        contract: "sec.feed-v1",
+        slotIn: "source.remote",
+        logicalSource: { literal: "sec.feed.daily" },
+        url: null,
+        maxBytes: null,
+        slot: null,
+        emitted: false,
+      },
+    ]);
+    expect(arrivalWords(steps[0]!)).toBe("Remote source");
+    expect(arrivalWords({ slotIn: "source.workspace", emitted: false })).toBe("Workspace file");
+    expect(arrivalWords({ slotIn: "source.snapshot", emitted: false })).toBe("Snapshot source");
+  });
 });

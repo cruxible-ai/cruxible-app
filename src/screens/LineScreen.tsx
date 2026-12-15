@@ -741,7 +741,7 @@ function MandatesPanel({ line, procedure }: { line: string; procedure: string })
   const rows = (mandates.data?.rows ?? [])
     .filter((m) => lineName(m.line) === line)
     .sort((a, b) => (a.grants === b.grants ? (a.mandate < b.mandate ? -1 : 1) : a.grants === "settle" ? -1 : 1));
-  const restToReview = rows.some((m) => m.grants === "propose" && (m.scope ?? []).length === 0 && !m.suspended);
+  const restToReview = rows.some((m) => m.grants === "propose" && (m.scope ?? []).length === 0 && !m.scope_truncated && !m.suspended);
   return (
     <Panel
       title={
@@ -849,9 +849,10 @@ function MandateDetail({ mandate, ctx, restToReview }: { mandate: Schemas["Orien
     </div>
   );
   if (read.error) return <div className="text-[12px] text-red-400/80">{read.error.message}</div>;
-  if (!table) return head;
-  // A Mandate with no scope covers anything the Line writes.
-  if (table.rows.length === 0) {
+  if (!table || !card) return head;
+  const truncated = Boolean(card.scope_truncated || mandate.scope_truncated);
+  // A Mandate with no scope (and not truncated) covers anything the Line writes.
+  if (table.rows.length === 0 && !truncated) {
     return (
       <div className="flex flex-wrap items-baseline gap-x-3 text-[12px]">
         {head}
@@ -859,37 +860,53 @@ function MandateDetail({ mandate, ctx, restToReview }: { mandate: Schemas["Orien
       </div>
     );
   }
-  const rows: ScopeRow[] = [...table.rows, ...(mandate.grants === "settle" && restToReview ? [{ claimType: "", settles: "review", onRemoval: "—", basis: [], rest: true }] : [])];
+  const effectiveTable = truncated && (card.scope_overrides?.length ?? 0) > 0 ? mandateTable({ ...card, scope: card.scope_overrides ?? [] }, ctx) : table;
+  const scopeCount = card.scope_count ?? mandate.scope_count ?? null;
+  const scopeDefaults = card.scope_defaults ?? mandate.scope_defaults ?? null;
+  const rows: ScopeRow[] = [...effectiveTable.rows, ...(mandate.grants === "settle" && restToReview ? [{ claimType: "", settles: "review", onRemoval: "—", basis: [], rest: true }] : [])];
   return (
     <div className="space-y-1">
       {head}
+      {truncated && (
+        <div className="flex flex-wrap items-baseline gap-x-3 text-[12px] text-zinc-400">
+          <span>
+            {mandate.grants === "settle" ? "Settles" : "Proposes"} {scopeCount !== null ? `${scopeCount} ClaimTypes` : "truncated scope"}
+            {scopeDefaults ? ` (default: ${scopeDefaults})` : ""}
+          </span>
+          <RefLink value={`Mandate:${name}`}>
+            <span className="text-zinc-300 underline decoration-zinc-600">Full scope</span>
+          </RefLink>
+        </div>
+      )}
       <dl className="flex flex-wrap gap-x-5 text-[12px]">
-        {table.subjects && (
+        {effectiveTable.subjects && (
           <div className="flex gap-1.5">
             <dt className="text-zinc-500">Subjects</dt>
             <dd className="text-zinc-300">
-              <Parts parts={table.subjects} />
+              <Parts parts={effectiveTable.subjects} />
             </dd>
           </div>
         )}
-        {table.condition && (
+        {effectiveTable.condition && (
           <div className="flex gap-1.5">
             <dt className="text-zinc-500">Condition</dt>
             <dd className="text-zinc-300">
-              <Parts parts={table.condition} />
+              <Parts parts={effectiveTable.condition} />
             </dd>
           </div>
         )}
-        {table.creates.length > 0 && (
+        {effectiveTable.creates.length > 0 && (
           <div className="flex gap-1.5">
             <dt className="text-zinc-500">Creates</dt>
             <dd className="text-zinc-300">
-              <Parts parts={table.creates} />
+              <Parts parts={effectiveTable.creates} />
             </dd>
           </div>
         )}
       </dl>
-      <DataTable rows={rows} columns={columns} rowKey={(row) => row.claimType || "rest"} label={`Mandate ${name}`} toolbar={false} maxHeight="none" />
+      {rows.length > 0 && (
+        <DataTable rows={rows} columns={columns} rowKey={(row) => row.claimType || "rest"} label={`Mandate ${name}`} toolbar={false} maxHeight="none" />
+      )}
     </div>
   );
 }

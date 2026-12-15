@@ -187,6 +187,8 @@ export function stepView(step: ProcedureStep, index: number): StepView {
   } else if ("read" in step) {
     view.query = step.query ?? null;
     if (step.claim_type) view.claimTypes = [step.claim_type];
+    if (step.capture_contract) view.contracts = [step.capture_contract];
+    if (step.logical_source) view.logicalSource = { literal: step.logical_source };
   } else if ("claims" in step) {
     const allClaims = [...(step.claims ?? []), ...(step.groups ?? []).flatMap((g) => g.claims)];
     view.claimTypes = [...new Set(allClaims.map((claim) => claim.type))];
@@ -245,6 +247,18 @@ export function sourceSteps(procedure: string, spec: ProcedureSpec): SourceStep[
           emitted: false,
         });
       }
+    } else if ("read" in step && step.capture_contract) {
+      out.push({
+        procedure,
+        alias: step.read,
+        contract: step.capture_contract,
+        slotIn: step.source_class ? `source.${step.source_class}` : null,
+        logicalSource: step.logical_source ? { literal: step.logical_source } : null,
+        url: null,
+        maxBytes: null,
+        slot: null,
+        emitted: false,
+      });
     } else if ("emit" in step) {
       out.push({ procedure, alias: null, contract: step.emit, slotIn: null, logicalSource: null, url: null, maxBytes: null, emitted: true });
     }
@@ -467,7 +481,9 @@ export function arrivalWords(step: { slotIn: string | null; emitted: boolean } |
   const name = step.slotIn?.replace(/\.request$/, "") ?? null;
   if (!name) return null;
   if (name.startsWith("web.fetch")) return "HTTP fetch";
-  if (name === "workspace.file") return "Workspace file";
+  if (name === "workspace.file" || name === "source.workspace") return "Workspace file";
+  if (name === "source.remote") return "Remote source";
+  if (name === "source.snapshot") return "Snapshot source";
   return name.replace(/^[a-z]+\./, "");
 }
 

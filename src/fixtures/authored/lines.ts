@@ -124,9 +124,15 @@ const RUN_7: Schemas["GetProcedureRunCard"] = {
     tag: "playbill-procedure-node-refusal-v1",
     classification: "node_refusal",
     code: "guard_refused",
+    detail_code: "outside_mandate_scope",
     message: "The settle target is outside the mandate's ClaimType scope.",
     node_id: "changed",
-    repair: { operation: "cruxible.write" },
+    repair: {
+      hand_edit: {
+        target: "refusal/guard_refused",
+        required_change: "read_the_refusal_details_and_revise_the_named_artifact",
+      },
+    },
   },
   terminal_egress: [
     {

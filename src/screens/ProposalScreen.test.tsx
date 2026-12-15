@@ -135,4 +135,35 @@ describe("Proposal page: a closed proposal", () => {
     expect(main.getByText("Closed")).toBeInTheDocument();
     expect(main.getByText("OSV range does not cover rel-1.")).toBeInTheDocument();
   });
+
+  it("shows Admin required and provider executable code diffs when staged", async () => {
+    const review = AUTHORED.find((f) => f.path.endsWith("/review") && (f.response as { tag?: string; proposal_id?: string }).tag === "playbill-proposal-review-v1" && (f.response as { proposal_id?: string }).proposal_id === DEFINITIONS)!;
+    const digest = "sha256:" + "9".repeat(64);
+    const withCode = {
+      ...review,
+      response: {
+        ...(review.response as object),
+        requires_admin: true,
+        code_diffs: [
+          {
+            provider: "ticket-reducer",
+            action: "created",
+            artifact_kind: "cas_python",
+            source_digest: digest,
+            filename: "reducer.py",
+            diff: "--- /dev/null\n+++ b/reducer.py\n@@ -0,0 +1,2 @@\n+def reduce_tickets(feed):\n+    return []",
+            diff_truncated: false,
+          },
+        ],
+      },
+    };
+    renderApp(page(DEFINITIONS), [...AUTHORED, withCode]);
+    const main = within(await screen.findByRole("main"));
+    expect(await main.findByText("Admin required")).toBeInTheDocument();
+    const panel = within((await main.findByRole("heading", { name: "Code changes" })).closest("section")!);
+    expect(panel.getByText("ticket-reducer")).toBeInTheDocument();
+    expect(panel.getByText("cas_python")).toBeInTheDocument();
+    expect(panel.getByText("reducer.py")).toBeInTheDocument();
+    expect(panel.getByText(/\+def reduce_tickets\(feed\):/)).toBeInTheDocument();
+  });
 });

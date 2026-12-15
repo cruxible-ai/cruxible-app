@@ -92,7 +92,7 @@ describe("Next rows: every kind", () => {
     expect(uncovered.getByRole("button", { name: "Copy cruxible_get" })).toBeInTheDocument();
     // a write repair: the CLI leads, the MCP tool under it, both shown
     const stale = await rowOf(REASONS.claim_stale_evidence.label);
-    expect(stale.getByText(/^cruxible rebind CLM-4/)).toBeInTheDocument();
+    expect(stale.getByText(`cruxible rebind CLM-${"4".repeat(32)}`)).toBeInTheDocument();
     expect(stale.getByText("cruxible_write")).toBeInTheDocument();
     expect(stale.queryByRole("button", { name: "CLI / MCP" })).toBeNull();
     // what the repair changes, in words, on the ⓘ
@@ -109,6 +109,7 @@ describe("Next rows: every kind", () => {
     expect(conflict.queryByText("Revise claims into distinct qualifiers")).toBeNull();
     fireEvent.click(conflict.getByRole("button", { name: "+2 other" }));
     expect(conflict.getByText("Revise claims into distinct qualifiers")).toBeInTheDocument();
+    expect(conflict.getByText("cruxible write")).toBeInTheDocument();
     expect(conflict.getByText(`cruxible retire CLM-${"2".repeat(32)} --because BECAUSE`)).toBeInTheDocument();
   });
 

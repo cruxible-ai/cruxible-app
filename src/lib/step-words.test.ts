@@ -168,6 +168,26 @@ describe("step labels", () => {
     expect([0, 1, 2, 3].map((i) => partsText(stepBrief(spec, i)))).toEqual(["shape · cve_id", "else halt", "child", "out"]);
   });
 
+  it("describes governed Source read steps in both the node brief and side panel", () => {
+    const spec = {
+      procedure: "p",
+      steps: [
+        {
+          read: "feed",
+          source_id: "security.advisories",
+          source_class: "remote",
+          logical_source: "advisories.feed",
+          capture_contract: "security.advisory-v1",
+        },
+      ],
+    } as unknown as ProcedureSpec;
+    expect(partsText(stepBrief(spec, 0))).toBe("security.advisories");
+    const sections = stepSections(spec, 0).map((s) => [s.title, s.rows.map((r) => `${r.label}: ${partsText(r.value)}`)]);
+    expect(sections).toEqual([
+      ["Reads", ["Source: security.advisories", "Source class: remote", "Logical source: advisories.feed", "CaptureKind: security.advisory-v1"]],
+    ]);
+  });
+
   it("names and sizes", () => {
     expect(shortName("security.watched_vulnerabilities")).toBe("watched_vulnerabilities");
     expect(shortName("security.kev-record@1")).toBe("kev-record");

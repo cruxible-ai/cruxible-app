@@ -155,6 +155,11 @@ export function ProposalScreen() {
               <DefinitionChanges definitions={diff.definitions} />
             </Panel>
           )}
+          {(review.data.code_diffs?.length ?? 0) > 0 && (
+            <Panel title="Code changes" meta={<span>{review.data.code_diffs!.length}</span>}>
+              <CodeDiffsPanel diffs={review.data.code_diffs!} />
+            </Panel>
+          )}
           {beliefs && (
             <Panel title="Changes">
               <BeliefDiffView diff={diff} context={context} />
@@ -349,6 +354,11 @@ function ProposalFacts({
           {refused === 0 ? "None" : <span className="font-mono">{refused}</span>}
         </Fact>
       )}
+      {review?.requires_admin && (
+        <Fact label="Activation" title="This proposal stages executable provider code and requires ADMIN activation">
+          <span className="font-mono text-amber-300">Admin required</span>
+        </Fact>
+      )}
       {governance && (
         <Fact label="Write tier" title={`Activation: ${governance.activationPolicy ?? "—"}`}>
           {governance.requiredTier ?? "—"}
@@ -388,6 +398,31 @@ function PathLink({ path, short = false }: { path: string; short?: boolean }) {
     <span className="break-all font-mono text-[12px] text-zinc-400" title={path}>
       {short ? shortId(path) : path}
     </span>
+  );
+}
+
+function CodeDiffsPanel({ diffs }: { diffs: readonly Schemas["ReviewedProviderCodeDiff"][] }) {
+  return (
+    <div className="space-y-4">
+      {diffs.map((item) => {
+        const digest = item.source_digest ?? item.wheel_digest ?? null;
+        return (
+          <div key={`${item.provider}-${item.build ?? ""}-${digest ?? item.action}`} className="space-y-1.5 border border-zinc-800 bg-zinc-950/60 p-3">
+            <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1 text-[12px]">
+              <span className="font-mono text-zinc-100">{item.provider}</span>
+              <span className="text-zinc-400">{item.action}</span>
+              <span className="font-mono text-zinc-400">{item.artifact_kind}</span>
+              {item.filename && <span className="font-mono text-zinc-300">{item.filename}</span>}
+              {digest && <ShortId value={digest} className="text-zinc-500" />}
+            </div>
+            {item.diff && (
+              <pre className="max-h-96 overflow-auto whitespace-pre font-mono text-[11px] leading-4 text-zinc-200">{item.diff}</pre>
+            )}
+            {item.diff_truncated && <div className="t-meta">Diff truncated</div>}
+          </div>
+        );
+      })}
+    </div>
   );
 }
 
