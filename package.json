@@ -31,7 +31,7 @@
     "react": "^19",
     "react-dom": "^19",
     "react-markdown": "^10.1.0",
-    "react-router-dom": "^7",
+    "react-router-dom": "^7.18.8",
     "remark-breaks": "^4.0.0",
     "remark-gfm": "^4.0.1"
   },
@@ -50,8 +50,8 @@
     "openapi-typescript": "^7",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "vite": "^6",
-    "vitest": "^3"
+    "vite": "^6.4.6",
+    "vitest": "^4.1.12"
   },
   "msw": {
     "workerDirectory": [
