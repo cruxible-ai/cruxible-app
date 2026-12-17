@@ -649,6 +649,23 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{instance_id}/sources/{source_id}/landings": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Source Capture Landings */
+        get: operations["source_capture_landings_api_v1__instance_id__sources__source_id__landings_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/v1/{instance_id}/sources": {
         parameters: {
             query?: never;
@@ -1749,6 +1766,75 @@ export interface paths {
         put?: never;
         /** Procedure Readings */
         post: operations["procedure_readings_api_v1__instance_id__procedures__name__readings_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/next/claim": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Next Claim */
+        post: operations["next_claim_api_v1__instance_id__next_claim_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/next/renew": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Next Renew */
+        post: operations["next_renew_api_v1__instance_id__next_renew_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/next/release": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Next Release */
+        post: operations["next_release_api_v1__instance_id__next_release_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/v1/{instance_id}/next/lease-policy": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Work Lease Policy */
+        get: operations["get_work_lease_policy_api_v1__instance_id__next_lease_policy_get"];
+        put?: never;
+        /** Set Work Lease Policy */
+        post: operations["set_work_lease_policy_api_v1__instance_id__next_lease_policy_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -13722,6 +13808,7 @@ export interface components {
             tag?: "playbill-next-item-v1";
             /** Item Id */
             item_id: string;
+            lease?: components["schemas"]["WorkLease"] | null;
             /**
              * Severity
              * @enum {string}
@@ -13855,6 +13942,11 @@ export interface components {
             workspace_observation?: {
                 [key: string]: unknown;
             } | null;
+            /**
+             * Include Claimed
+             * @default false
+             */
+            include_claimed?: boolean;
             /** Since Result Digest */
             since_result_digest?: string | null;
             /**
@@ -13894,6 +13986,11 @@ export interface components {
             status: components["schemas"]["NextStatus"];
             /** Items */
             items: components["schemas"]["NextItem"][];
+            /**
+             * Leased Count
+             * @default 0
+             */
+            leased_count?: number;
             /** Total Items */
             total_items: number;
             /** Next Cursor */
@@ -17811,6 +17908,8 @@ export interface components {
             tag?: "playbill-procedure-run-state-v2";
             /** Run Id */
             run_id: string | null;
+            /** Mandate Name */
+            mandate_name?: string | null;
             /** Procedure Identity */
             procedure_identity: {
                 [key: string]: unknown;
@@ -18680,6 +18779,10 @@ export interface components {
              * @default false
              */
             withdrawal_present?: boolean;
+            /** Affected Subject Count */
+            affected_subject_count?: number | null;
+            /** Affected Subject Kinds */
+            affected_subject_kinds?: string[] | null;
             /**
              * Stale Paths
              * @default []
@@ -22687,6 +22790,11 @@ export interface components {
         /** ReviewRequest */
         ReviewRequest: {
             /**
+             * Evidence Only
+             * @default false
+             */
+            evidence_only?: boolean;
+            /**
              * Detail
              * @default false
              */
@@ -24549,6 +24657,54 @@ export interface components {
             observed_at: string;
             event: components["schemas"]["TriggerEventReference"];
         };
+        /**
+         * SourceCaptureLanding
+         * @description A produced_capture event, including repeated landings of the same bytes.
+         */
+        SourceCaptureLanding: {
+            /**
+             * Landed At
+             * Format: date-time
+             */
+            landed_at: string;
+            /** Run */
+            run: string;
+            /** Line */
+            line?: string | null;
+            /** Capture */
+            capture?: string | null;
+            /** Ref */
+            ref?: string | null;
+            /** Observed At */
+            observed_at?: string | null;
+            /** Size */
+            size?: number | null;
+            /** Status */
+            status?: ("available" | "unavailable") | null;
+            /** Status Detail */
+            status_detail?: string | null;
+            erased?: components["schemas"]["GetCaptureErasure"] | null;
+            /**
+             * Unavailable
+             * @default false
+             */
+            unavailable?: boolean;
+            /** Record Id */
+            record_id: number;
+            /** Logical Source */
+            logical_source: string;
+            /** Contract Digest */
+            contract_digest: string;
+        };
+        /** SourceCaptureLandings */
+        SourceCaptureLandings: {
+            /** Source Id */
+            source_id: string;
+            /** Landings */
+            landings: components["schemas"]["SourceCaptureLanding"][];
+            /** Next Cursor */
+            next_cursor?: string | null;
+        };
         /** SourceDereferenceResult */
         SourceDereferenceResult: {
             /**
@@ -25582,6 +25738,73 @@ export interface components {
             kind: "window_close";
             /** Window */
             window: components["schemas"]["FixedWindow"] | components["schemas"]["CaptureEventByNameWindow"];
+        };
+        /**
+         * WorkLease
+         * @description Active work reservation as shown by next. The holder's token stays private.
+         */
+        WorkLease: {
+            /** Principal Id */
+            principal_id: string;
+            /** Acquired At */
+            acquired_at: string;
+            /** Expires At */
+            expires_at: string;
+        };
+        /** WorkLeaseClaimRequest */
+        WorkLeaseClaimRequest: {
+            /** Item Id */
+            item_id: string;
+            /** Ttl Seconds */
+            ttl_seconds?: number | null;
+        };
+        /**
+         * WorkLeasePolicy
+         * @description Server-time lease durations. A missing policy uses these same defaults.
+         */
+        WorkLeasePolicy: {
+            /**
+             * Default Ttl Seconds
+             * @default 300
+             */
+            default_ttl_seconds?: number;
+            /**
+             * Max Ttl Seconds
+             * @default 3600
+             */
+            max_ttl_seconds?: number;
+        };
+        /** WorkLeaseReleaseRequest */
+        WorkLeaseReleaseRequest: {
+            /** Item Id */
+            item_id: string;
+            /** Lease Token */
+            lease_token?: string | null;
+            /**
+             * Force
+             * @default false
+             */
+            force?: boolean;
+        };
+        /** WorkLeaseRenewRequest */
+        WorkLeaseRenewRequest: {
+            /** Item Id */
+            item_id: string;
+            /** Ttl Seconds */
+            ttl_seconds?: number | null;
+            /** Lease Token */
+            lease_token?: string | null;
+        };
+        /**
+         * WorkLeaseResult
+         * @description A claim or renewal returns the acquisition token. Release returns just the item.
+         */
+        WorkLeaseResult: {
+            /** Item Id */
+            item_id: string;
+            lease?: components["schemas"]["WorkLease"] | null;
+            /** Lease Token */
+            lease_token?: string | null;
         };
         /** WorkingAnchorWindow */
         WorkingAnchorWindow: {
@@ -29219,6 +29442,95 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["CasObjectResult"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    source_capture_landings_api_v1__instance_id__sources__source_id__landings_get: {
+        parameters: {
+            query?: {
+                limit?: number;
+                cursor?: string | null;
+            };
+            header?: never;
+            path: {
+                instance_id: string;
+                source_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["SourceCaptureLandings"];
                 };
             };
             /** @description Bad request error envelope */
@@ -34943,6 +35255,447 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["ProcedureReadingsResult"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    next_claim_api_v1__instance_id__next_claim_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkLeaseClaimRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLeaseResult"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    next_renew_api_v1__instance_id__next_renew_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkLeaseRenewRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLeaseResult"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    next_release_api_v1__instance_id__next_release_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkLeaseReleaseRequest"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLeaseResult"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    get_work_lease_policy_api_v1__instance_id__next_lease_policy_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLeasePolicy"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    set_work_lease_policy_api_v1__instance_id__next_lease_policy_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["WorkLeasePolicy"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["WorkLeasePolicy"];
                 };
             };
             /** @description Bad request error envelope */
