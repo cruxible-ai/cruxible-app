@@ -49,7 +49,9 @@ jobs:
           package-manager-cache: false
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox
-      - run: CI=1 pnpm test:smoke
+      - name: Install software Mesa GL for headless Firefox WebGL
+        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends libgl1-mesa-dri libegl1 xvfb
+      - run: LIBGL_ALWAYS_SOFTWARE=1 xvfb-run -a env CI=1 pnpm test:smoke
       - name: Print Playwright failure context
         if: failure()
         run: |

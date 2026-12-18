@@ -27,7 +27,18 @@ export default defineConfig({
     {
       // WebGL dot checks only; the spec skips itself where Playwright's Firefox is not installed.
       name: "firefox",
-      use: { browserName: "firefox" },
+      use: {
+        browserName: "firefox",
+        launchOptions: process.env.CI
+          ? {
+              firefoxUserPrefs: {
+                "webgl.force-enabled": true,
+                "webgl.disabled": false,
+                "gfx.webrender.software": true,
+              },
+            }
+          : undefined,
+      },
       testMatch: /state-graph-dots\.spec\.ts$/,
     },
   ],
