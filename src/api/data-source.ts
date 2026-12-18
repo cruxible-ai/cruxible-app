@@ -1,5 +1,8 @@
-import createClient from "openapi-fetch";
-import type { paths, components } from "./generated/schema";
+import createClient, { type Middleware } from "openapi-fetch";
+import type { paths } from "./generated/schema";
+import type { Schemas } from "./schemas";
+import { isReadRoute } from "./requests";
+import { SESSION_HEADER, SESSION_REQUIRED_CODE } from "../lib/console-session";
 
 /**
  * The data-source boundary. Everything the UI renders flows through a client
@@ -9,28 +12,21 @@ import type { paths, components } from "./generated/schema";
 export interface DataSourceConfig {
   baseUrl: string;
   token?: string | undefined;
+  /** `cruxible console`'s session token: sent in X-Cruxible-Console-Session on every request. */
+  sessionToken?: string | undefined;
+  /** Called once when `cruxible console` refuses the session (a newer run, or none). */
+  onSessionRejected?: (() => void) | undefined;
 }
 
 export type ApiClient = ReturnType<typeof createApiClient>;
 
-export type QueryToolResult = components["schemas"]["QueryToolResult"];
-
-/**
- * The daemon's error envelope ({error_type, message, errors, context}) is not
- * in the OpenAPI spec — observed from live responses, reported as contract
- * friction. Keep in sync until it lands in the contract.
- */
-export interface ErrorEnvelope {
-  error_type: string;
-  message: string;
-  errors: string[];
-  context: Record<string, unknown>;
-  mutation_receipt_id: string | null;
-}
+/** The daemon's error envelope: every non-2xx playbill response carries it. */
+export type ErrorEnvelope = Schemas["ErrorResponse"];
 
 export class ApiError extends Error {
   readonly status: number;
   readonly errorType: string;
+  readonly errorCode: string | null;
   readonly envelope: Partial<ErrorEnvelope>;
 
   constructor(status: number, envelope: Partial<ErrorEnvelope>) {
@@ -38,23 +34,67 @@ export class ApiError extends Error {
     this.name = "ApiError";
     this.status = status;
     this.errorType = envelope.error_type ?? "UnknownError";
+    this.errorCode = envelope.error_code ?? null;
     this.envelope = envelope;
   }
 }
 
+/** Thrown before any request leaves the app when a route is not a read. */
+export class WriteRouteRefused extends Error {
+  constructor(method: string, schemaPath: string) {
+    super(`The console is read-only: ${method} ${schemaPath} is not an allowed read route`);
+    this.name = "WriteRouteRefused";
+  }
+}
+
+/**
+ * Read-only by construction: every request is checked against the read-route
+ * allow-list (src/api/requests.ts) before it is sent. Several playbill reads
+ * are POSTs (get, query, next, review), and several POSTs start runs or write,
+ * so "GET only" is not the rule; the allow-list is.
+ */
+const readOnlyGuard: Middleware = {
+  onRequest({ request, schemaPath }) {
+    if (!isReadRoute(request.method, schemaPath)) {
+      throw new WriteRouteRefused(request.method, schemaPath);
+    }
+    return undefined;
+  },
+};
+
+/** `cruxible console` refused this run's session: tell the app once, whichever request saw it. */
+function sessionGuard(onRejected: () => void): Middleware {
+  let told = false;
+  return {
+    async onResponse({ response }) {
+      if (response.status !== 401 || told) return undefined;
+      const body: unknown = await response.clone().json().catch(() => null);
+      if ((body as { error_code?: unknown } | null)?.error_code === SESSION_REQUIRED_CODE) {
+        told = true;
+        onRejected();
+      }
+      return undefined;
+    },
+  };
+}
+
 export function createApiClient(config: DataSourceConfig) {
-  return createClient<paths>({
+  const headers: Record<string, string> = {};
+  if (config.token) headers.Authorization = `Bearer ${config.token}`;
+  if (config.sessionToken) headers[SESSION_HEADER] = config.sessionToken;
+  const client = createClient<paths>({
     baseUrl: config.baseUrl,
-    ...(config.token ? { headers: { Authorization: `Bearer ${config.token}` } } : {}),
+    ...(Object.keys(headers).length > 0 ? { headers } : {}),
   });
+  client.use(readOnlyGuard);
+  if (config.sessionToken && config.onSessionRejected) {
+    client.use(sessionGuard(config.onSessionRejected));
+  }
+  return client;
 }
 
 /** Normalize an openapi-fetch result into data-or-throw with the daemon's error envelope. */
-export function unwrap<T>(result: {
-  data?: T;
-  error?: unknown;
-  response: Response;
-}): T {
+export function unwrap<T>(result: { data?: T; error?: unknown; response: Response }): T {
   if (result.error !== undefined || result.data === undefined) {
     throw new ApiError(result.response.status, (result.error ?? {}) as Partial<ErrorEnvelope>);
   }

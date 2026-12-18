@@ -1,19 +1,35 @@
 // Dev utility: render app routes headlessly and dump screenshots + console
 // errors. Usage: node scripts/screenshot.mjs <url-path> <outfile> [height]
+//
+// UI_HOST/UI_PORT select the dev server; UI_WIDTH the viewport width (1440); UI_SETTLE_MS extends the post-load
+// pause for views that keep polling (the head poll never reaches networkidle,
+// so waiting on load + a settle window is the only reliable capture point).
 import { chromium } from "@playwright/test";
 
 const [, , urlPath = "/", outfile = "/tmp/shot.png", height = "900"] = process.argv;
+const host = process.env.UI_HOST ?? "localhost";
+const settleMs = Number(process.env.UI_SETTLE_MS ?? "400");
 
-const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1440, height: Number(height) } });
+// UI_HEADED=1 captures the WebGL State graph. Headless Chromium reports a
+// working WebGL2 context (SwiftShader) and cosmos runs against it without an
+// error, but its point and link passes never appear; everything else
+// captures fine headless. Headed runs in a window parked off-screen so a
+// capture cannot interrupt the desktop.
+const headed = process.env.UI_HEADED === "1";
+const browser = await chromium.launch(
+  headed ? { headless: false, args: ["--window-position=-3000,-3000", "--window-size=1460,960"] } : {},
+);
+const page = await browser.newPage({ viewport: { width: Number(process.env.UI_WIDTH ?? "1440"), height: Number(height) } });
 const errors = [];
 page.on("console", (msg) => {
   if (msg.type() === "error") errors.push(msg.text());
 });
 page.on("pageerror", (err) => errors.push(String(err)));
 
-await page.goto(`http://localhost:${process.env.UI_PORT ?? "5173"}${urlPath}`, { waitUntil: "networkidle" });
-await page.waitForTimeout(400);
+await page.goto(`http://${host}:${process.env.UI_PORT ?? "5173"}${urlPath}`, {
+  waitUntil: "domcontentloaded",
+});
+await page.waitForTimeout(settleMs);
 await page.screenshot({ path: outfile, fullPage: false });
 console.log(`saved ${outfile}`);
 if (errors.length) {

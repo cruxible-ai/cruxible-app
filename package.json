@@ -8,6 +8,7 @@
   "engines": {
     "node": ">=22"
   },
+  "packageManager": "pnpm@10.34.3",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
@@ -16,7 +17,7 @@
     "test:smoke": "playwright test",
     "test:watch": "vitest",
     "typecheck": "tsc -b",
-    "gen:api": "openapi-typescript api/openapi.json -o src/api/generated/schema.ts"
+    "gen:api": "node scripts/gen-api.mjs"
   },
   "dependencies": {
     "@cosmograph/cosmos": "2.0.0-beta.20",
@@ -24,6 +25,7 @@
     "@tanstack/react-query": "^5",
     "@xyflow/react": "^12.11.0",
     "d3-force": "^3.0.0",
+    "elkjs": "^0.12.0",
     "lucide-react": "^1.23.0",
     "openapi-fetch": "^0.13",
     "react": "^19",

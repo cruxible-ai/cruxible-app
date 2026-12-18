@@ -1,23 +1,34 @@
-import { createBrowserRouter, Navigate } from "react-router-dom";
+import { lazy, Suspense } from "react";
+import { createBrowserRouter, Navigate, useLocation, useParams } from "react-router-dom";
+import { LoadState } from "@/components/Panel";
 import { AppShell } from "./AppShell";
 import { RouteError } from "./RouteError";
+import { DashboardScreen } from "@/screens/DashboardScreen";
 import { OverviewScreen } from "@/screens/OverviewScreen";
-import { QueryViewScreen } from "@/screens/QueryViewScreen";
-import { EntityScreen } from "@/screens/EntityScreen";
-import { ActivityScreen } from "@/screens/ActivityScreen";
-import { GroupScreen } from "@/screens/GroupScreen";
-import { GroupsScreen } from "@/screens/GroupsScreen";
-import { StateGraphScreen } from "@/screens/StateGraphScreen";
-import { TraceScreen } from "@/screens/TraceScreen";
-import { ViewsIndexScreen } from "@/screens/ViewsIndexScreen";
 import { TypeMapScreen } from "@/screens/TypeMapScreen";
-import { WorkflowScreen } from "@/screens/WorkflowScreen";
-import { WorkflowsScreen } from "@/screens/WorkflowsScreen";
-import { ReceiptScreen } from "@/screens/ReceiptScreen";
-import { BrowseScreen } from "@/screens/BrowseScreen";
-import { SourcesScreen } from "@/screens/SourcesScreen";
-import { SourceArtifactScreen } from "@/screens/SourceArtifactScreen";
+import { RefScreen } from "@/screens/RefScreen";
+import { SubjectScreen } from "@/screens/SubjectScreen";
+import { NextScreen } from "@/screens/NextScreen";
+import { LedgerScreen } from "@/screens/LedgerScreen";
+import { ProposalsScreen } from "@/screens/ProposalsScreen";
+import { ProposalScreen } from "@/screens/ProposalScreen";
+import { LinesScreen } from "@/screens/LinesScreen";
+import { LineScreen } from "@/screens/LineScreen";
+import { RunScreen } from "@/screens/RunScreen";
+import { RunbookScreen } from "@/screens/RunbookScreen";
+import { AboutScreen } from "@/screens/AboutScreen";
+import { ClaimTypeRedirect, KindScreen } from "@/screens/KindScreen";
+import { ContractScreen, ContractsScreen } from "@/screens/ContractScreen";
+import { FlowScreen } from "@/screens/FlowScreen";
+import { DocsScreen } from "@/screens/DocsScreen";
+import { QueriesScreen } from "@/screens/QueriesScreen";
+import { InboxScreen } from "@/screens/InboxScreen";
 import { loadConfig } from "@/config";
+
+// The WebGL renderer (cosmos) loads with the State graph screen, not the app.
+const StateGraphScreen = lazy(() =>
+  import("@/screens/StateGraphScreen").then((module) => ({ default: module.StateGraphScreen })),
+);
 
 function RootRedirect() {
   const { defaultInstanceId } = loadConfig();
@@ -30,29 +41,59 @@ function RootRedirect() {
   );
 }
 
-export const router = createBrowserRouter([
+/** Keep bookmarked list filters and generation pins when a page moves. */
+function ListRedirect({ page, preset }: { page: string; preset?: string }) {
+  const { instanceId } = useParams();
+  const { search, hash } = useLocation();
+  const params = new URLSearchParams(search);
+  if (preset) {
+    params.set("preset", preset);
+    params.delete("tab");
+  }
+  return <Navigate to={`/i/${instanceId}/${page}${params.size ? `?${params}` : ""}${hash}`} replace />;
+}
+
+export const routes = [
   { path: "/", element: <RootRedirect />, errorElement: <RouteError /> },
   {
     path: "/i/:instanceId",
     element: <AppShell />,
     errorElement: <RouteError />,
     children: [
-      { index: true, element: <OverviewScreen /> },
+      { index: true, element: <DashboardScreen /> },
+      { path: "overview", element: <OverviewScreen /> },
       { path: "map", element: <TypeMapScreen /> },
-      { path: "graph", element: <StateGraphScreen /> },
-      { path: "groups", element: <GroupsScreen /> },
-      { path: "groups/:groupId", element: <GroupScreen /> },
-      { path: "activity", element: <ActivityScreen /> },
-      { path: "workflows", element: <WorkflowsScreen /> },
-      { path: "workflows/:workflowName", element: <WorkflowScreen /> },
-      { path: "views", element: <ViewsIndexScreen /> },
-      { path: "views/:queryName", element: <QueryViewScreen /> },
-      { path: "traces/:traceId", element: <TraceScreen /> },
-      { path: "e/:entityType/:entityId", element: <EntityScreen /> },
-      { path: "receipts/:receiptId", element: <ReceiptScreen /> },
-      { path: "browse/:entityType", element: <BrowseScreen /> },
-      { path: "sources", element: <SourcesScreen /> },
-      { path: "sources/:artifactId", element: <SourceArtifactScreen /> },
+      { path: "kinds/:kind", element: <KindScreen /> },
+      { path: "claim-types/:predicate", element: <ClaimTypeRedirect /> },
+      { path: "contracts", element: <ContractsScreen /> },
+      { path: "contracts/:name", element: <ContractScreen /> },
+      { path: "flow", element: <FlowScreen /> },
+      {
+        path: "graph",
+        element: (
+          <Suspense fallback={<LoadState />}>
+            <StateGraphScreen />
+          </Suspense>
+        ),
+      },
+      { path: "ref/:ref", element: <RefScreen /> },
+      { path: "s/:ref", element: <SubjectScreen /> },
+      { path: "next", element: <NextScreen /> },
+      { path: "queries", element: <QueriesScreen /> },
+      { path: "inbox", element: <InboxScreen /> },
+      { path: "beliefs", element: <ListRedirect page="next" preset="beliefs" /> },
+      { path: "docs", element: <DocsScreen /> },
+      { path: "ledger", element: <LedgerScreen /> },
+      { path: "proposals", element: <ProposalsScreen /> },
+      { path: "p/:id", element: <ProposalScreen /> },
+      { path: "automation", element: <LinesScreen /> },
+      { path: "lines", element: <ListRedirect page="automation" /> },
+      { path: "lines/:line", element: <LineScreen /> },
+      { path: "runs/:run", element: <RunScreen /> },
+      { path: "runbooks/:name", element: <RunbookScreen /> },
+      { path: "about", element: <AboutScreen /> },
     ],
   },
-]);
+];
+
+export const router = createBrowserRouter(routes);

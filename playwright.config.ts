@@ -11,8 +11,9 @@ const webServerEnv: Record<string, string> = Object.fromEntries(
 export default defineConfig({
   testDir: "./tests/smoke",
   fullyParallel: false,
-  timeout: 30_000,
-  expect: { timeout: 10_000 },
+  workers: process.env.CI ? 1 : undefined,
+  timeout: process.env.CI ? 90_000 : 30_000,
+  expect: { timeout: process.env.CI ? 20_000 : 10_000 },
   reporter: [["list"]],
   use: {
     baseURL,
@@ -23,6 +24,23 @@ export default defineConfig({
       name: "chromium",
       use: { browserName: "chromium" },
     },
+    {
+      // WebGL dot checks only; the spec skips itself where Playwright's Firefox is not installed.
+      name: "firefox",
+      use: {
+        browserName: "firefox",
+        launchOptions: process.env.CI
+          ? {
+              firefoxUserPrefs: {
+                "webgl.force-enabled": true,
+                "webgl.disabled": false,
+                "gfx.webrender.software": true,
+              },
+            }
+          : undefined,
+      },
+      testMatch: /state-graph-dots\.spec\.ts$/,
+    },
   ],
   webServer: {
     command: `pnpm exec vite --host 127.0.0.1 --port ${port} --strictPort`,
@@ -31,7 +49,7 @@ export default defineConfig({
     timeout: 120_000,
     env: {
       ...webServerEnv,
-      VITE_CRUXIBLE_FIXTURES: "1",
+      VITE_CRUXIBLE_FIXTURES: process.env.UI_SMOKE_WORLD ?? "authored",
       VITE_CRUXIBLE_INSTANCE_ID: "inst_fixture",
     },
   },

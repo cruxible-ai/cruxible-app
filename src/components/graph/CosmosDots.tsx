@@ -8,15 +8,27 @@ import {
   type ReactNode,
 } from "react";
 import { Graph, type GraphConfigInterface } from "@cosmograph/cosmos";
-import { Maximize2, Minimize2, Minus, Plus, Scan, X } from "lucide-react";
+import {
+  ChevronsDownUp,
+  ChevronsUpDown,
+  Minus,
+  Plus,
+  Scan,
+  X,
+} from "lucide-react";
 import type { GraphPanelApi, GraphSelection } from "./GraphCanvas";
-import type { EdgeRgba } from "./EdgeGovernance";
 import type { LayoutUpdate } from "./layout.worker";
+import { FocusChip } from "./FocusChip";
 
 /** Clears the focused-point ring. GraphConfigInterface declares the index as
  * non-optional under exactOptionalPropertyTypes, but the library treats
  * undefined as "no focus" — hence the cast. */
-const UNFOCUS = { focusedPointIndex: undefined } as unknown as Partial<GraphConfigInterface>;
+const UNFOCUS = {
+  focusedPointIndex: undefined,
+} as unknown as Partial<GraphConfigInterface>;
+
+/** An edge stroke: 0-255 RGB plus 0-1 alpha. */
+export type EdgeRgba = [number, number, number, number];
 
 /** A dot in the WebGL state graph. Color arrives separately (nodeColors) so
  * a palette swap never changes topology identity. */
@@ -30,9 +42,8 @@ export interface GlDotEdge {
   id: string;
   source: string;
   target: string;
-  /** Review-state stroke from edgeStrokeRgba (inactive lifecycle pre-faded). */
   rgba: EdgeRgba;
-  /** Relationship label revealed while the edge is lit. */
+  /** Label revealed while the edge is lit or hovered (the predicate). */
   label: string;
 }
 
@@ -63,7 +74,8 @@ const LAYOUT_SCALE = 0.45;
 const toSpace = (v: number) => SPACE_SIZE / 2 + v * LAYOUT_SCALE;
 
 /**
- * WebGL dots renderer for the state graph: cosmos draws every dot and line
+ * WebGL dots renderer for the state graph (restored from 678bb32 for the
+ * whole-graph screen; edge hover and click-through added): cosmos draws every dot and line
  * as GPU points/lines, HTML overlays carry the text (hover label, search
  * rings, lit-neighborhood labels), and the GraphCanvas selection philosophy
  * is reproduced GPU-side — click a node and its 1-hop neighborhood stays
@@ -74,6 +86,35 @@ const toSpace = (v: number) => SPACE_SIZE / 2 + v * LAYOUT_SCALE;
  * Layout runs in a Web Worker (deterministic d3-force, streamed), so first
  * paint shows the seeded spiral immediately and organizes live.
  */
+/**
+ * Camera moves from the positions this component holds, never from the GPU:
+ * cosmos's fitView and zoomToPointByIndex read point positions back from a
+ * float texture (readPixels), which Firefox does not reliably support, so the
+ * camera framed empty space there. We set every position ourselves, so we
+ * already have them.
+ */
+type CosmosGraph = InstanceType<typeof Graph>;
+function fitTo(
+  graph: CosmosGraph,
+  positions: ArrayLike<number> | null | undefined,
+  duration: number,
+) {
+  if (positions && positions.length >= 2)
+    graph.fitViewByPointPositions(Array.from(positions), duration);
+}
+function centerOn(graph: CosmosGraph, x: number, y: number, duration: number) {
+  // The point's transform at the current zoom (cosmos's own method for this, by position; private in its typings).
+  (
+    graph as unknown as {
+      setZoomTransformByPointPositions: (
+        p: number[],
+        d: number,
+        scale?: number,
+      ) => void;
+    }
+  ).setZoomTransformByPointPositions([x, y], duration, graph.getZoomLevel());
+}
+
 export function CosmosDots({
   nodes,
   edges,
@@ -81,8 +122,12 @@ export function CosmosDots({
   renderPanel,
   overlay,
   className = "min-h-0 flex-1",
+  expandable = true,
   selectRequest,
   matchedIds,
+  onNodeClick,
+  compact = false,
+  expandedHeight = "85vh",
 }: {
   nodes: GlDotNode[];
   edges: GlDotEdge[];
@@ -94,16 +139,26 @@ export function CosmosDots({
   /** Extra controls rendered top-left inside the canvas (e.g. legends). */
   overlay?: ReactNode;
   className?: string;
+  /** Offer the taller-canvas toggle (default true); a page that is all graph leaves it off. */
+  expandable?: boolean;
   /** External select-and-center request (e.g. a search hit); re-fires on nonce change. */
   selectRequest?: { id: string; nonce: number } | null;
   /** Node ids matching the current search — drawn as overlay rings. */
   matchedIds?: Set<string> | null;
+  /** When set, clicking a dot calls this instead of selecting it. */
+  onNodeClick?: ((nodeId: string) => void) | undefined;
+  /** Embedded in a page about one Subject: no focus chip or Center button (the page already names it). */
+  compact?: boolean;
+  /** How tall "Make the graph taller" makes it (a page section asks for less than the full-page graph). */
+  expandedHeight?: string;
 }) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const graphRef = useRef<Graph | null>(null);
   const positionsRef = useRef<Float32Array | null>(null);
   const [selection, setSelectionState] = useState<GraphSelection | null>(null);
   const [hoverId, setHoverId] = useState<string | null>(null);
+  const [hoverEdge, setHoverEdge] = useState<number | null>(null);
+  const edgeHoverFrame = useRef(0);
   const [fullscreen, setFullscreen] = useState(false);
   // Overlay elements read the camera imperatively; this bumps a re-render
   // (rAF-throttled) whenever camera or layout positions move under them.
@@ -277,7 +332,10 @@ export function CosmosDots({
       if (g && idx !== undefined) {
         // Center at the current zoom — selection is navigation, not zoom.
         cameraOwnedRef.current = true;
-        g.zoomToPointByIndex(idx, 350, g.getZoomLevel(), true);
+        const p = positionsRef.current;
+        const x = p?.[2 * idx];
+        const y = p?.[2 * idx + 1];
+        if (x !== undefined && y !== undefined) centerOn(g, x, y, 350);
       }
     },
     [data, setSelection],
@@ -320,7 +378,13 @@ export function CosmosDots({
         const dx = x2 - x1;
         const dy = y2 - y1;
         const len2 = dx * dx + dy * dy;
-        const tt = len2 === 0 ? 0 : Math.max(0, Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2));
+        const tt =
+          len2 === 0
+            ? 0
+            : Math.max(
+                0,
+                Math.min(1, ((px - x1) * dx + (py - y1) * dy) / len2),
+              );
         const ex = x1 + tt * dx - px;
         const ey = y1 + tt * dy - py;
         const d2 = ex * ex + ey * ey;
@@ -337,13 +401,15 @@ export function CosmosDots({
   handlersRef.current = {
     click: (index, event) => {
       if (index !== undefined) {
-        select(nodes[index]!.id);
+        if (onNodeClick) onNodeClick(nodes[index]!.id);
+        else select(nodes[index]!.id);
         return;
       }
       const hit = pickEdgeAt(event.offsetX, event.offsetY);
       setSelection(hit ? { kind: "edge", id: hit } : null);
     },
-    hover: (index) => setHoverId(index === null ? null : (nodes[index]?.id ?? null)),
+    hover: (index) =>
+      setHoverId(index === null ? null : (nodes[index]?.id ?? null)),
   };
 
   // Graph + layout worker lifecycle, one per dataset.
@@ -376,8 +442,11 @@ export function CosmosDots({
       disableAttribution: true,
       // Cosmos's config types don't survive its internal path-alias import
       // under our tsconfig, so callback params are annotated explicitly.
-      onClick: (index: number | undefined, _pos: [number, number] | undefined, event: MouseEvent) =>
-        handlersRef.current.click(index, event),
+      onClick: (
+        index: number | undefined,
+        _pos: [number, number] | undefined,
+        event: MouseEvent,
+      ) => handlersRef.current.click(index, event),
       onPointMouseOver: (index: number) => handlersRef.current.hover(index),
       onPointMouseOut: () => handlersRef.current.hover(null),
       onZoom: (_e: unknown, userDriven: boolean) => {
@@ -390,9 +459,31 @@ export function CosmosDots({
     graph.setLinks(data.linkIndices);
     graph.setLinkColors(data.linkColors);
     graph.render();
-    graph.fitView(0);
+    // Cosmos 2.0.0-beta.20 builds its screen<->space map (spaceToScreenPosition,
+    // every camera fit) in the constructor BEFORE it clamps spaceSize to the
+    // GPU, so the map keeps the unclamped default (8192) while the shaders use
+    // the clamped size. Where MAX_TEXTURE_SIZE <= 8192 the clamp is 4096 and
+    // the dots drew zoom*2048 px up and right of the camera and labels, until
+    // a canvas resize rebuilt the map (fixed upstream in beta.21). Changing
+    // spaceSize through setConfig re-clamps and rebuilds the map with the size
+    // the shaders use; after render(), since it rebuilds GPU state from data.
+    graph.setConfig({ spaceSize: SPACE_SIZE });
+    fitTo(graph, data.seedPositions, 0);
     graphRef.current = graph;
     positionsRef.current = data.seedPositions;
+
+    // The container can settle to its final size after the graph is built
+    // (flex layout, toolbar rows wrapping): refit while the user has not
+    // taken the camera, so the first view frames the whole graph.
+    let resizeFrame = 0;
+    const resizeObserver = new ResizeObserver(() => {
+      if (cameraOwnedRef.current || resizeFrame) return;
+      resizeFrame = requestAnimationFrame(() => {
+        resizeFrame = 0;
+        if (!cameraOwnedRef.current) fitTo(graph, positionsRef.current, 0);
+      });
+    });
+    resizeObserver.observe(container);
 
     const worker = new Worker(new URL("./layout.worker.ts", import.meta.url), {
       type: "module",
@@ -438,6 +529,9 @@ export function CosmosDots({
         current.set(targetPositions);
         graph.setPointPositions(current);
         graph.render();
+        // Frame the settled picture: the fit at stream end measured the
+        // eased positions, still near the seed spiral, not where they landed.
+        if (!cameraOwnedRef.current) fitTo(graph, current, 300);
         return;
       }
       animFrame = requestAnimationFrame(tick);
@@ -446,7 +540,10 @@ export function CosmosDots({
       // Worker emits raw d3 coordinates (origin-centered); map into cosmos
       // space in place. Everything downstream works in space coordinates.
       const positions = e.data.positions;
-      for (let i = 0; i < positions.length; i++) positions[i] = toSpace(positions[i]);
+      // Index is bounded by the loop, so the noUncheckedIndexedAccess widening
+      // to `undefined` is not reachable here.
+      for (let i = 0; i < positions.length; i++)
+        positions[i] = toSpace(positions[i]!);
       targetPositions = positions;
       streamDone = e.data.done;
       if (!animFrame) {
@@ -455,8 +552,14 @@ export function CosmosDots({
       }
       // Keep the forming picture framed, but never yank a camera the user
       // has already taken over.
-      if ((firstUpdate || e.data.done) && !cameraOwnedRef.current) {
-        graph.fitView(e.data.done ? 400 : 0);
+      // Re-frame on every update so the graph is watched settling into shape
+      // (a short ease per step), as long as the camera is still the layout's.
+      if (!cameraOwnedRef.current) {
+        fitTo(
+          graph,
+          e.data.done ? positions : positionsRef.current,
+          firstUpdate ? 0 : e.data.done ? 400 : 250,
+        );
       }
       firstUpdate = false;
     };
@@ -465,6 +568,8 @@ export function CosmosDots({
       // would otherwise still run and call setPointPositions/render() on a
       // destroyed regl instance. Cancel the easing loop for the same reason.
       if (animFrame) cancelAnimationFrame(animFrame);
+      if (resizeFrame) cancelAnimationFrame(resizeFrame);
+      resizeObserver.disconnect();
       worker.onmessage = null;
       worker.terminate();
       graph.destroy();
@@ -516,7 +621,8 @@ export function CosmosDots({
   // camera.
   const consumedSelectNonce = useRef<number | null>(null);
   useEffect(() => {
-    if (!selectRequest || consumedSelectNonce.current === selectRequest.nonce) return;
+    if (!selectRequest || consumedSelectNonce.current === selectRequest.nonce)
+      return;
     consumedSelectNonce.current = selectRequest.nonce;
     // A repeated search hit still recenters — the caller bumps the nonce.
     select(selectRequest.id);
@@ -549,20 +655,35 @@ export function CosmosDots({
   const toScreen = (i: number): [number, number] | null => {
     if (!g || !pos) return null;
     const p = g.spaceToScreenPosition([pos[i * 2]!, pos[i * 2 + 1]!]);
-    if (p[0] < -24 || p[0] > width + 24 || p[1] < -24 || p[1] > height + 24) return null;
+    if (p[0] < -24 || p[0] > width + 24 || p[1] < -24 || p[1] > height + 24)
+      return null;
     return p;
   };
 
   const revealLabels =
-    litSets !== null && litSets.litNodes.size <= REVEAL_LABEL_CAP ? litSets : null;
-  const labelled: Array<{ key: string; x: number; y: number; text: string; edge?: boolean }> = [];
+    litSets !== null && litSets.litNodes.size <= REVEAL_LABEL_CAP
+      ? litSets
+      : null;
+  const labelled: Array<{
+    key: string;
+    x: number;
+    y: number;
+    text: string;
+    edge?: boolean;
+  }> = [];
   if (g && pos) {
     if (revealLabels) {
       for (const id of revealLabels.litNodes) {
         const i = data.idToIndex.get(id);
         if (i === undefined) continue;
         const p = toScreen(i);
-        if (p) labelled.push({ key: `n${id}`, x: p[0], y: p[1], text: nodes[i]!.title });
+        if (p)
+          labelled.push({
+            key: `n${id}`,
+            x: p[0],
+            y: p[1],
+            text: nodes[i]!.title,
+          });
       }
       for (const ei of revealLabels.litEdges) {
         const e = data.drawn[ei]!;
@@ -582,8 +703,29 @@ export function CosmosDots({
       const i = data.idToIndex.get(hoverId);
       if (i !== undefined) {
         const p = toScreen(i);
-        if (p) labelled.push({ key: `h${hoverId}`, x: p[0], y: p[1], text: nodes[i]!.title });
+        if (p)
+          labelled.push({
+            key: `h${hoverId}`,
+            x: p[0],
+            y: p[1],
+            text: nodes[i]!.title,
+          });
       }
+    }
+  }
+  if (g && pos && hoverEdge !== null && hoverId === null) {
+    const e = data.drawn[hoverEdge];
+    if (e && !(revealLabels?.litEdges.has(hoverEdge) ?? false)) {
+      const s = toScreen(data.idToIndex.get(e.source)!);
+      const t = toScreen(data.idToIndex.get(e.target)!);
+      if (s && t)
+        labelled.push({
+          key: `he${e.id}`,
+          x: (s[0] + t[0]) / 2,
+          y: (s[1] + t[1]) / 2,
+          text: e.label,
+          edge: true,
+        });
     }
   }
   const rings: Array<{ key: string; x: number; y: number }> = [];
@@ -603,14 +745,33 @@ export function CosmosDots({
 
   return (
     <div
-      className={
+      // Expanded = a taller canvas in place (the page scrolls), never full screen.
+      className={`relative flex flex-col ${className}`}
+      style={
         fullscreen
-          ? "fixed inset-0 z-50 flex flex-col bg-zinc-950 p-3"
-          : `relative flex flex-col ${className}`
+          ? { height: expandedHeight, minHeight: expandedHeight, flex: "none" }
+          : undefined
       }
     >
       <div className="relative min-h-0 flex-1 overflow-hidden border border-zinc-800">
-        <div ref={containerRef} className="absolute inset-0" />
+        <div
+          ref={containerRef}
+          className="absolute inset-0"
+          onMouseMove={(event) => {
+            // Edge hover: nearest line under the pointer, at most once a frame.
+            const x = event.nativeEvent.offsetX;
+            const y = event.nativeEvent.offsetY;
+            if (edgeHoverFrame.current) return;
+            edgeHoverFrame.current = requestAnimationFrame(() => {
+              edgeHoverFrame.current = 0;
+              const hit = pickEdgeAt(x, y);
+              setHoverEdge(
+                hit === null ? null : (data.edgeIndexById.get(hit) ?? null),
+              );
+            });
+          }}
+          onMouseLeave={() => setHoverEdge(null)}
+        />
 
         {/* Overlay text layer: hover label, lit-neighborhood labels, search
             rings. Pointer events pass through to the canvas. */}
@@ -618,7 +779,9 @@ export function CosmosDots({
           {rings.map((r) => (
             <div
               key={r.key}
-              style={{ transform: `translate(${r.x}px, ${r.y}px) translate(-50%, -50%)` }}
+              style={{
+                transform: `translate(${r.x}px, ${r.y}px) translate(-50%, -50%)`,
+              }}
               className="absolute left-0 top-0 h-4 w-4 rounded-full ring-2 ring-zinc-100"
             />
           ))}
@@ -626,7 +789,9 @@ export function CosmosDots({
             l.edge ? (
               <div
                 key={l.key}
-                style={{ transform: `translate(${l.x}px, ${l.y}px) translate(-50%, -50%)` }}
+                style={{
+                  transform: `translate(${l.x}px, ${l.y}px) translate(-50%, -50%)`,
+                }}
                 className="absolute left-0 top-0 whitespace-nowrap bg-zinc-950/85 px-1 text-[11px] leading-4 text-zinc-400"
               >
                 {l.text}
@@ -634,7 +799,11 @@ export function CosmosDots({
             ) : (
               <div
                 key={l.key}
-                style={{ transform: `translate(${l.x + 8}px, ${l.y}px) translateY(-50%)` }}
+                // Where this label's dot is on screen, from the positions held here (read by the dot-alignment smoke check).
+                data-dot-anchor={`${l.x.toFixed(1)} ${l.y.toFixed(1)}`}
+                style={{
+                  transform: `translate(${l.x + 8}px, ${l.y}px) translateY(-50%)`,
+                }}
                 className="absolute left-0 top-0 whitespace-nowrap bg-zinc-950/85 px-1 text-[11px] leading-4 text-zinc-300"
               >
                 {l.text}
@@ -643,10 +812,33 @@ export function CosmosDots({
           )}
         </div>
 
-        {overlay && <div className="absolute left-2 top-2 z-10">{overlay}</div>}
+        {/* The focus chip names the selection only when no side panel already does. */}
+        {!compact && ((selection && !panel) || overlay) && (
+          <div className="absolute left-2 top-2 z-10 flex max-w-[calc(100%-24rem)] flex-wrap items-center gap-2">
+            {selection && !panel && (
+              <FocusChip
+                label={
+                  selection.kind === "node"
+                    ? selection.id
+                    : (() => {
+                        const edge =
+                          data.drawn[
+                            data.edgeIndexById.get(selection.id) ?? -1
+                          ];
+                        return edge
+                          ? `${edge.label}: ${edge.source} → ${edge.target}`
+                          : selection.id;
+                      })()
+                }
+                onClear={() => setSelection(null)}
+              />
+            )}
+            {overlay}
+          </div>
+        )}
 
         {/* Canvas controls: zoom in/out, fit, fullscreen — square, warm-dark,
-            matching the ReactFlow Controls the cards mode keeps. */}
+            matching the ReactFlow Controls on the type map and path graphs. */}
         <div className="absolute bottom-2 left-2 z-10 flex flex-col border border-zinc-800 bg-zinc-950/90">
           <button
             onClick={() => zoomBy(1.5)}
@@ -662,22 +854,42 @@ export function CosmosDots({
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
-          <button
-            onClick={() => graphRef.current?.fitView(300)}
-            title="Fit view"
-            className="border-t border-zinc-800 p-1.5 text-zinc-400 hover:text-zinc-200"
-          >
-            <Scan className="h-3.5 w-3.5" />
-          </button>
         </div>
 
-        <button
-          onClick={() => setFullscreen((f) => !f)}
-          title={fullscreen ? "Exit full screen (Esc)" : "Full screen"}
-          className="absolute right-2 top-2 z-10 border border-zinc-800 bg-zinc-950/90 p-1.5 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
-        >
-          {fullscreen ? <Minimize2 className="h-3.5 w-3.5" /> : <Maximize2 className="h-3.5 w-3.5" />}
-        </button>
+        {/* Center: fit every drawn dot back into view (a pan or zoom can lose them all). */}
+        {!compact && (
+          <button
+            onClick={() => {
+              const g = graphRef.current;
+              if (g) fitTo(g, positionsRef.current, 300);
+            }}
+            title="Fit every Subject into view"
+            className="absolute left-2 top-2 z-10 inline-flex items-center gap-1.5 border border-zinc-800 bg-zinc-950/90 px-2 py-1 text-[12px] text-zinc-300 hover:border-zinc-600 hover:text-zinc-100"
+          >
+            <Scan className="h-3.5 w-3.5" /> Center
+          </button>
+        )}
+
+        {expandable && (
+          <button
+            onClick={() => setFullscreen((f) => !f)}
+            title={
+              fullscreen
+                ? "Make the graph smaller (Esc)"
+                : "Make the graph taller"
+            }
+            aria-label={
+              fullscreen ? "Make the graph smaller" : "Make the graph taller"
+            }
+            className="absolute right-2 top-2 z-10 border border-zinc-800 bg-zinc-950/90 p-1.5 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
+          >
+            {fullscreen ? (
+              <ChevronsDownUp className="h-3.5 w-3.5" />
+            ) : (
+              <ChevronsUpDown className="h-3.5 w-3.5" />
+            )}
+          </button>
+        )}
 
         {panel && (
           <div

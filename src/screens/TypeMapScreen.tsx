@@ -1,346 +1,626 @@
-import { useMemo } from "react";
-import { Link } from "react-router-dom";
+import { useCallback, useEffect, useMemo, useState } from "react";
+import { Link, useSearchParams } from "react-router-dom";
+import { Crosshair } from "lucide-react";
+import { PageDescription } from "@/components/Page";
+import { FocusChip, useClearOnEscape } from "@/components/graph/FocusChip";
 import { Handle, MarkerType, Position, type Edge, type Node, type NodeProps } from "@xyflow/react";
-import { useInstanceId, useInstanceSchema, useStats } from "@/api/hooks";
-import { LoadState } from "@/components/Panel";
+import { useInstanceId, useOntologyKinds, useSourceModel, useSubjectKinds } from "@/api/hooks";
+import type { OrientPredicate, OrientSubjectKind } from "@/api/schemas";
 import { actionChipClass } from "@/components/Chip";
+import { EmptyState, LoadState } from "@/components/Panel";
+import { FieldList } from "@/components/FieldList";
 import { GraphCanvas, type GraphPanelApi, type GraphSelection } from "@/components/graph/GraphCanvas";
-import {
-  ConnectionList,
-  PanelActions,
-  PanelHeading,
-  PanelSection,
-} from "@/components/graph/PanelBits";
+import { PanelActions, PanelHeading, PanelSection } from "@/components/graph/PanelBits";
 import { LayerLegend } from "@/components/graph/LayerLegend";
-import { LAYER_META, useLayerColoring, type KitLayer } from "@/lib/kit-layer";
-import { humanize } from "@/lib/text";
+import { useLayerColoring, type TypeOwner } from "@/lib/kit-layer";
+import {
+  buildTypeGraph,
+  edgeForPredicate,
+  type TypeGraphEdge,
+  valueTypeWords,
+} from "@/lib/type-graph";
 import { usePageTitle } from "@/lib/usePageTitle";
+import { layoutTypeGraph, monoWidth, type TypeLayout } from "@/lib/type-layout";
+import type { RoutedEdgeData } from "@/components/graph/RoutedEdge";
+import { useAtLink } from "@/lib/at";
+import { claimTypeWriters, type ClaimTypeWriter } from "@/lib/definitions";
+import { isCoreIdentity } from "@/lib/ontology";
+import { shortNames } from "@/lib/evidence-flow";
+import { placeLabels } from "@/lib/route";
+import { LegendRow, SearchBox, Stat, StatsRow } from "@/components/StatsRow";
 
 type TypeNodeData = {
-  typeName: string;
-  count: number;
-  /** Owning kit layer; null when layer coloring is off. */
-  layer: KitLayer | null;
+  kind: string;
+  /** The name shown: the kind with the namespace every kind shares dropped. */
+  label: string;
+  subjects: number;
+  referencedOnly: boolean;
+  /** Layer accent color; null when layer coloring is off. */
+  color: string | null;
   [key: string]: unknown;
 };
 
-interface SchemaRelationship {
-  name?: string;
-  from_entity?: string;
-  to_entity?: string;
-  description?: string | null;
-}
-
-interface SchemaPropertyDef {
-  type?: string;
-  primary_key?: boolean;
-  optional?: boolean;
-  enum_ref?: string | null;
-  enum?: string[] | null;
-}
-
-interface SchemaForMap {
-  entity_types?: Record<string, { properties?: Record<string, SchemaPropertyDef> }>;
-  // The live daemon serves relationships as a list of named specs; older
-  // payloads used a name-keyed dict. Normalize both.
-  relationships?: SchemaRelationship[] | Record<string, SchemaRelationship>;
-}
-
-function relationshipList(schema: SchemaForMap): Array<{
-  name: string;
-  from_entity: string;
-  to_entity: string;
-  description?: string | null;
-}> {
-  const raw = schema.relationships ?? [];
-  const entries = Array.isArray(raw)
-    ? raw.map((r) => [r.name ?? "", r] as const)
-    : Object.entries(raw).map(([name, r]) => [r.name ?? name, r] as const);
-  return entries
-    .filter(([name, r]) => name !== "" && !!r.from_entity && !!r.to_entity)
-    .map(([name, r]) => ({
-      name,
-      from_entity: r.from_entity!,
-      to_entity: r.to_entity!,
-      description: r.description ?? null,
-    }));
-}
-
 function TypeNode({ data }: NodeProps<Node<TypeNodeData>>) {
-  const empty = data.count === 0;
-  const accent = data.layer ? LAYER_META[data.layer] : null;
+  const empty = data.subjects === 0;
   return (
     <div
+      title={data.kind}
       className={`border px-2.5 py-1.5 text-center ${
-        empty
-          ? "border-dashed border-zinc-800 bg-zinc-950"
-          : accent
-            ? `${accent.border} ${accent.borderHover} bg-zinc-900`
-            : "border-zinc-700 bg-zinc-900 hover:border-zinc-500"
+        data.referencedOnly
+          ? "border-dashed border-zinc-700 bg-zinc-950"
+          : empty
+            ? "border-zinc-700 bg-zinc-950 hover:border-zinc-500"
+            : "border-zinc-500 bg-zinc-900 hover:border-zinc-300"
       }`}
+      style={data.color && !data.referencedOnly ? { borderColor: data.color } : undefined}
     >
-      <Handle type="target" position={Position.Top} className="!pointer-events-none !opacity-0" />
+      <Handle type="target" position={Position.Left} className="!pointer-events-none !opacity-0" />
       <div className="flex items-center justify-center gap-1.5">
-        {accent && (
+        {data.color && (
           <span
-            title={accent.label}
-            className={`h-1.5 w-1.5 shrink-0 rounded-full ${accent.dot} ${empty ? "opacity-40" : ""}`}
+            className={`h-1.5 w-1.5 shrink-0 rounded-full ${empty ? "opacity-40" : ""}`}
+            style={{ backgroundColor: data.color }}
           />
         )}
-        <span className={`text-[13px] leading-4 ${empty ? "text-zinc-600" : "text-zinc-200"}`}>
-          {data.typeName}
+        <span className={`font-mono text-[13px] leading-4 ${data.referencedOnly ? "text-zinc-500" : empty ? "text-zinc-300" : "text-zinc-50"}`}>
+          {data.label}
         </span>
       </div>
-      <div className={`font-mono text-[11px] ${empty ? "text-zinc-700" : "text-zinc-500"}`}>
-        {data.count}
+      <div className={`text-[11px] leading-4 ${empty ? "text-zinc-600" : "text-zinc-400"}`}>
+        {data.referencedOnly ? "Not declared" : data.subjects === 1 ? "1 Subject" : `${data.subjects} Subjects`}
       </div>
-      <Handle type="source" position={Position.Bottom} className="!pointer-events-none !opacity-0" />
+      <Handle type="source" position={Position.Right} className="!pointer-events-none !opacity-0" />
     </div>
   );
 }
 
 const nodeTypes = { typeNode: TypeNode };
 
+/** Node box: the kind name in 13px mono plus padding (at least the count line's width), two lines tall. */
+const NODE_HEIGHT = 42;
+const nodeWidth = (label: string) => Math.max(monoWidth(label, 13), 72) + 26;
+
+/** A ClaimType's field name: the last segment of its name ("security.work.owner" -> "owner"). */
+const fieldName = (p: OrientPredicate) => p.name.split(".").at(-1) ?? p.name;
+
 /**
- * Greedy adjacency ordering for the circular layout: start from the
- * highest-degree type, then repeatedly place the unplaced type most connected
- * to what's already placed. Keeps related types in contiguous arcs so seam
- * edges don't all cross the circle's center.
+ * An edge's label: the field names that say something the arrow does not.
+ * A field named after the kind it points at ("credential" -> credential) is
+ * the arrow itself, so only its many mark stays; "owner" -> team keeps its
+ * name. Empty when every field just repeats the target.
  */
-function orderByAdjacency(types: string[], pairs: Array<[string, string]>): string[] {
-  const degree = new Map<string, number>(types.map((t) => [t, 0]));
-  const adj = new Map<string, Map<string, number>>(types.map((t) => [t, new Map()]));
-  for (const [a, b] of pairs) {
-    if (!degree.has(a) || !degree.has(b) || a === b) continue;
-    degree.set(a, (degree.get(a) ?? 0) + 1);
-    degree.set(b, (degree.get(b) ?? 0) + 1);
-    adj.get(a)!.set(b, (adj.get(a)!.get(b) ?? 0) + 1);
-    adj.get(b)!.set(a, (adj.get(b)!.get(a) ?? 0) + 1);
-  }
-  const placed: string[] = [];
-  const remaining = new Set(types);
-  while (remaining.size > 0) {
-    let best: string | null = null;
-    let bestScore = -1;
-    for (const t of remaining) {
-      const connectivity = [...(adj.get(t) ?? new Map()).entries()]
-        .filter(([n]) => placed.includes(n))
-        .reduce((sum, [, w]) => sum + w, 0);
-      const score = placed.length === 0 ? (degree.get(t) ?? 0) : connectivity;
-      if (score > bestScore || (score === bestScore && best !== null && t < best)) {
-        best = t;
-        bestScore = score;
-      }
-    }
-    placed.push(best!);
-    remaining.delete(best!);
-  }
-  return placed;
+function edgeLabel(edge: TypeGraphEdge): string {
+  const target = edge.target.split(".").at(-1) ?? edge.target;
+  const parts = edge.predicates.flatMap((p) => {
+    const name = fieldName(p);
+    const many = p.cardinality === "many";
+    if (name === target || name === `${target}s`) return many ? ["*"] : [];
+    return [`${name}${many ? " *" : ""}`];
+  });
+  return [...new Set(parts)].join(" · ");
 }
 
 /**
- * Type-level instance map: entity types as nodes with live counts,
- * relationship types as labeled edges with edge counts. The orientation view
- * for an unfamiliar instance. Types with zero rows render dashed/dim so the
- * populated shape of the state stands out against the declared ontology.
- * Selection follows the shared GraphCanvas model; browsing happens from the
- * context panel.
+ * The ontology at the pinned generation: SubjectKinds with their Subject
+ * counts, Subject-valued ClaimTypes as kind-to-kind edges, and per kind its
+ * identity rule and every ClaimType with cardinality, value type, evidence
+ * requirement and staleness. Evidence rules load per ClaimType on demand.
+ * `?kind=` and `?claim_type=` open the map on that kind or edge.
  */
 export function TypeMapScreen() {
-  const instanceId = useInstanceId();
-  const schema = useInstanceSchema();
-  const stats = useStats();
+  const kinds = useOntologyKinds();
+  const subjectKinds = useSubjectKinds();
+  const sourceModel = useSourceModel();
+  const writers = useMemo(
+    () => (sourceModel.data ? claimTypeWriters(sourceModel.data.specs, sourceModel.data.lines) : undefined),
+    [sourceModel.data],
+  );
+  const [params, setParams] = useSearchParams();
   usePageTitle("Type map");
-  const layerColoring = useLayerColoring();
 
-  const { nodes, edges, counts } = useMemo(() => {
-    const s = schema.data as SchemaForMap | undefined;
-    const st = stats.data as
-      | { entity_counts?: Record<string, number>; relationship_counts?: Record<string, number> }
-      | undefined;
-    if (!s?.entity_types)
-      return {
-        nodes: [] as Node<TypeNodeData>[],
-        edges: [] as Edge[],
-        counts: {} as Record<string, number>,
-      };
-
-    const typeNames = Object.keys(s.entity_types);
-    const rels = relationshipList(s);
-    const ordered = orderByAdjacency(
-      typeNames,
-      rels.map((r) => [r.from_entity, r.to_entity] as [string, string]),
-    );
-
-    // Two concentric rings instead of one sparse circle: the best-connected
-    // types (up to a third) sit on a small inner ring, the rest on an outer
-    // ring kept tight enough that edges stay readable at fit-view zoom.
-    const degree = new Map<string, number>();
-    for (const r of rels) {
-      degree.set(r.from_entity, (degree.get(r.from_entity) ?? 0) + 1);
-      degree.set(r.to_entity, (degree.get(r.to_entity) ?? 0) + 1);
+  // The instance's own model: core's built-in identity kind and ClaimTypes are left out.
+  const modelKinds = useMemo(
+    () =>
+      (kinds.data?.kinds ?? [])
+        .filter((k) => !isCoreIdentity(k.kind))
+        .map((k) => ({ ...k, predicates: k.predicates.filter((p) => !isCoreIdentity(p.predicate)) })),
+    [kinds.data],
+  );
+  const allKinds = useMemo(() => buildTypeGraph(modelKinds), [modelKinds]);
+  // ?populated=1 keeps only kinds that hold Subjects (and the links between them);
+  // ?populated=0 shows every kind. Unset, it starts on when most declared kinds are
+  // empty (a partly loaded instance), unless the URL opens on a kind or field; with
+  // no Subjects at all (a fresh instance) it starts off, so the declared kinds show.
+  const populatedParam = params.get("populated");
+  const mostlyEmpty = useMemo(() => {
+    const all = modelKinds;
+    return all.some((k) => k.subjects > 0) && all.filter((k) => k.subjects === 0).length * 2 > all.length;
+  }, [kinds.data]);
+  // The toggle only means something when some declared kind holds no Subjects.
+  const someEmpty = useMemo(() => modelKinds.some((k) => k.subjects === 0), [modelKinds]);
+  const opensOnSomething = params.has("kind") || params.has("focus") || params.has("claim_type");
+  const populatedOnly =
+    populatedParam === "1" || (populatedParam === null && mostlyEmpty && !opensOnSomething);
+  const fullGraph = useMemo(() => {
+    if (!populatedOnly) return allKinds;
+    const held = new Set(modelKinds.filter((k) => k.subjects > 0).map((k) => k.kind));
+    return {
+      ...allKinds,
+      nodes: allKinds.nodes.filter((n) => held.has(n.kind)),
+      edges: allKinds.edges.filter((e) => held.has(e.source) && held.has(e.target)),
+    };
+  }, [allKinds, populatedOnly, kinds.data]);
+  // ?focus=<kind> keeps that kind and the kinds one link away (either direction).
+  const focus = params.get("focus");
+  const graph = useMemo(() => {
+    if (!focus || !fullGraph.nodes.some((n) => n.kind === focus)) return fullGraph;
+    const keep = new Set([focus]);
+    for (const e of fullGraph.edges) {
+      if (e.source === focus) keep.add(e.target);
+      if (e.target === focus) keep.add(e.source);
     }
-    const byDegree = [...ordered].sort(
-      (a, b) => (degree.get(b) ?? 0) - (degree.get(a) ?? 0),
+    return {
+      ...fullGraph,
+      nodes: fullGraph.nodes.filter((n) => keep.has(n.kind)),
+      edges: fullGraph.edges.filter((e) => keep.has(e.source) && keep.has(e.target)),
+    };
+  }, [fullGraph, focus]);
+  const setParam = useCallback(
+    (name: string, value: string | null) => {
+      const next = new URLSearchParams(params);
+      if (value === null) next.delete(name);
+      else next.set(name, value);
+      setParams(next);
+    },
+    [params, setParams],
+  );
+  const clearFocus = useCallback(() => setParam("focus", null), [setParam]);
+  useClearOnEscape(focus !== null, clearFocus);
+  const coloring = useLayerColoring(graph.nodes.map((n) => n.kind));
+  // The namespace most kinds share ("security.") is said once and dropped from the boxes; a kind outside it,
+  // or one whose short name would clash, keeps its full name. The full name stays in the title and the panel.
+  const names = useMemo(() => shortNames(fullGraph.nodes.map((n) => n.kind)), [fullGraph]);
+  const labelOf = names.label;
+  const rulesByKind = useMemo(
+    () => new Map((subjectKinds.data?.rows ?? []).map((row) => [row.kind, row])),
+    [subjectKinds.data],
+  );
+
+  // Layered left-to-right layout (ELK, loaded on first use); recomputed only when the graph changes.
+  const layoutInput = useMemo(
+    () => ({
+      nodes: graph.nodes.map((n) => ({ id: n.kind, width: nodeWidth(labelOf(n.kind)), height: NODE_HEIGHT })),
+      edges: graph.edges.map((e) => ({ id: e.id, source: e.source, target: e.target, label: edgeLabel(e) })),
+    }),
+    [graph, labelOf],
+  );
+  // The ontology read can hand back a new object on every render; key the layout by content.
+  const layoutKey = useMemo(() => JSON.stringify(layoutInput), [layoutInput]);
+  const [layout, setLayout] = useState<{ key: string; result: TypeLayout | null } | null>(null);
+  useEffect(() => {
+    let live = true;
+    const { nodes, edges } = JSON.parse(layoutKey) as typeof layoutInput;
+    layoutTypeGraph(nodes, edges)
+      .then((result) => live && setLayout({ key: layoutKey, result }))
+      // A layout failure still shows every kind, in a plain grid.
+      .catch(() => live && setLayout({ key: layoutKey, result: null }));
+    return () => {
+      live = false;
+    };
+  }, [layoutKey]);
+  const laidOut = layout?.key === layoutKey ? layout : null;
+
+  const { nodes, edges } = useMemo(() => {
+    if (!laidOut) return { nodes: [] as Node<TypeNodeData>[], edges: [] as Edge[] };
+    const byKind = new Map(graph.nodes.map((n) => [n.kind, n]));
+    const at = (kind: string, i: number) =>
+      laidOut.result?.positions.get(kind) ?? { x: (i % 5) * 260, y: Math.floor(i / 5) * (NODE_HEIGHT + 40) };
+    const nodes: Node<TypeNodeData>[] = graph.nodes.map((n, i) => ({
+      id: n.kind,
+      type: "typeNode",
+      position: at(n.kind, i),
+      style: { width: nodeWidth(labelOf(n.kind)) },
+      data: {
+        kind: n.kind,
+        label: labelOf(n.kind),
+        subjects: byKind.get(n.kind)!.subjects,
+        referencedOnly: n.referencedOnly,
+        color: coloring.enabled ? coloring.colorOf(coloring.ownerOfKind(n.kind).layer) : null,
+      },
+    }));
+    const positions = new Map(nodes.map((n) => [n.id, n.position]));
+    // Each label on its own edge, sliding off the middle where it would cover another label or a kind.
+    const labelAt = placeLabels(
+      graph.edges.flatMap((e) => {
+        const route = laidOut.result?.routes.get(e.id);
+        const text = edgeLabel(e);
+        return route && text ? [{ id: e.id, points: route.points, curve: true, width: text.length * 6.7 + 10, height: 16 }] : [];
+      }),
+      nodes.map((n) => ({ x: n.position.x, y: n.position.y, width: nodeWidth(labelOf(n.id)), height: NODE_HEIGHT })),
     );
-    const innerCount =
-      ordered.length >= 6 ? Math.min(Math.floor(ordered.length / 3), 5) : 0;
-    const inner = new Set(byDegree.slice(0, innerCount).filter((t) => (degree.get(t) ?? 0) >= 3));
-    const innerOrdered = ordered.filter((t) => inner.has(t));
-    const outerOrdered = ordered.filter((t) => !inner.has(t));
-    const outerRadius = Math.max(320, outerOrdered.length * 34);
-    const innerRadius = Math.max(140, outerRadius * 0.42);
-
-    const place = (
-      names: string[],
-      radius: number,
-      angleOffset: number,
-    ): Node<TypeNodeData>[] =>
-      names.map((typeName, i) => {
-        const angle = (2 * Math.PI * i) / Math.max(names.length, 1) - Math.PI / 2 + angleOffset;
-        return {
-          id: typeName,
-          type: "typeNode",
-          position: { x: Math.cos(angle) * radius, y: Math.sin(angle) * radius },
-          data: {
-            typeName,
-            count: st?.entity_counts?.[typeName] ?? 0,
-            layer: layerColoring.enabled ? layerColoring.layerFor(typeName) : null,
-          },
-        };
-      });
-
-    const nodes: Node<TypeNodeData>[] = [
-      ...place(innerOrdered, innerRadius, Math.PI / 6),
-      ...place(outerOrdered, outerRadius, 0),
-    ];
-
-    // Empty relationships stay as unlabeled dashed strokes: the declared
-    // shape reads without dozens of labels of noise on a dense ontology.
-    const edges: Edge[] = rels.map((r) => {
-      const count = st?.relationship_counts?.[r.name] ?? 0;
-      const stroke = count > 0 ? "#726f63" : "#2a2822";
-      return {
-        id: r.name,
-        source: r.from_entity,
-        target: r.to_entity,
-        ...(count > 0 ? { label: `${r.name.replaceAll("_", " ")} · ${count}` } : {}),
-        data: { labelClass: "text-zinc-300", count, description: r.description ?? null },
+    const edges: Edge[] = graph.edges.map((e) => {
+      const stroke = "#8a8678";
+      const route = laidOut.result?.routes.get(e.id);
+      const base = {
+        id: e.id,
+        source: e.source,
+        target: e.target,
         markerEnd: { type: MarkerType.ArrowClosed, width: 12, height: 12, color: stroke },
-        style: {
-          stroke,
-          strokeWidth: count > 0 ? 1.5 : 1,
-          ...(count === 0 ? { strokeDasharray: "4 3" } : {}),
-        },
-        animated: false,
+        style: { stroke, strokeWidth: 1.25 },
       };
+      return route
+        ? {
+            ...base,
+            type: "routed",
+            data: {
+              points: route.points,
+              labelAt: labelAt.get(e.id) ?? route.label,
+              text: edgeLabel(e),
+              curve: true,
+              sourceAt: positions.get(e.source)!,
+              targetAt: positions.get(e.target)!,
+            } satisfies RoutedEdgeData,
+          }
+        : {
+            ...base,
+            data: { labelClass: "text-zinc-300", revealLabel: edgeLabel(e) },
+          };
     });
+    return { nodes, edges };
+  }, [graph, coloring, laidOut, labelOf]);
 
-    return { nodes, edges, counts: st?.entity_counts ?? {} };
-  }, [schema.data, stats.data, layerColoring]);
+  const kindParam = params.get("kind");
+  const claimTypeParam = params.get("claim_type");
+  const [nonce] = useState(() => Date.now());
+  // Find a kind: Enter selects (and centers on) the first match.
+  const [query, setQuery] = useState("");
+  const [found, setFound] = useState<{ id: string; nonce: number } | null>(null);
+  const matches = useMemo(() => {
+    const q = query.trim().toLowerCase();
+    if (q.length < 2) return null;
+    return graph.nodes.filter((n) => n.kind.toLowerCase().includes(q)).map((n) => n.kind);
+  }, [query, graph]);
+  const selectRequest = useMemo(() => {
+    if (found) return found;
+    if (claimTypeParam) {
+      const edge = edgeForPredicate(graph.edges, claimTypeParam);
+      if (edge) return { id: edge.id, kind: "edge" as const, nonce };
+      const owner = modelKinds.find((k) =>
+        k.predicates.some((p) => p.predicate === claimTypeParam),
+      );
+      if (owner) return { id: owner.kind, nonce };
+    }
+    if (kindParam && graph.nodes.some((n) => n.kind === kindParam)) return { id: kindParam, nonce };
+    return null;
+  }, [kindParam, claimTypeParam, graph, kinds.data, nonce, found]);
 
-  if (schema.isPending || stats.isPending) return <LoadState />;
-  if (schema.error) return <LoadState error={schema.error} />;
-  if (stats.error) return <LoadState error={stats.error} />;
+  if (kinds.isPending) return <LoadState />;
+  if (kinds.error) return <LoadState error={kinds.error} />;
 
   function renderPanel(selection: GraphSelection, api: GraphPanelApi) {
     if (selection.kind === "node") {
-      const count = counts[selection.id] ?? 0;
-      const propDefs = Object.entries(
-        (schema.data as SchemaForMap | undefined)?.entity_types?.[selection.id]?.properties ?? {},
-      );
+      const kind = modelKinds.find((k) => k.kind === selection.id);
       return (
-        <div>
-          <PanelHeading kicker="Entity type" title={humanize(selection.id)} />
-          <div className="text-[13px] text-zinc-400">
-            <span className="font-mono text-zinc-200">{count}</span> live{" "}
-            {count === 1 ? "row" : "rows"}
-          </div>
-          {layerColoring.enabled && (
-            <div className="mt-0.5 flex items-center gap-1.5 text-[12px] text-zinc-500">
-              <span
-                className={`h-1.5 w-1.5 rounded-full ${LAYER_META[layerColoring.layerFor(selection.id)].dot}`}
-              />
-              {LAYER_META[layerColoring.layerFor(selection.id)].label}
-            </div>
-          )}
-          <PanelActions>
-            <Link to={`/i/${instanceId}/browse/${selection.id}`} className={actionChipClass}>
-              Browse rows →
-            </Link>
-          </PanelActions>
-          {propDefs.length > 0 && (
-            <PanelSection title="Properties">
-              <dl className="grid grid-cols-[max-content_1fr] gap-x-3 gap-y-0.5 text-[12px]">
-                {propDefs.map(([name, def]) => (
-                  <div key={name} className="contents">
-                    <dt className="font-mono text-zinc-400">{name}</dt>
-                    <dd className="text-zinc-600">
-                      {def.enum_ref ?? (def.enum ? "enum" : (def.type ?? "string"))}
-                      {def.primary_key ? " · pk" : def.optional === false ? " · required" : ""}
-                    </dd>
-                  </div>
-                ))}
-              </dl>
-            </PanelSection>
-          )}
-          <PanelSection title="Relationships">
-            <ConnectionList nodeId={selection.id} edges={edges} api={api} labelFor={humanize} />
-          </PanelSection>
-        </div>
+        <KindPanel
+          kind={selection.id}
+          subjects={kind?.subjects ?? 0}
+          predicates={kind?.predicates ?? []}
+          rule={rulesByKind.get(selection.id)}
+          writers={writers}
+          owner={coloring.ownerOfKind(selection.id)}
+          edges={graph.edges}
+          api={api}
+          onFocus={focus === selection.id ? undefined : () => setParam("focus", selection.id)}
+          label={labelOf}
+        />
       );
     }
-    const edge = edges.find((e) => e.id === selection.id);
-    if (!edge) return null;
-    const data = edge.data as { count?: number; description?: string | null } | undefined;
-    return (
-      <div>
-        <PanelHeading kicker="Relationship type" title={selection.id.replaceAll("_", " ")} />
-        <div className="flex items-baseline gap-1.5 text-[13px]">
-          <button onClick={() => api.select(edge.source)} className="text-zinc-300 hover:underline">
-            {humanize(edge.source)}
-          </button>
-          <span className="text-zinc-600">→</span>
-          <button onClick={() => api.select(edge.target)} className="text-zinc-300 hover:underline">
-            {humanize(edge.target)}
-          </button>
-        </div>
-        <div className="mt-1 text-[13px] text-zinc-400">
-          {(data?.count ?? 0) > 0 ? (
-            <>
-              <span className="font-mono text-zinc-200">{data?.count}</span> live{" "}
-              {data?.count === 1 ? "edge" : "edges"}
-            </>
-          ) : (
-            "Declared but empty."
-          )}
-        </div>
-        {data?.description && (
-          <PanelSection title="Description">
-            <div className="text-[13px] leading-4 text-zinc-400">{data.description}</div>
-          </PanelSection>
-        )}
-      </div>
-    );
+    const edge = graph.edges.find((e) => e.id === selection.id);
+    return edge ? <EdgePanel edge={edge} api={api} label={labelOf} /> : null;
   }
 
   return (
     <div className="flex h-full min-h-[80vh] flex-col">
-      <header className="mb-3 flex items-baseline gap-3">
-        <h1 className="text-[17px] font-semibold text-zinc-100">Type map</h1>
-        <span className="text-[12px] text-zinc-600">
-          {nodes.length} types · {edges.length} relationship types · dashed = declared but empty ·
-          click anything for context
-        </span>
+      <header className="mb-3">
+        <h1 className="t-title">Type map</h1>
+        <PageDescription>
+            The kinds of Subject this instance knows about, and how they point at each other: an arrow means a field on one kind
+            names a Subject of another. Click a kind or an arrow for its ClaimTypes.
+        </PageDescription>
+        <StatsRow
+          search={
+            <SearchBox
+              value={query}
+              onChange={setQuery}
+              onEnter={() => matches?.[0] && setFound({ id: matches[0], nonce: Date.now() })}
+              placeholder="Find a kind…"
+              label="Find a kind on the type map"
+              matches={matches ? matches.length : null}
+            />
+          }
+        >
+          <Stat
+            n={graph.nodes.length}
+            label={
+              populatedOnly && !focus && allKinds.nodes.length > graph.nodes.length
+                ? `of ${allKinds.nodes.length} kinds`
+                : graph.nodes.length === 1
+                  ? "kind"
+                  : "kinds"
+            }
+          />
+          <Stat n={graph.edges.length} label={graph.edges.length === 1 ? "link" : "links"} />
+          {names.prefix && (
+            <span>
+              Names under <span className="font-mono text-zinc-300">{names.prefix}</span>
+            </span>
+          )}
+        </StatsRow>
+        <MapLegend undeclared={graph.nodes.some((n) => n.referencedOnly)} />
       </header>
+      {focus && (
+        <div className="mb-2">
+          <FocusChip label={focus} onClear={clearFocus} />
+        </div>
+      )}
+      {allKinds.nodes.length === 0 ? (
+        <EmptyState>No kinds</EmptyState>
+      ) : !laidOut ? (
+        <LoadState />
+      ) : (
+      <>
+      {graph.nodes.length === 0 && <EmptyState>No kinds with Subjects</EmptyState>}
       <GraphCanvas
         nodes={nodes}
         edges={edges}
         nodeTypes={nodeTypes}
         renderPanel={renderPanel}
+        selectRequest={selectRequest}
         className="min-h-0 flex-1"
-        overlay={layerColoring.enabled ? <LayerLegend /> : undefined}
+        nodeName={labelOf}
+        expandable={false}
+        // A focus keeps a kind and its neighbors: few enough to label every link.
+        revealAll={focus !== null}
+        controls={
+          someEmpty ? (
+          <button
+            type="button"
+            aria-pressed={populatedOnly}
+            onClick={() => setParam("populated", populatedOnly ? "0" : "1")}
+            title="Show only the kinds that hold at least one Subject"
+            className={
+              populatedOnly
+                ? "inline-flex items-center gap-1.5 border border-zinc-500 bg-zinc-800 px-2 py-1 text-[12px] leading-4 text-zinc-100"
+                : "inline-flex items-center gap-1.5 border border-zinc-800 bg-zinc-950/90 px-2 py-1 text-[12px] leading-4 text-zinc-400 hover:border-zinc-600 hover:text-zinc-200"
+            }
+          >
+            <span
+              aria-hidden
+              className={`h-2 w-2 border ${populatedOnly ? "border-zinc-200 bg-zinc-200" : "border-zinc-500"}`}
+            />
+            Only kinds with Subjects
+          </button>
+          ) : undefined
+        }
+        overlay={coloring.enabled ? <LayerLegend layers={coloring.layers} /> : undefined}
       />
+      </>
+      )}
     </div>
   );
+}
+
+/** What the map's marks mean, inside the canvas: boxes, the dashed box, arrows and the many mark. */
+function MapLegend({ undeclared }: { undeclared: boolean }) {
+  return (
+    <LegendRow>
+      <span className="inline-flex items-center gap-1.5">
+        <span className="inline-block h-2.5 w-3.5 border border-zinc-500 bg-zinc-900" aria-hidden />
+        Kind
+      </span>
+      {undeclared && (
+        <span className="inline-flex items-center gap-1.5">
+          <span className="inline-block h-2.5 w-3.5 border border-dashed border-zinc-600" aria-hidden />
+          Not declared
+        </span>
+      )}
+      <span className="inline-flex items-center gap-1.5">
+        <svg width="22" height="8" aria-hidden>
+          <line x1="0" y1="4" x2="16" y2="4" stroke="#8a8678" strokeWidth="1.25" />
+          <path d="M16 1 L21 4 L16 7 Z" fill="#8a8678" />
+        </svg>
+        Field link (* many)
+      </span>
+      <span>Unlinked at left</span>
+    </LegendRow>
+  );
+}
+
+function KindPanel({
+  kind,
+  subjects,
+  predicates,
+  rule,
+  writers,
+  owner,
+  edges,
+  api,
+  onFocus,
+  label,
+}: {
+  onFocus?: (() => void) | undefined;
+  label: (kind: string) => string;
+  kind: string;
+  subjects: number;
+  predicates: OrientPredicate[];
+  rule: OrientSubjectKind | undefined;
+  writers: Map<string, ClaimTypeWriter[]> | undefined;
+  owner: TypeOwner;
+  edges: TypeGraphEdge[];
+  api: GraphPanelApi;
+}) {
+  const instanceId = useInstanceId();
+  const link = useAtLink();
+  const incoming = edges.filter((e) => e.target === kind && e.source !== kind);
+  return (
+    <div>
+      <PanelHeading kicker="Subject kind" title={kind} />
+      <div className="text-[13px] text-zinc-400">
+        <span className="font-mono text-zinc-200">{subjects}</span> {subjects === 1 ? "Subject" : "Subjects"}
+      </div>
+      {owner.source === "kit" && (
+        <div className="mt-0.5 text-[12px] text-zinc-500">
+          Kit <span className="text-zinc-300">{owner.layer}</span>
+        </div>
+      )}
+      <PanelActions>
+        <Link to={link(`/i/${instanceId}/kinds/${encodeURIComponent(kind)}`)} className={actionChipClass}>
+          Open kind page →
+        </Link>
+        {onFocus && (
+          <button type="button" onClick={onFocus} className={`inline-flex items-center gap-1 ${actionChipClass}`} title="Keep only this kind and the kinds one link away">
+            <Crosshair className="h-3 w-3" /> Focus on this kind
+          </button>
+        )}
+      </PanelActions>
+      {rule && (
+        <PanelSection title="Identified by">
+          <div className="text-[12px]">
+            {rule.rule === "minted" ? (
+              <span className="text-zinc-400">an id Cruxible assigns</span>
+            ) : (
+              (rule.keys ?? []).map((key) => {
+                const field = predicates.find((p) => p.predicate === key);
+                return (
+                  <span key={key} className="mr-2 font-mono text-zinc-200" title={field ? valueTypeWords(field.type, label) : key}>
+                    {key.startsWith(`${kind}.`) ? key.slice(kind.length + 1) : key}
+                  </span>
+                );
+              })
+            )}
+          </div>
+        </PanelSection>
+      )}
+      {(rule?.ends ?? []).length > 0 && (
+        <PanelSection title="Pair of">
+          <div className="space-y-0.5 text-[12px]" title="A pair kind: a relationship with facts of its own, keyed by one Subject per end">
+            {rule!.ends!.map((end) => (
+              <div key={end.key}>
+                <span className="text-zinc-500">{end.key.startsWith(`${kind}.`) ? end.key.slice(kind.length + 1) : end.key} </span>
+                <Link to={link(`/i/${instanceId}/kinds/${encodeURIComponent(end.kind)}`)} className="font-mono text-zinc-200 hover:underline">
+                  {end.kind}
+                </Link>
+              </div>
+            ))}
+          </div>
+        </PanelSection>
+      )}
+      {groupByWriter(predicates.filter((p) => !(rule?.keys ?? []).includes(p.predicate)), writers).map((group) => (
+        <div key={group.title} className="mt-4 border-t border-zinc-800 pt-3">
+          {group.line ? (
+            <>
+            <div className="mb-1 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">Produced by</div>
+            <div className="mb-3 grid grid-cols-[3.5rem_minmax(0,1fr)] gap-x-2 gap-y-0.5 text-[12px]">
+              <span className="text-zinc-500">Source</span>
+              <span className="text-zinc-100" title={group.sources.length > 0 ? `reads ${group.sources.join(", ")}` : undefined}>
+                {group.hosts.length > 0 ? group.hosts.join(", ") : group.sources.join(", ") || "—"}
+              </span>
+              <span className="text-zinc-500">Line</span>
+              <Link to={link(`/i/${instanceId}/lines/${encodeURIComponent(group.line)}`)} className="font-mono text-zinc-300 hover:underline">
+                {group.line}
+              </Link>
+            </div>
+            </>
+          ) : (
+            <div className="mb-1.5 text-[10px] font-semibold uppercase tracking-wider text-zinc-600">{group.title}</div>
+          )}
+          <ClaimTypeLinks predicates={group.predicates} kind={kind} label={label} />
+        </div>
+      ))}
+      {incoming.length > 0 && (
+        <PanelSection title="Pointed at by">
+          {incoming.map((edge) => (
+            <button
+              key={edge.id}
+              onClick={() => api.select(edge.source)}
+              className="block w-full px-1 py-0.5 text-left text-[12px] hover:bg-zinc-900"
+            >
+              <span className="font-mono text-zinc-300">{label(edge.source)}</span>{" "}
+              <span className="text-zinc-500">{[...new Set(edge.predicates.map(fieldName))].join(", ")}</span>
+            </button>
+          ))}
+        </PanelSection>
+      )}
+    </div>
+  );
+}
+
+function EdgePanel({ edge, api, label }: { edge: TypeGraphEdge; api: GraphPanelApi; label: (kind: string) => string }) {
+  return (
+    <div>
+      <PanelHeading kicker="Kind link" title={`${edge.predicates.length} ClaimType${edge.predicates.length === 1 ? "" : "s"}`} />
+      <div className="flex flex-wrap items-baseline gap-1.5 text-[12px]">
+        <button onClick={() => api.select(edge.source)} className="font-mono text-zinc-300 hover:underline">
+          {label(edge.source)}
+        </button>
+        <span className="text-zinc-600">→</span>
+        <button onClick={() => api.select(edge.target)} className="font-mono text-zinc-300 hover:underline">
+          {label(edge.target)}
+        </button>
+      </div>
+      <PanelSection title="ClaimTypes">
+        <ClaimTypeLinks predicates={edge.predicates} kind={edge.source} label={label} />
+      </PanelSection>
+    </div>
+  );
+}
+
+/** ClaimTypes as a compact field list: the name (linking to its row on the kind page) and its type in words. */
+function ClaimTypeLinks({ predicates, kind, label }: { predicates: OrientPredicate[]; kind: string; label: (kind: string) => string }) {
+  const instanceId = useInstanceId();
+  const link = useAtLink();
+  if (predicates.length === 0) return <div className="text-[12px] text-zinc-600">None</div>;
+  return (
+    <FieldList
+      density="compact"
+      fields={predicates.map((p) => ({
+        key: p.predicate,
+        label: fieldName(p),
+        labelHref: link(`/i/${instanceId}/kinds/${encodeURIComponent(kind)}?claim_type=${encodeURIComponent(p.predicate)}`),
+        labelTitle: p.predicate,
+        value: (
+          <span className="break-words text-zinc-400">
+            {valueTypeWords(p.type, label)}
+            {p.cardinality === "many" && <span className="text-zinc-600"> · many</span>}
+          </span>
+        ),
+      }))}
+    />
+  );
+}
+
+/**
+ * A kind's ClaimTypes grouped by the Line that writes them (a ClaimType two
+ * Lines write sits under the first by name); key fields and ClaimTypes no
+ * Line writes come last, under "Other ClaimTypes".
+ */
+function groupByWriter(
+  predicates: readonly OrientPredicate[],
+  writers: Map<string, ClaimTypeWriter[]> | undefined,
+): { title: string; line: string | null; sources: string[]; hosts: string[]; predicates: OrientPredicate[] }[] {
+  const groups = new Map<string, { title: string; line: string | null; sources: string[]; hosts: string[]; predicates: OrientPredicate[] }>();
+  const rest: OrientPredicate[] = [];
+  for (const p of predicates) {
+    const writer = writers?.get(p.predicate)?.[0];
+    if (!writer) {
+      rest.push(p);
+      continue;
+    }
+    const group = groups.get(writer.line) ?? { title: writer.line, line: writer.line, sources: writer.sources, hosts: writer.hosts, predicates: [] };
+    group.predicates.push(p);
+    groups.set(writer.line, group);
+  }
+  const out = [...groups.values()];
+  if (rest.length > 0) out.push({ title: out.length > 0 ? "Other ClaimTypes" : "ClaimTypes", line: null, sources: [], hosts: [], predicates: rest });
+  return out;
 }
