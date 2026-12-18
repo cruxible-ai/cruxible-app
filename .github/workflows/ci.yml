@@ -50,6 +50,15 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm exec playwright install --with-deps chromium firefox
       - run: CI=1 pnpm test:smoke
+      - name: Print Playwright failure context
+        if: failure()
+        run: |
+          for f in test-results/*/error-context.md; do
+            if [ -f "$f" ]; then
+              echo "=== $f ==="
+              cat "$f"
+            fi
+          done
 
   core-openapi-pin:
     if: github.event_name != 'schedule'

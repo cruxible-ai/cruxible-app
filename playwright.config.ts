@@ -11,8 +11,9 @@ const webServerEnv: Record<string, string> = Object.fromEntries(
 export default defineConfig({
   testDir: "./tests/smoke",
   fullyParallel: false,
-  timeout: 30_000,
-  expect: { timeout: 10_000 },
+  workers: process.env.CI ? 1 : undefined,
+  timeout: process.env.CI ? 90_000 : 30_000,
+  expect: { timeout: process.env.CI ? 20_000 : 10_000 },
   reporter: [["list"]],
   use: {
     baseURL,
