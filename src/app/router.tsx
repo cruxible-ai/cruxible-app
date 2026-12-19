@@ -23,15 +23,22 @@ import { FlowScreen } from "@/screens/FlowScreen";
 import { DocsScreen } from "@/screens/DocsScreen";
 import { QueriesScreen } from "@/screens/QueriesScreen";
 import { InboxScreen } from "@/screens/InboxScreen";
-import { loadConfig } from "@/config";
+import { CloudLoginScreen } from "@/screens/cloud/CloudLoginScreen";
+import { CloudCallbackScreen } from "@/screens/cloud/CloudCallbackScreen";
+import { CloudDeviceScreen } from "@/screens/cloud/CloudDeviceScreen";
+import { CloudPasskeyScreen } from "@/screens/cloud/CloudPasskeyScreen";
+import { CloudSecretsScreen } from "@/screens/cloud/CloudSecretsScreen";
+import { CloudGate, CloudRoot } from "@/screens/cloud/CloudWorkspaceSwitcher";
+import { isCloudMode, loadConfig } from "@/config";
 
 // The WebGL renderer (cosmos) loads with the State graph screen, not the app.
 const StateGraphScreen = lazy(() =>
   import("@/screens/StateGraphScreen").then((module) => ({ default: module.StateGraphScreen })),
 );
 
-function RootRedirect() {
+function RootRedirect({ cloud }: { cloud: boolean }) {
   const { defaultInstanceId } = loadConfig();
+  if (cloud && !defaultInstanceId) return <CloudRoot />;
   if (defaultInstanceId) return <Navigate to={`/i/${defaultInstanceId}`} replace />;
   return (
     <div className="p-8 text-[14px] text-zinc-400">
@@ -53,47 +60,66 @@ function ListRedirect({ page, preset }: { page: string; preset?: string }) {
   return <Navigate to={`/i/${instanceId}/${page}${params.size ? `?${params}` : ""}${hash}`} replace />;
 }
 
-export const routes = [
-  { path: "/", element: <RootRedirect />, errorElement: <RouteError /> },
-  {
-    path: "/i/:instanceId",
-    element: <AppShell />,
-    errorElement: <RouteError />,
-    children: [
-      { index: true, element: <DashboardScreen /> },
-      { path: "overview", element: <OverviewScreen /> },
-      { path: "map", element: <TypeMapScreen /> },
-      { path: "kinds/:kind", element: <KindScreen /> },
-      { path: "claim-types/:predicate", element: <ClaimTypeRedirect /> },
-      { path: "contracts", element: <ContractsScreen /> },
-      { path: "contracts/:name", element: <ContractScreen /> },
-      { path: "flow", element: <FlowScreen /> },
+export function createRoutes(cloud: boolean) {
+  const protect = (page: React.ReactElement) => cloud ? <CloudGate>{page}</CloudGate> : page;
+  return [
+    ...(cloud ? [
+      { path: "/login", element: <CloudLoginScreen /> },
+      { path: "/auth/callback/:provider", element: <CloudCallbackScreen /> },
+      { path: "/device", element: <CloudGate device><CloudDeviceScreen /></CloudGate> },
       {
-        path: "graph",
-        element: (
-          <Suspense fallback={<LoadState />}>
-            <StateGraphScreen />
-          </Suspense>
-        ),
+        path: "/orgs/:orgId/instances/:instanceId/proposals/:proposalId",
+        element: protect(<AppShell />),
+        errorElement: <RouteError />,
+        children: [{ index: true, element: <ProposalScreen /> }],
       },
-      { path: "ref/:ref", element: <RefScreen /> },
-      { path: "s/:ref", element: <SubjectScreen /> },
-      { path: "next", element: <NextScreen /> },
-      { path: "queries", element: <QueriesScreen /> },
-      { path: "inbox", element: <InboxScreen /> },
-      { path: "beliefs", element: <ListRedirect page="next" preset="beliefs" /> },
-      { path: "docs", element: <DocsScreen /> },
-      { path: "ledger", element: <LedgerScreen /> },
-      { path: "proposals", element: <ProposalsScreen /> },
-      { path: "p/:id", element: <ProposalScreen /> },
-      { path: "automation", element: <LinesScreen /> },
-      { path: "lines", element: <ListRedirect page="automation" /> },
-      { path: "lines/:line", element: <LineScreen /> },
-      { path: "runs/:run", element: <RunScreen /> },
-      { path: "runbooks/:name", element: <RunbookScreen /> },
-      { path: "about", element: <AboutScreen /> },
-    ],
-  },
-];
+    ] : []),
+    { path: "/", element: protect(<RootRedirect cloud={cloud} />), errorElement: <RouteError /> },
+    {
+      path: "/i/:instanceId",
+      element: protect(<AppShell />),
+      errorElement: <RouteError />,
+      children: [
+        { index: true, element: <DashboardScreen /> },
+        ...(cloud ? [
+          { path: "passkey", element: <CloudPasskeyScreen /> },
+          { path: "secrets", element: <CloudSecretsScreen /> },
+        ] : []),
+        { path: "overview", element: <OverviewScreen /> },
+        { path: "map", element: <TypeMapScreen /> },
+        { path: "kinds/:kind", element: <KindScreen /> },
+        { path: "claim-types/:predicate", element: <ClaimTypeRedirect /> },
+        { path: "contracts", element: <ContractsScreen /> },
+        { path: "contracts/:name", element: <ContractScreen /> },
+        { path: "flow", element: <FlowScreen /> },
+        {
+          path: "graph",
+          element: (
+            <Suspense fallback={<LoadState />}>
+              <StateGraphScreen />
+            </Suspense>
+          ),
+        },
+        { path: "ref/:ref", element: <RefScreen /> },
+        { path: "s/:ref", element: <SubjectScreen /> },
+        { path: "next", element: <NextScreen /> },
+        { path: "queries", element: <QueriesScreen /> },
+        { path: "inbox", element: <InboxScreen /> },
+        { path: "beliefs", element: <ListRedirect page="next" preset="beliefs" /> },
+        { path: "docs", element: <DocsScreen /> },
+        { path: "ledger", element: <LedgerScreen /> },
+        { path: "proposals", element: <ProposalsScreen /> },
+        { path: "p/:id", element: <ProposalScreen /> },
+        { path: "automation", element: <LinesScreen /> },
+        { path: "lines", element: <ListRedirect page="automation" /> },
+        { path: "lines/:line", element: <LineScreen /> },
+        { path: "runs/:run", element: <RunScreen /> },
+        { path: "runbooks/:name", element: <RunbookScreen /> },
+        { path: "about", element: <AboutScreen /> },
+      ],
+    },
+  ];
+}
 
+export const routes = createRoutes(isCloudMode(loadConfig()));
 export const router = createBrowserRouter(routes);

@@ -4,7 +4,8 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { RouterProvider } from "react-router-dom";
 import { DataSourceProvider } from "./api/DataSourceContext";
 import { SettingsProvider } from "./lib/settings";
-import { loadConfig } from "./config";
+import { CloudAuthProvider } from "./cloud/CloudAuthContext";
+import { isCloudMode, loadConfig } from "./config";
 import { router } from "./app/router";
 import { SignedOut } from "./app/SignedOut";
 import { forgetSession, resolveServedConsole } from "./lib/console-session";
@@ -46,7 +47,7 @@ async function start() {
   // Served by `cruxible console`: one config read names the instance and the
   // session this browser holds (src/lib/console-session.ts). Anywhere else the
   // read finds no listener and nothing changes.
-  const served = await resolveServedConsole();
+  const served = isCloudMode(loadConfig()) ? { kind: "dev" } as const : await resolveServedConsole();
   if (served.kind === "served") {
     window.__CRUXIBLE_CONFIG__ = {
       ...window.__CRUXIBLE_CONFIG__,
@@ -74,18 +75,20 @@ async function start() {
     root.render(
       <StrictMode>
         <QueryClientProvider client={queryClient}>
-          <DataSourceProvider
-            config={{
-              baseUrl: config.apiBaseUrl,
-              token: config.apiToken,
-              sessionToken: config.sessionToken,
-              onSessionRejected: showSignedOut,
-            }}
-          >
-            <SettingsProvider>
-              <RouterProvider router={router} />
-            </SettingsProvider>
-          </DataSourceProvider>
+          <CloudAuthProvider config={config}>
+            <DataSourceProvider
+              config={{
+                baseUrl: config.apiBaseUrl,
+                token: config.apiToken,
+                sessionToken: config.sessionToken,
+                onSessionRejected: showSignedOut,
+              }}
+            >
+              <SettingsProvider>
+                <RouterProvider router={router} />
+              </SettingsProvider>
+            </DataSourceProvider>
+          </CloudAuthProvider>
         </QueryClientProvider>
       </StrictMode>,
     );

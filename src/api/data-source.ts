@@ -11,6 +11,9 @@ import { SESSION_HEADER, SESSION_REQUIRED_CODE } from "../lib/console-session";
  */
 export interface DataSourceConfig {
   baseUrl: string;
+  credentials?: RequestCredentials | undefined;
+  getCloudSessionToken?: (() => string | null) | undefined;
+  onCloudSessionRejected?: ((code: string | null) => void) | undefined;
   token?: string | undefined;
   /** `cruxible console`'s session token: sent in X-Cruxible-Console-Session on every request. */
   sessionToken?: string | undefined;
@@ -80,13 +83,33 @@ function sessionGuard(onRejected: () => void): Middleware {
 
 export function createApiClient(config: DataSourceConfig) {
   const headers: Record<string, string> = {};
-  if (config.token) headers.Authorization = `Bearer ${config.token}`;
+  if (config.token && !config.getCloudSessionToken) headers.Authorization = `Bearer ${config.token}`;
   if (config.sessionToken) headers[SESSION_HEADER] = config.sessionToken;
   const client = createClient<paths>({
     baseUrl: config.baseUrl,
+    ...(config.credentials && { credentials: config.credentials }),
+    ...(config.getCloudSessionToken && { cache: "no-store", redirect: "error" }),
     ...(Object.keys(headers).length > 0 ? { headers } : {}),
   });
   client.use(readOnlyGuard);
+  if (config.getCloudSessionToken || config.onCloudSessionRejected) {
+    client.use({
+      onRequest({ request }) {
+        const token = config.getCloudSessionToken?.();
+        if (token && !["GET", "HEAD", "OPTIONS"].includes(request.method)) {
+          request.headers.set("X-Cruxible-Session", token);
+        }
+      },
+      async onResponse({ response }) {
+        if (!config.onCloudSessionRejected || ![401, 403].includes(response.status)) return;
+        const body = await response.clone().json().catch(() => null);
+        const code = body?.error_code ?? null;
+        if (response.status === 401 || code === "human_session_header_required") {
+          config.onCloudSessionRejected(code);
+        }
+      },
+    });
+  }
   if (config.sessionToken && config.onSessionRejected) {
     client.use(sessionGuard(config.onSessionRejected));
   }

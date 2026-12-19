@@ -2,6 +2,8 @@ import { Fragment, useState, type ComponentType } from "react";
 import { NavLink, Outlet, useLocation } from "react-router-dom";
 import {
   CircleAlert,
+  Fingerprint,
+  KeyRound,
   FileText,
   GitPullRequest,
   History,
@@ -26,6 +28,8 @@ import { SignalDot } from "@/components/Chip";
 import { term } from "@/lib/vocabulary";
 import { nextCount } from "@/lib/next-reasons";
 import { totalUnread } from "@/lib/inbox";
+import { useCloudAuth } from "@/cloud/CloudAuthContext";
+import { CloudWorkspaceSwitcher } from "@/screens/cloud/CloudWorkspaceSwitcher";
 import { AtPicker } from "./AtPicker";
 
 const COLLAPSED_KEY = "cruxible.sidebar.collapsed";
@@ -85,6 +89,7 @@ interface Tab {
  */
 export function AppShell() {
   const instanceId = useInstanceId();
+  const cloud = useCloudAuth();
   const { pathname } = useLocation();
   const link = useAtLink();
   const head = useHead(null);
@@ -135,6 +140,13 @@ export function AppShell() {
     { path: "/ledger", label: "Ledger", icon: History },
   ];
 
+  if (cloud.enabled) {
+    tabs.push(
+      { path: "/passkey", label: "Passkey", icon: Fingerprint },
+      { path: "/secrets", label: "Secrets", icon: KeyRound },
+    );
+  }
+
   const item = (active: boolean) =>
     `relative flex items-center gap-2 py-1 text-[14px] ${collapsed ? "justify-center px-0" : "justify-between px-2"} ${
       active ? "bg-zinc-800 text-zinc-100" : "text-zinc-400 hover:bg-zinc-900 hover:text-zinc-200"
@@ -171,6 +183,11 @@ export function AppShell() {
         {!collapsed && <AtPicker />}
 
         <div className="min-h-0 flex-1 overflow-y-auto pb-4">
+          {cloud.enabled && !collapsed && (
+            <div className="mb-3 px-2">
+              <CloudWorkspaceSwitcher />
+            </div>
+          )}
           <nav className="space-y-0.5">
             {tabs.map((tab) => (
               <Fragment key={tab.label}>
@@ -219,7 +236,7 @@ export function AppShell() {
       </aside>
 
       <main className="min-w-0 flex-1 px-6 py-5 2xl:px-8">
-        <Outlet />
+        <Outlet key={cloud.enabled ? instanceId : undefined} />
       </main>
       <JumpPalette />
     </div>

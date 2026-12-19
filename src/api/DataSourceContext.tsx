@@ -1,3 +1,4 @@
+import { useCloudAuth } from "@/cloud/CloudAuthContext";
 import { createContext, useContext, useMemo, type ReactNode } from "react";
 import { createApiClient, type ApiClient, type DataSourceConfig } from "./data-source";
 
@@ -13,9 +14,21 @@ export function DataSourceProvider({
   client?: ApiClient;
   children: ReactNode;
 }) {
+  const cloud = useCloudAuth();
   const value = useMemo(
-    () => client ?? createApiClient(config ?? { baseUrl: "" }),
-    [client, config],
+    () =>
+      client ??
+      createApiClient(
+        cloud.enabled
+          ? {
+              baseUrl: cloud.baseUrl,
+              credentials: "include",
+              getCloudSessionToken: cloud.getToken,
+              onCloudSessionRejected: cloud.rejected,
+            }
+          : (config ?? { baseUrl: "" }),
+      ),
+    [client, config, cloud],
   );
   return <DataSourceContext.Provider value={value}>{children}</DataSourceContext.Provider>;
 }

@@ -29,6 +29,8 @@ import {
   type ReviewReason,
 } from "@/lib/proposal-diff";
 import { formatDateTime } from "@/lib/text";
+import { useCloudAuth } from "@/cloud/CloudAuthContext";
+import { CloudProposalActions } from "./cloud/CloudProposalActions";
 import { usePageTitle } from "@/lib/usePageTitle";
 
 type Member = Schemas["ReviewedMember"];
@@ -37,22 +39,22 @@ type ProposalCard = Schemas["GetProposalCard"];
 type CaptureCard = Schemas["GetCaptureCard"];
 
 /**
- * One proposal, read-only, for deciding it: the header answers the review
+ * One proposal, for deciding it: the header answers the review
  * questions (status, who and which run, when, why it is in review, who must
  * approve, refused before), then what it changes. Beliefs read as a diff
  * grid (one row per Subject, one column per ClaimType; a cell opens the
  * change, its evidence and rationale in a side panel); definitions as their
  * own rows, each opening to a readable before/after. The Ledger is the
- * history of what was accepted and links here. Approving, activating,
- * rejecting and withdrawing stay on the CLI/MCP: the console has no route for
- * them (READ_ROUTES).
+ * history of what was accepted and links here. Cloud decisions use a dedicated client.
+ * Standalone inspection stays read-only.
  *
  * Reads per load: the card, the review, the origin run's card (why in
  * review), the ClaimTypes section (cardinality, cached), and one get-batch per
  * 64 distinct cited Captures. Never a read per Claim.
  */
 export function ProposalScreen() {
-  const { id = "" } = useParams();
+  const { proposalId, id = proposalId ?? "" } = useParams();
+  const cloud = useCloudAuth();
   const card = useCard(id);
   const proposal = cardOf(card.data, "proposal");
   const [reasonCursors, setReasonCursors] = useState<string[]>([]);
@@ -126,6 +128,14 @@ export function ProposalScreen() {
         {review.data && <ReviewNotes review={review.data} />}
       </PageHeader>
 
+      {cloud.enabled && (
+        <CloudProposalActions
+          key={id}
+          id={id}
+          digest={review.data?.candidate_digest}
+          settled={proposal?.status === "settled"}
+        />
+      )}
       {card.isPending && <LoadState />}
       {card.error && <LoadState error={card.error} />}
       {(proposal?.refusal?.length ?? 0) > 0 && (
@@ -334,7 +344,7 @@ function ProposalFacts({
           </Fact>
           <Fact label="Approved by">
             {approvals.length === 0 ? (
-              "—"
+              "-"
             ) : (
               <>
                 {approvals.map((a, i) => (
@@ -360,8 +370,8 @@ function ProposalFacts({
         </Fact>
       )}
       {governance && (
-        <Fact label="Write tier" title={`Activation: ${governance.activationPolicy ?? "—"}`}>
-          {governance.requiredTier ?? "—"}
+        <Fact label="Write tier" title={`Activation: ${governance.activationPolicy ?? "-"}`}>
+          {governance.requiredTier ?? "-"}
         </Fact>
       )}
       {base && (
