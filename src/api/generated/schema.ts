@@ -1968,6 +1968,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/v1/{instance_id}/events": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /**
+         * Read Events
+         * @description Seed at the current head, or resume after an opaque cursor.
+         */
+        get: operations["read_events_api_v1__instance_id__events_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
 }
 export type webhooks = Record<string, never>;
 export interface components {
@@ -11120,6 +11140,17 @@ export interface components {
             /** Delivers Here */
             delivers_here?: boolean | null;
         };
+        /** InboxAckRequest */
+        InboxAckRequest: {
+            /**
+             * Tag
+             * @default cruxible-inbox-ack-request-v1
+             * @constant
+             */
+            tag?: "cruxible-inbox-ack-request-v1";
+            /** Reason */
+            reason?: string | null;
+        };
         /**
          * InboxAcknowledged
          * @description An agent saw the item and owes it nothing further.
@@ -11143,6 +11174,8 @@ export interface components {
              * Format: date-time
              */
             decided_at: string;
+            /** Reason */
+            reason?: string | null;
         };
         /** InboxDismissRequest */
         InboxDismissRequest: {
@@ -11696,6 +11729,65 @@ export interface components {
             /** Decommissioned By */
             decommissioned_by: string;
             coordinate: components["schemas"]["AcceptedCoordinate"];
+        };
+        /** InstanceEventV1 */
+        InstanceEventV1: {
+            /**
+             * Tag
+             * @default cruxible-instance-event-v1
+             * @constant
+             */
+            tag?: "cruxible-instance-event-v1";
+            /** Seq */
+            seq: number;
+            /** Cursor */
+            cursor: string;
+            /**
+             * Event Type
+             * @enum {string}
+             */
+            event_type: "generation_accepted" | "proposal_submitted" | "proposal_approved" | "proposal_rejected" | "proposal_activated" | "inbox_added" | "next_changed";
+            /** Occurred At */
+            occurred_at: string;
+            /** Instance Id */
+            instance_id: string;
+            /** Proposal Id */
+            proposal_id?: string | null;
+            /** Generation Git Oid */
+            generation_git_oid?: string | null;
+            /** Actor Principal Id */
+            actor_principal_id?: string | null;
+            /** Summary */
+            summary: string;
+            /** Detail */
+            detail?: {
+                [key: string]: unknown;
+            };
+        };
+        /** InstanceEventsResponseV1 */
+        InstanceEventsResponseV1: {
+            /**
+             * Tag
+             * @default cruxible-instance-events-v1
+             * @constant
+             */
+            tag?: "cruxible-instance-events-v1";
+            /** Instance Id */
+            instance_id: string;
+            /** Cursor */
+            cursor: string;
+            /** Events */
+            events: components["schemas"]["InstanceEventV1"][];
+            /**
+             * Has More
+             * @default false
+             */
+            has_more?: boolean;
+            /**
+             * Resync Required
+             * @default false
+             */
+            resync_required?: boolean;
         };
         /** IntType */
         IntType: {
@@ -34182,7 +34274,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody?: {
+            content: {
+                "application/json": components["schemas"]["InboxAckRequest"] | null;
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {
@@ -36319,6 +36415,98 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["FloorDelta"];
+                };
+            };
+            /** @description Bad request error envelope */
+            400: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Authentication error envelope */
+            401: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Permission error envelope */
+            403: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Not found error envelope */
+            404: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Conflict error envelope */
+            409: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Validation error envelope */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+            /** @description Internal server error envelope */
+            500: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ErrorResponse"];
+                };
+            };
+        };
+    };
+    read_events_api_v1__instance_id__events_get: {
+        parameters: {
+            query?: {
+                after?: string | null;
+                wait?: number;
+                limit?: number;
+                types?: string[] | null;
+                stream?: boolean;
+            };
+            header?: never;
+            path: {
+                instance_id: string;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["InstanceEventsResponseV1"];
+                    "text/event-stream": unknown;
                 };
             };
             /** @description Bad request error envelope */
