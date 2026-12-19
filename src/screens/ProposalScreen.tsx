@@ -133,7 +133,8 @@ export function ProposalScreen() {
           key={id}
           id={id}
           digest={review.data?.candidate_digest}
-          settled={proposal?.status === "settled"}
+          status={proposal?.status}
+          author={proposal?.actor ?? null}
         />
       )}
       {card.isPending && <LoadState />}

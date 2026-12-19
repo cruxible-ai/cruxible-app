@@ -23,13 +23,16 @@ export function CloudGate({ children, device = false }: { children: ReactNode; d
         <Link className="underline" to={"/login?next=" + encodeURIComponent(next)}>
           Sign in with another account
         </Link>
-        <CloudWorkspaceSwitcher />
+        {auth.status === "authenticated" && <CloudWorkspaceSwitcher />}
       </Card>
     );
   if (auth.status === "cookie_only")
     return (
       <Card title="Cloud session">
-        <CloudWorkspaceSwitcher />
+        <div className="break-all">
+          <p>{auth.principal?.email ?? auth.session.user_id}</p>
+          <p className="font-mono">{auth.session.org_id}</p>
+        </div>
         <p role="status">Your browser session is active. Sign in again to open this workspace.</p>
         <button
           className={primary}
@@ -37,6 +40,9 @@ export function CloudGate({ children, device = false }: { children: ReactNode; d
         >
           Sign in to restore write session
         </button>
+        <Link className="block underline" to={"/login?next=" + encodeURIComponent(next)}>
+          Sign in with another account
+        </Link>
         {failed && <Alert>Could not start sign-in. Try again.</Alert>}
       </Card>
     );

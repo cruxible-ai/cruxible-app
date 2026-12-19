@@ -21,7 +21,7 @@ export function CloudPasskeyScreen() {
     const data = new FormData(form);
     run(async () => {
       const created = await enrollWebAuthnPasskey({
-        principalId: String(data.get("principal")).trim(),
+        principalId: String(data.get("principal")),
         displayName: String(data.get("display")).trim(),
         rpId: String(data.get("rp")).trim(),
         origin: String(data.get("origin")).trim(),
@@ -159,10 +159,21 @@ export function CloudPasskeyScreen() {
           }}
         >
           <div className="grid gap-3 md:grid-cols-2">
-            <label>
-              Principal ID
-              <input className={input} required name="principal" maxLength={128} />
-            </label>
+            <div>
+              <label htmlFor="principal">Principal ID</label>
+              <input
+                className={input}
+                required
+                id="principal"
+                name="principal"
+                maxLength={128}
+                pattern="[a-z][a-z0-9_.\-]{0,127}"
+                aria-describedby="principal-hint"
+              />
+              <p id="principal-hint" className="text-xs text-zinc-400">
+                Start with a lowercase letter. Use lowercase letters, digits, dots, underscores or hyphens.
+              </p>
+            </div>
             <label>
               Display name
               <input className={input} required name="display" />

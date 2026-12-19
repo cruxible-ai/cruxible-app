@@ -48,6 +48,27 @@ it("checks canonical unpadded base64url", () => {
   expect(b64urlEncode(b64urlDecode("-_8"))).toBe("-_8");
   for (const bad of ["AQ==", "A", "+/8", "AB", "AQ ", "-_9"]) expect(() => b64urlDecode(bad)).toThrow();
 });
+const enrollment = {
+  principalId: "reviewer",
+  displayName: "Reviewer",
+  rpId: location.hostname,
+  origin: location.origin,
+  requireUserVerification: true,
+};
+it.each(["Reviewer", "two words", "daemon", "1user", "a".repeat(129)])(
+  "refuses invalid principal ID %s before creating a credential",
+  async (principalId) => {
+    const { create } = await mockPasskey();
+    await expect(enrollWebAuthnPasskey({ ...enrollment, principalId })).rejects.toThrow(/Invalid principal ID/);
+    expect(create).not.toHaveBeenCalled();
+  },
+);
+it("refuses a reported RS256 algorithm even with a P-256 SPKI", async () => {
+  const { create, spki } = await mockPasskey();
+  const response = { getPublicKey: () => spki, getPublicKeyAlgorithm: () => -257 };
+  create.mockResolvedValueOnce({ type: "public-key", rawId: new ArrayBuffer(3), response });
+  await expect(enrollWebAuthnPasskey(enrollment)).rejects.toThrow("Expected an ES256 (alg -7) passkey.");
+});
 it("extracts a real P-256 SPKI, rejects P-384 and enrolls only ES256", async () => {
   const { create, raw, spki } = await mockPasskey();
   const public_key = Array.from(new Uint8Array(raw), (byte) => byte.toString(16).padStart(2, "0")).join("");
@@ -58,13 +79,7 @@ it("extracts a real P-256 SPKI, rejects P-384 and enrolls only ES256", async () 
   ]);
   const invalid = await crypto.subtle.exportKey("spki", other.publicKey);
   expect(() => extractP256PublicKeyHexFromSpki(invalid)).toThrow();
-  const record = await enrollWebAuthnPasskey({
-    principalId: "reviewer",
-    displayName: "Reviewer",
-    rpId: location.hostname,
-    origin: location.origin,
-    requireUserVerification: true,
-  });
+  const record = await enrollWebAuthnPasskey(enrollment);
   expect(record).toEqual({ ...principal, public_key });
   expect(create.mock.calls[0]![0].publicKey).toMatchObject({
     rp: { id: location.hostname, name: "Cruxible" },
@@ -98,6 +113,14 @@ it("decodes attested COSE EC2 and rejects incorrect key types, algorithms and cu
     return Uint8Array.of(161, 104, ...new TextEncoder().encode("authData"), 88, auth.length, ...auth);
   }
   expect(extractP256PublicKeyHexFromAttestationObject(object())).toBe(
+    "04" + "07".repeat(32) + "08".repeat(32),
+  );
+  // Add attStmt with an array of false, true and null to the single-entry authData map.
+  const withSimpleValues = Uint8Array.of(
+    0xa2, ...object().subarray(1), 0x67, ...new TextEncoder().encode("attStmt"),
+    0xa1, 0x01, 0x83, 0xf4, 0xf5, 0xf6,
+  );
+  expect(extractP256PublicKeyHexFromAttestationObject(withSimpleValues)).toBe(
     "04" + "07".repeat(32) + "08".repeat(32),
   );
   for (const bad of [object(1), object(2, 39), object(2, 38, 2)])

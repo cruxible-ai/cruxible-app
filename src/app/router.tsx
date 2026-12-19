@@ -1,5 +1,5 @@
 import { lazy, Suspense } from "react";
-import { createBrowserRouter, Navigate, useLocation, useParams } from "react-router-dom";
+import { Navigate, useLocation, useParams } from "react-router-dom";
 import { LoadState } from "@/components/Panel";
 import { AppShell } from "./AppShell";
 import { RouteError } from "./RouteError";
@@ -122,4 +122,3 @@ export function createRoutes(cloud: boolean) {
 }
 
 export const routes = createRoutes(isCloudMode(loadConfig()));
-export const router = createBrowserRouter(routes);

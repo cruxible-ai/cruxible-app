@@ -22,14 +22,18 @@ function failure(error: Error) {
 export function CloudProposalActions({
   id,
   digest,
-  settled,
+  status,
+  author,
 }: {
   id: string;
   digest: string | undefined;
-  settled: boolean;
+  status: string | undefined;
+  author: string | null;
 }) {
   const { instance, world, refresh, current, key, loading, error } = useBinding();
   const signer_id = current?.principal_id;
+  const canDecide = status === "open" || status === "awaiting_readmit";
+  const isAuthor = author && signer_id && author === signer_id;
   const ready =
     key && key.origin === window.location.origin && !!navigator.credentials?.get && !!crypto.subtle;
   const [hold, setHold] = useState(false);
@@ -57,10 +61,12 @@ export function CloudProposalActions({
         ) {
           throw new Error("The signing challenge changed. Refresh the proposal and review it again.");
         }
-        const attestation = await signApprovalStatementWebAuthn(
-          challenge.statement,
-          challenge.signer_principal.webauthn ?? key,
-        );
+        const signer = challenge.signer_principal;
+        const binding = signer?.webauthn ?? key;
+        if (signer?.algorithm !== "webauthn-es256-v1" || !binding) {
+          throw new Error("The signing challenge requires a WebAuthn ES256 passkey principal.");
+        }
+        const attestation = await signApprovalStatementWebAuthn(challenge.statement, binding);
         setReceipt(await world.approve(id, { attestation, hold, reviewed_candidate_digest: digest }));
       }
       await refresh();
@@ -92,6 +98,10 @@ export function CloudProposalActions({
         ) : accepted ? (
           <p role="status">
             Accepted ·{" "}
+            <Link className="underline" to={"/i/" + instance + "/graph"}>
+              State graph
+            </Link>{" "}
+            ·{" "}
             <Link className="underline" to={"/i/" + instance + "/ledger"}>
               View Ledger
             </Link>
@@ -118,7 +128,7 @@ export function CloudProposalActions({
             )}
           </div>
         ) : (
-          !settled &&
+          canDecide &&
           signer_id && (
             <>
               {ready && (
@@ -132,40 +142,50 @@ export function CloudProposalActions({
                   </label>
                 </div>
               )}
-              <form
-                className="space-y-3 border-t border-zinc-800 pt-3"
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  if (reason.trim()) action.mutate("reject");
-                }}
-              >
-                <p>
-                  Rejection uses your authenticated Cloud principal session. No separate passkey signature is
-                  collected.
-                </p>
-                <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
-                  <label>
-                    Rejection reason
-                    <input
-                      className={input}
-                      required
-                      maxLength={1000}
-                      value={reason}
-                      onChange={(e) => setReason(e.target.value)}
-                    />
-                  </label>
-                  <label>
-                    Reason code (optional)
-                    <input className={input} value={code} onChange={(e) => setCode(e.target.value)} />
-                  </label>
+              {isAuthor ? (
+                <div className="space-y-1">
+                  <p>Authors cannot reject their own proposals. Withdraw via the CLI or MCP instead.</p>
+                  <p className="text-xs text-zinc-400">
+                    Normal proposals require an independent signer. Principal lifecycle proposals may require
+                    the author to co-sign.
+                  </p>
                 </div>
-                <button
-                  className={button + " text-red-300"}
-                  disabled={!reason.trim() || reason.length > 1000}
+              ) : (
+                <form
+                  className="space-y-3 border-t border-zinc-800 pt-3"
+                  onSubmit={(e) => {
+                    e.preventDefault();
+                    if (reason.trim()) action.mutate("reject");
+                  }}
                 >
-                  Reject proposal
-                </button>
-              </form>
+                  <p>
+                    Rejection uses your authenticated Cloud principal session. No separate passkey signature is
+                    collected.
+                  </p>
+                  <div className="grid gap-3 md:grid-cols-[2fr_1fr]">
+                    <label>
+                      Rejection reason
+                      <input
+                        className={input}
+                        required
+                        maxLength={1000}
+                        value={reason}
+                        onChange={(e) => setReason(e.target.value)}
+                      />
+                    </label>
+                    <label>
+                      Reason code (optional)
+                      <input className={input} value={code} onChange={(e) => setCode(e.target.value)} />
+                    </label>
+                  </div>
+                  <button
+                    className={button + " text-red-300"}
+                    disabled={!reason.trim() || reason.length > 1000}
+                  >
+                    Reject proposal
+                  </button>
+                </form>
+              )}
             </>
           )
         )}

@@ -1,12 +1,12 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
-import { RouterProvider } from "react-router-dom";
+import { createBrowserRouter, RouterProvider } from "react-router-dom";
 import { DataSourceProvider } from "./api/DataSourceContext";
 import { SettingsProvider } from "./lib/settings";
 import { CloudAuthProvider } from "./cloud/CloudAuthContext";
 import { isCloudMode, loadConfig } from "./config";
-import { router } from "./app/router";
+import { createRoutes } from "./app/router";
 import { SignedOut } from "./app/SignedOut";
 import { forgetSession, resolveServedConsole } from "./lib/console-session";
 import "@fontsource/merriweather/400.css";
@@ -72,6 +72,7 @@ async function start() {
   if (served.kind === "signed-out") {
     showSignedOut();
   } else {
+    const router = createBrowserRouter(createRoutes(isCloudMode(config)));
     root.render(
       <StrictMode>
         <QueryClientProvider client={queryClient}>

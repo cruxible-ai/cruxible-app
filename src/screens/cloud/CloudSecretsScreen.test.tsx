@@ -139,3 +139,30 @@ it("discards the submitted secret even when the service rejects it", async () =>
   await click("Create secret");
   expect(screen.getByLabelText("Secret value")).toHaveValue("");
 });
+
+it.each([
+  [409, "A secret with this name already exists."],
+  [400, "Invalid realm name."],
+] as const)("omits blank descriptions and shows the API diagnostic for HTTP %s", async (status, message) => {
+  let body: unknown;
+  const { container } = renderCloud(path, [
+    http.get(url, () => HttpResponse.json({ provider_secrets: [] })),
+    http.post(url, async ({ request }) => {
+      body = await request.json();
+      return refusal("invalid", status, message);
+    }),
+  ]);
+  await click("Create secret");
+  change("Realm", "ai");
+  change("Name", "token");
+  change("Description", "   ");
+  change("Secret value", "private-input");
+  await click("Confirm create");
+  expect(await screen.findByRole("alert")).toHaveTextContent(message);
+  expect(body).toEqual({ realm: "ai", name: "token", secret_value: "private-input" });
+  expect(container.innerHTML).not.toContain("private-input");
+});
+it("shows service availability errors when loading secrets", async () => {
+  renderCloud(path, [http.get(url, () => refusal("unavailable", 503, "Secret store unavailable."))]);
+  expect(await screen.findByRole("alert")).toHaveTextContent("Secret store unavailable.");
+});

@@ -29,7 +29,10 @@ export function CloudSecretsScreen() {
   if (forbidden || (secrets.error instanceof ApiError && secrets.error.status === 403)) {
     return <Panel title="Provider secrets">Only organization owners can manage provider secrets.</Panel>;
   }
-  if (secrets.error) return <Alert>Could not load provider secrets.</Alert>;
+  if (secrets.error) {
+    const message = secrets.error instanceof ApiError ? secrets.error.message : "Could not load provider secrets.";
+    return <Alert>{message}</Alert>;
+  }
   function open(next: Edit) {
     setEdit(next);
     setError("");
@@ -45,14 +48,16 @@ export function CloudSecretsScreen() {
     setBusy(true);
     try {
       switch (edit.kind) {
-        case "create":
+        case "create": {
+          const description = String(data.get("description")).trim();
           await world.createSecret({
             realm: String(data.get("realm")).trim(),
             name: String(data.get("name")).trim(),
-            description: String(data.get("description")).trim(),
+            ...(description && { description }),
             secret_value: String(data.get("value")),
           });
           break;
+        }
         case "rotate":
           if (!edit.secret.current_epoch) throw new Error("Missing secret epoch.");
           await world.rotateSecret(edit.secret, String(data.get("value")), edit.secret.current_epoch);
@@ -67,8 +72,19 @@ export function CloudSecretsScreen() {
       await cache.invalidateQueries({ queryKey: ["provider-secrets", instance] });
       setMessage(edit.kind === "delete" ? "Secret scheduled for deletion." : "Secret saved.");
     } catch (e) {
-      if (e instanceof ApiError && e.status === 403) setDenied(true);
-      else setError("Could not save the change. Check the current metadata and try again.");
+      if (e instanceof ApiError && e.status === 403) {
+        setDenied(true);
+      } else {
+        // A validation response may repeat the submitted value. Never render it.
+        const value = String(data.get("value") ?? "");
+        const message = e instanceof ApiError ? e.message : "";
+        const safeMessage = value ? message.replaceAll(value, "[redacted]") : message;
+        setError(
+          !safeMessage || safeMessage === "[redacted]"
+            ? "Could not save the change. Check the current metadata and try again."
+            : safeMessage,
+        );
+      }
     } finally {
       setBusy(false);
     }

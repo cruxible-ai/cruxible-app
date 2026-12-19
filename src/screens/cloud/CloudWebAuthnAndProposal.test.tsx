@@ -1,5 +1,5 @@
 import { afterEach, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, screen, waitFor } from "@testing-library/react";
+import { cleanup, fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { http, HttpResponse } from "msw";
 import { checkHeaders, hosted, refusal, renderCloud, runtime } from "@/test/cloud";
 import { mockPasskey, principal, statement } from "@/test/passkey";
@@ -34,6 +34,16 @@ function identity(bound = () => true) {
     }),
   ];
 }
+function proposalCard(status: string, actor: string, wait?: Promise<void>) {
+  return http.post(runtime + "/get-batch", async ({ request }) => {
+    const { refs } = (await request.clone().json()) as { refs: string[] };
+    if (refs[0] !== BELIEFS) return;
+    await wait;
+    return HttpResponse.json({
+      results: [{ kind: "proposal", card: { proposal: BELIEFS, status, actor } }],
+    });
+  });
+}
 async function click(label: string) {
   const el = await screen.findByRole("button", { name: label });
   await waitFor(() => expect(el).toBeEnabled());
@@ -49,7 +59,12 @@ it("enrolls and proposes a public principal, then links to the admission", async
       return HttpResponse.json({ proposal: { admission: { proposal_id: "new" } } });
     }),
   ]);
-  fireEvent.change(await screen.findByLabelText("Principal ID"), { target: { value: "reviewer" } });
+  const principalId = await screen.findByLabelText("Principal ID");
+  fireEvent.change(principalId, { target: { value: "Reviewer" } });
+  expect(principalId).toBeInvalid();
+  fireEvent.change(principalId, { target: { value: "reviewer-1.test_id" } });
+  expect(principalId).toBeValid();
+  fireEvent.change(principalId, { target: { value: "reviewer" } });
   fireEvent.change(screen.getByLabelText("Display name"), { target: { value: "Reviewer" } });
   await click("Enroll passkey");
   await click("Propose principal registration");
@@ -133,7 +148,9 @@ it("signs the reviewed deep link once, holds and activates the approval", async 
   fireEvent.click(await screen.findByLabelText("Hold activation"));
   await click("Approve with passkey");
   await click("Activate");
-  expect(await screen.findByText("View Ledger")).toHaveAttribute("href", "/i/inst_fixture/ledger");
+  const receipt = within(await screen.findByText(/^Accepted ·/));
+  expect(receipt.getByText("State graph")).toHaveAttribute("href", "/i/inst_fixture/graph");
+  expect(receipt.getByText("View Ledger")).toHaveAttribute("href", "/i/inst_fixture/ledger");
   expect(get).toHaveBeenCalledOnce();
   expect(bodies).toEqual([
     { signer_id: "reviewer", reviewed_candidate_digest: digest },
@@ -204,5 +221,50 @@ it("refuses a changed candidate before requesting a signature", async () => {
   ]);
   await click("Approve with passkey");
   await screen.findByText(/signing challenge changed/);
+  expect(get).not.toHaveBeenCalled();
+});
+
+it("keeps approval available for author co-signing and directs authors to withdraw", async () => {
+  await mockPasskey();
+  renderCloud(deep, [...identity(), proposalCard("awaiting_readmit", "reviewer")]);
+  await screen.findByText(/Authors cannot reject.*Withdraw via the CLI or MCP/);
+  expect(screen.getByText(/independent signer/)).toBeVisible();
+  expect(screen.queryByText("Reject proposal")).toBeNull();
+  expect(screen.queryByLabelText("Rejection reason")).toBeNull();
+  await waitFor(() => expect(screen.getByText("Approve with passkey")).toBeEnabled());
+});
+it.each(["settled", "incomplete"])("hides decisions while loading and once %s", async (status) => {
+  await mockPasskey();
+  let release!: () => void;
+  const pending = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  renderCloud(deep, [...identity(), proposalCard(status, "proposal-author", pending)]);
+  function expectNoDecisions() {
+    expect(screen.queryByText("Approve with passkey")).toBeNull();
+    expect(screen.queryByText("Reject proposal")).toBeNull();
+    expect(screen.queryByLabelText("Rejection reason")).toBeNull();
+  }
+  await screen.findByText(/Passkey ready/);
+  expectNoDecisions();
+  release();
+  await screen.findByText("proposal-author");
+  expectNoDecisions();
+});
+it("refuses a non-WebAuthn signer even with a local passkey binding", async () => {
+  const { get } = await mockPasskey();
+  renderCloud(deep, [
+    ...identity(),
+    http.post(route + "/approval-challenge", () =>
+      HttpResponse.json({
+        proposal_id: BELIEFS,
+        statement,
+        signer_principal: { principal_id: "reviewer", algorithm: "ed25519" },
+        review: { candidate_digest: digest },
+      }),
+    ),
+  ]);
+  await click("Approve with passkey");
+  await screen.findByText(/requires a WebAuthn ES256 passkey principal/);
   expect(get).not.toHaveBeenCalled();
 });

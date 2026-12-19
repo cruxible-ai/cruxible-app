@@ -15,20 +15,19 @@ export function DataSourceProvider({
   children: ReactNode;
 }) {
   const cloud = useCloudAuth();
+  const { enabled } = cloud;
+  const baseUrl = enabled ? cloud.baseUrl : "";
+  const getCloudSessionToken = enabled ? cloud.getToken : undefined;
+  const onCloudSessionRejected = enabled ? cloud.rejected : undefined;
   const value = useMemo(
     () =>
       client ??
       createApiClient(
-        cloud.enabled
-          ? {
-              baseUrl: cloud.baseUrl,
-              credentials: "include",
-              getCloudSessionToken: cloud.getToken,
-              onCloudSessionRejected: cloud.rejected,
-            }
+        enabled
+          ? { baseUrl, credentials: "include", getCloudSessionToken, onCloudSessionRejected }
           : (config ?? { baseUrl: "" }),
       ),
-    [client, config, cloud],
+    [client, config, enabled, baseUrl, getCloudSessionToken, onCloudSessionRejected],
   );
   return <DataSourceContext.Provider value={value}>{children}</DataSourceContext.Provider>;
 }

@@ -19,7 +19,7 @@ import {
 import { createApiClient } from "@/api/data-source";
 import { server } from "@/test/msw-server";
 import { isCloudMode, loadConfig } from "@/config";
-import { CloudAuthProvider, sanitizeReturnPath, useCloudAuth } from "./CloudAuthContext";
+import { CloudAuthProvider, consumeLogin, sanitizeReturnPath, useCloudAuth } from "./CloudAuthContext";
 import { createCloudClient, CloudSessionHeaderMissingError } from "./client";
 
 afterEach(() => {
@@ -27,6 +27,7 @@ afterEach(() => {
   sessionStorage.clear();
   localStorage.clear();
   vi.restoreAllMocks();
+  window.history.replaceState(null, "", "/");
   delete window.__CRUXIBLE_CONFIG__;
 });
 it("only returns safe relative paths", () => {
@@ -61,6 +62,31 @@ it("isolates local mode and normalizes injected Cloud config", () => {
   expect(screen.getByText("false")).toBeVisible();
   expect(fetch).not.toHaveBeenCalled();
 });
+it("discards corrupted pending login data and tolerates blocked storage", () => {
+  sessionStorage.setItem(pendingKey, "{");
+  expect(consumeLogin()).toBeNull();
+  expect(sessionStorage.getItem(pendingKey)).toBeNull();
+  sessionStorage.setItem(pendingKey, JSON.stringify({ provider: "github", returnTo: {} }));
+  expect(consumeLogin()).toBeNull();
+  vi.spyOn(Storage.prototype, "getItem").mockImplementationOnce(() => {
+    throw new DOMException("Blocked", "SecurityError");
+  });
+  expect(consumeLogin()).toBeNull();
+});
+it.each(["javascript:void(0)", "data:text/plain,login", "/relative"])(
+  "refuses a sign-in URL outside HTTP(S) (%s)",
+  async (authorization_url) => {
+    const { redirect } = renderCloud(
+      "/login",
+      [http.post(auth + "/login/github", () => HttpResponse.json({ state: "state", authorization_url }))],
+      false,
+    );
+    fireEvent.click(await screen.findByText("Continue with GitHub"));
+    await screen.findByText(/Could not start sign-in/);
+    expect(redirect).not.toHaveBeenCalled();
+    expect(sessionStorage.getItem(pendingKey)).toBeNull();
+  },
+);
 it("round trips an invite once, retries denied signup, authenticates runtime POST reads and logs out", async () => {
   const bodies: unknown[] = [];
   const start: unknown[] = [];
@@ -86,6 +112,7 @@ it("round trips an invite once, retries denied signup, authenticates runtime POS
     if (n === 2) {
       expect(await screen.findByText(/requires an invitation/)).toBeVisible();
       expect(sessionStorage.getItem(pendingKey)).toBeNull();
+      expect(window.location.href).toBe(redirectUri);
       fireEvent.change(screen.getByLabelText(/Invite code/), { target: { value: "inv_private" } });
     }
     fireEvent.click(await screen.findByText("Continue with GitHub"));
@@ -101,7 +128,9 @@ it("round trips an invite once, retries denied signup, authenticates runtime POS
     });
     // A fresh browser round trip remounts the callback route.
     if (n === 2) await act(() => router.navigate("/login"));
-    await act(() => router.navigate("/auth/callback/github?code=code" + n + "&state=oauth-state"));
+    const callbackPath = "/auth/callback/github?code=code" + n + "&state=oauth-state";
+    window.history.replaceState(null, "", callbackPath);
+    await act(() => router.navigate(callbackPath));
   }
   const logout = await screen.findByText("Sign out");
   expect(bodies).toEqual(
@@ -133,12 +162,20 @@ it("restores the current route from cookie-only mode and refuses headerless muta
     CloudSessionHeaderMissingError,
   );
   expect(requests.every((r) => r.method === "GET")).toBe(true);
+  expect(requests.some((r) => r.url === org)).toBe(false);
+  expect(screen.queryByLabelText("Instance ID")).toBeNull();
+  expect(screen.getByText(session.user_id)).toBeVisible();
+  expect(screen.getByText(session.org_id)).toBeVisible();
+  expect(screen.getByText("Sign in with another account")).toHaveAttribute(
+    "href",
+    "/login?next=" + encodeURIComponent(path),
+  );
   fireEvent.click(restore);
   await waitFor(() => expect(redirect).toHaveBeenCalled());
   expect(JSON.parse(sessionStorage.getItem(pendingKey)!)).toMatchObject({ returnTo: path });
 });
 it("ignores a mismatched state and clears pending OAuth data", async () => {
-  sessionStorage.setItem(pendingKey, JSON.stringify({ provider: "github", state: "right", redirectUri }));
+  sessionStorage.setItem(pendingKey, JSON.stringify({ provider: "github", state: "right", redirectUri, returnTo: "/" }));
   const { requests } = renderCloud("/auth/callback/github?state=wrong&code=abc", [], false);
   await screen.findByText(/Sign-in failed/);
   expect(sessionStorage.getItem(pendingKey)).toBeNull();
@@ -189,6 +226,7 @@ it.each([401, 403])(
       expect(new URLSearchParams(router.state.location.search).get("next")).toBe(path);
     } else {
       await screen.findByText("Sign in to restore write session");
+      expect(screen.getByText(callback.principal.email)).toBeVisible();
     }
     expect(screen.queryByText("Sign out")).toBeNull();
   },

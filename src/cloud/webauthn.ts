@@ -71,7 +71,7 @@ export function extractP256PublicKeyHexFromSpki(spkiDer: ArrayBuffer | Uint8Arra
   return pointHex(bytes.subarray(26));
 }
 
-// Only definite-length CBOR integers, strings, maps and arrays needed for "none" attestation.
+// Decode the definite-length CBOR subset needed for passkey attestation.
 function readCbor(bytes: Uint8Array, offset = 0) {
   let pos = offset;
   function take(n: number) {
@@ -82,6 +82,9 @@ function readCbor(bytes: Uint8Array, offset = 0) {
   function read(depth: number): unknown {
     if (depth > 8) throw new Error("Passkey data nested too deeply.");
     const head = take(1)[0]!;
+    if (head === 0xf4) return false;
+    if (head === 0xf5) return true;
+    if (head === 0xf6) return null;
     let n = head & 31;
     if (n > 26) throw new Error("Unsupported CBOR length.");
     if (n >= 24) n = take(1 << (n - 24)).reduce((v, b) => 256 * v + b, 0);
@@ -191,8 +194,14 @@ export async function enrollWebAuthnPasskey(options: {
   origin: string;
   requireUserVerification: boolean;
 }): Promise<Schemas["PrincipalRecord"]> {
-  checkBrowser("create");
   const { principalId, displayName, rpId, origin, requireUserVerification } = options;
+  if (!/^[a-z][a-z0-9_.-]{0,127}$/.test(principalId)) {
+    throw new Error(
+      "Invalid principal ID. Start with a lowercase letter and use only lowercase letters, digits, dots, underscores or hyphens (128 characters max).",
+    );
+  }
+  if (principalId === "daemon") throw new Error('Invalid principal ID. "daemon" is reserved.');
+  checkBrowser("create");
   if (origin !== window.location.origin) throw new Error("Use the current browser origin for this passkey.");
   const credential = await ceremony(() =>
     navigator.credentials.create({
@@ -210,6 +219,8 @@ export async function enrollWebAuthnPasskey(options: {
     }),
   );
   const response = credential.response as AuthenticatorAttestationResponse;
+  const algorithm = response.getPublicKeyAlgorithm?.();
+  if (algorithm !== undefined && algorithm !== -7) throw new Error("Expected an ES256 (alg -7) passkey.");
   const spki = response.getPublicKey?.();
   return {
     tag: "playbill-principal-v1",

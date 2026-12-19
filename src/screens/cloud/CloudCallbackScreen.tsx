@@ -19,9 +19,10 @@ export function CloudCallbackScreen() {
     async function exchange() {
       let returnTo = "/";
       try {
-        const pending = consumeLogin();
         const code = params.get("code");
         const state = params.get("state");
+        window.history.replaceState(null, "", window.location.pathname);
+        const pending = consumeLogin();
         returnTo = sanitizeReturnPath(pending?.returnTo);
         if (
           !pending ||

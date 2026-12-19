@@ -38,9 +38,22 @@ interface PendingLogin {
   inviteCode?: string;
 }
 export function consumeLogin(): PendingLogin | null {
-  const raw = sessionStorage.getItem(pendingKey);
-  sessionStorage.removeItem(pendingKey);
-  return raw && JSON.parse(raw);
+  try {
+    const raw = sessionStorage.getItem(pendingKey);
+    sessionStorage.removeItem(pendingKey);
+    const login = raw ? JSON.parse(raw) : null;
+    if (
+      !login ||
+      (login.provider !== "github" && login.provider !== "google") ||
+      typeof login.state !== "string" ||
+      typeof login.redirectUri !== "string" ||
+      typeof login.returnTo !== "string" ||
+      (login.inviteCode !== undefined && typeof login.inviteCode !== "string")
+    ) return null;
+    return login;
+  } catch {
+    return null;
+  }
 }
 
 interface AuthState {
@@ -92,7 +105,7 @@ export function CloudAuthProvider({
       cache.clear();
       setState((prev) =>
         code === "human_session_header_required" && prev.session
-          ? { session: prev.session, status: "cookie_only" }
+          ? { ...prev, status: "cookie_only" }
           : { session: null, status: "unauthenticated" },
       );
     },
@@ -128,6 +141,8 @@ export function CloudAuthProvider({
     async login(provider, returnTo, inviteCode) {
       const redirectUri = window.location.origin + "/auth/callback/" + provider;
       const { authorization_url, state } = await client.login(provider, redirectUri);
+      const { protocol } = new URL(authorization_url);
+      if (protocol !== "https:" && protocol !== "http:") throw new Error("Invalid sign-in URL.");
       const pending: PendingLogin = {
         provider,
         state,
