@@ -30961,7 +30961,9 @@ export interface operations {
     };
     review_proposal_api_v1__instance_id__proposals__proposal_id__review_post: {
         parameters: {
-            query?: never;
+            query?: {
+                full_ids?: boolean;
+            };
             header?: never;
             path: {
                 instance_id: string;

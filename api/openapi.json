@@ -6353,6 +6353,16 @@
               "type": "string",
               "title": "Proposal Id"
             }
+          },
+          {
+            "name": "full_ids",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Full Ids"
+            }
           }
         ],
         "requestBody": {
