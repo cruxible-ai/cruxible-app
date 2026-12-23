@@ -4295,6 +4295,32 @@
             }
           },
           {
+            "name": "include_citation_digests",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "type": "boolean",
+              "default": false,
+              "title": "Include Citation Digests"
+            }
+          },
+          {
+            "name": "ref",
+            "in": "query",
+            "required": false,
+            "schema": {
+              "anyOf": [
+                {
+                  "type": "string"
+                },
+                {
+                  "type": "null"
+                }
+              ],
+              "title": "Ref"
+            }
+          },
+          {
             "name": "source_id",
             "in": "query",
             "required": false,
@@ -42827,6 +42853,17 @@
             "title": "Tag",
             "default": "playbill-next-request-v2"
           },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
+          },
           "at": {
             "anyOf": [
               {
@@ -42969,6 +43006,17 @@
             "const": "playbill-next-result-v2",
             "title": "Tag",
             "default": "playbill-next-result-v2"
+          },
+          "ref": {
+            "anyOf": [
+              {
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Ref"
           },
           "coordinate": {
             "$ref": "#/components/schemas/AcceptedCoordinate"
@@ -60233,7 +60281,8 @@
             "type": "string",
             "enum": [
               "current",
-              "held"
+              "held",
+              "all"
             ],
             "title": "Visible",
             "default": "current"
@@ -69161,6 +69210,20 @@
               }
             ],
             "title": "Unregistered Cited Ids"
+          },
+          "citation_source_digests": {
+            "anyOf": [
+              {
+                "additionalProperties": {
+                  "type": "string"
+                },
+                "type": "object"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "title": "Citation Source Digests"
           }
         },
         "additionalProperties": false,
