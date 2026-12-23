@@ -14016,6 +14016,8 @@ export interface components {
              * @constant
              */
             tag?: "playbill-next-request-v2";
+            /** Ref */
+            ref?: string | null;
             at?: components["schemas"]["AcceptedCoordinate"] | null;
             /**
              * Evaluation Time
@@ -14068,6 +14070,8 @@ export interface components {
              * @constant
              */
             tag?: "playbill-next-result-v2";
+            /** Ref */
+            ref?: string | null;
             coordinate: components["schemas"]["AcceptedCoordinate"];
             /** Evaluation Time */
             evaluation_time: string;
@@ -21367,7 +21371,7 @@ export interface components {
              * @default current
              * @enum {string}
              */
-            visible?: "current" | "held";
+            visible?: "current" | "held" | "all";
             /**
              * Limit
              * @default 200
@@ -24910,6 +24914,10 @@ export interface components {
             next_cursor?: string | null;
             /** Unregistered Cited Ids */
             unregistered_cited_ids?: string[] | null;
+            /** Citation Source Digests */
+            citation_source_digests?: {
+                [key: string]: string;
+            } | null;
         };
         /**
          * SourceReadManifest
@@ -29697,6 +29705,8 @@ export interface operations {
                 include_retired?: boolean;
                 cited_only?: boolean;
                 include_unregistered_cited?: boolean;
+                include_citation_digests?: boolean;
+                ref?: string | null;
                 source_id?: string | null;
                 source_ids?: string[] | null;
                 root?: string | null;
